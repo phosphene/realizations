@@ -1,0 +1,17 @@
+name = "realizations"
+version = "0.1.0"
+keywords = ["geometry", "projective", "verification", "lean4"]
+defaultTargets = ["Realizations"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Realizations"
+srcDir = "."
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "v4.36.0"
