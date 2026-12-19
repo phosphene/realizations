@@ -1,7 +1,7 @@
 name = "realizations"
 version = "0.1.0"
 keywords = ["geometry", "projective", "verification", "lean4"]
-defaultTargets = ["Realizations"]
+defaultTargets = ["Realizations", "Theory"]
 
 [leanOptions]
 autoImplicit = false
@@ -9,6 +9,10 @@ relaxedAutoImplicit = false
 
 [[lean_lib]]
 name = "Realizations"
+srcDir = "."
+
+[[lean_lib]]
+name = "Theory"
 srcDir = "."
 
 [[lean_lib]]
