@@ -2,6 +2,7 @@ import UnitTests.Snapshots
 import UnitTests.Unit.Fields
 import UnitTests.Unit.Projective
 import UnitTests.Unit.Affine
+import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Properties.Harness
 import UnitTests.Properties.Generators
 import UnitTests.Properties.GeometryProps

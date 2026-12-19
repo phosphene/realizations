@@ -67,13 +67,13 @@ The architecture of `realizations` unifies four traditions:
 The repository enforces a unidirectional import DAG across five architectural layers (six repository components). Arrows indicate `depends on / imports`:
 
 ```text
-Layer 4:  [ Verify/ ] ──────────────► Theory/, Realizations/, Proofs/, Lean (Meta)
-                                           ▲           ▲
-Layer 3:  [ Proofs/ ] ─────────────────────┴───────────┤
-                                                       │
-Layer 2:  [ UnitTests/ ] ──────────────────────────────┤
-                                                       │
-Layer 1:  [ Theory/ ]   ∥   [ Realizations/ ]  (strictly disjoint; zero cross-imports)
+Layer 4:  [ Verify/ ] ──────────────► Theory/, Spec/, Realizations/, Proofs/, Lean, Batteries
+                                           ▲      ▲           ▲
+Layer 3:  [ Proofs/ ] ─────────────────────┴──────┴───────────┤
+                                                  │           │
+Layer 2:  [ UnitTests/ ] ─────────────────────────┴───────────┤  (Cedar Differential Seam: Realizations == Spec)
+                                                              │
+Layer 1:  [ Theory/ ]   ∥   [ Spec/ ]   ∥   [ Realizations/ ]  (three-way disjoint; pure Init)
 
 Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitTests/ & Proofs/)
 ```
@@ -83,11 +83,12 @@ Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitT
 | Layer | Directory | Current Files & Scope |
 |:---|:---|:---|
 | **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
-| **1a. Theory** | `Theory/` | Coordinate-free synthetic incidence structures (`Incidence.lean`), syntactic duality signature (`Duality.lean`), and projective hierarchy / affine descent (`Hierarchy.lean`). Pure definitions; zero algebraic coordinates. |
-| **1b. Realizations** | `Realizations/` | Computable finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), homogeneous coordinate projective planes ($\mathbb{P}^2(\mathbb{F}_q)$ in `ProjectivePlane.lean`), and affine charts ($\mathbb{A}^2(\mathbb{F}_q)$ in `AffineChart.lean`). 100% computable in pure `Init`. |
-| **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine}.lean`, Tier 3 `Plausible` `Properties/{GeometryProps,Falsification}.lean`, and Tier 4 Ledger-bound `GeometryCases.lean`. |
-| **3. Proofs** | `Proofs/` | Deductive bridge connecting concrete realizations to synthetic structures (`F2Realization.lean`, `Duality.lean`) in pure `Init`. |
-| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap & UTF-8), `ModuleGraph.lean` (import DAG & pure-`Init` core purity), `Lint.lean` (Batteries linters), `AxiomAudit.lean` (zero `sorryAx` + hard `Realizations` computability), and frozen `Challenge.lean` / `Solution.lean` contracts (`Main.lean`). |
+| **1a. Theory** | `Theory/` | Coordinate-free synthetic axioms (`Incidence.lean`, `Duality.lean`, `Hierarchy.lean`). Pure `Init` `Prop` laws; zero coordinates, zero `Spec`. |
+| **1b. Spec** | `Spec/` | **Sovereign top-level executable reference spec** (AWS Cedar `Cedar/Spec/` counterpart): coordinate-free `FiniteIncidence`, `FiniteAffineDescent`, `join`/`meet`/`collinear`/`parallel`, and `checkProjectivePlane` (`Incidence.lean`, `Hierarchy.lean`, `Checks.lean`). Pure `Init`, 0 proofs, `0 noncomputable`. |
+| **1c. Realizations** | `Realizations/` | Fast algebraic coordinate implementations: finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), `ProjectivePlane.lean`, proof-free `Canonical.lean`, and `AffineChart.lean`. Pure `Init`, 0 proofs, `0 noncomputable`. |
+| **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine,SpecAndCanonical}.lean`, Tier 3 `Plausible` Cedar differential checks (`Realizations == Spec`) & active falsification, and Tier 4 Ledger-bound `GeometryCases.lean`. |
+| **3. Proofs** | `Proofs/` | Deductive bridge (`Cedar/Thm/` counterpart) in pure `Init`: `Canonical.lean` (extrinsic subtypes), `SpecSoundness.lean` (`Spec → Theory`), certified `F2ProjectivePlane.lean` & `F3ProjectivePlane.lean`, `CounterModels.lean`, `F2Realization.lean`, `Duality.lean`. |
+| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap), `ModuleGraph.lean` (three-way Layer 1 disjointness & pure-`Init` core), `Lint.lean` (Batteries linters), `AxiomAudit.lean` (zero `sorryAx` + hard `Spec` & `Realizations` computability), and frozen anti-vacuity `Challenge.lean` / `Solution.lean` contracts. |
 
 ---
 
@@ -135,7 +136,7 @@ Gate 3: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.
 
 ### Planned Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
 * **Milestone 1 (Pyramid Base — Tiers 1–3):** *Implemented* (`F5`, Tier 1 `Lint` & `Snapshots`, Tier 2 `Unit/*`, Tier 3 `Plausible` `Properties/*` & `Falsification`, unified `lake test`).
-* **Milestone 2 (Canonical Soundness Bridge — Tiers 2 → 5):** Computable canonical projective carrier (`Realizations/Canonical.lean`: `ProjPoint F`, `ProjLine F`) with Tier 2–3 test coverage, genuine `ProjectivePlane (ProjPoint F2/F3)` instances via finite reflection, and formal `CounterModels.lean`.
+* **Milestone 2 (Top-Level `Spec/` & Certified Soundness Bridge — Tiers 2 → 5):** *Implemented* (sovereign top-level `Spec/`, proof-free `Realizations/Canonical.lean`, `Realizations == Spec` differential tests, `Proofs/SpecSoundness.lean`, certified `ProjectivePlane` instances for $\mathbb{P}^2(\mathbb{F}_2)$ & $\mathbb{P}^2(\mathbb{F}_3)$, `Proofs/CounterModels.lean`, and anti-vacuity `Verify/Challenge.lean` contracts).
 * **Milestone 3 (Synthetic Theorems & Ledger Promotion — Tiers 4 → 5):** Purely synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`), synthetic Playfair's axiom, `Theory/Configurations.lean` (`FanoAxiom`), and promoting `CHAR-001`, `CHAR-002`, `DESCENT-001` from `formalized_test` → `proved`.
 * **Milestone 4 (Coordinatization & Multi-Kernel Replay Apex — Tier 5+):** `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
 
@@ -228,6 +229,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
   - **[ADR-003](docs/records/ADR-003-synthetic-theory-chunking-and-open-world-invariants.md):** Synthetic Theory Chunking & Open-World Invariants.
   - **[ADR-004](docs/records/ADR-004-deductive-bridge-and-verification-gate.md):** Deductive Bridge & Verification Gate Architecture.
   - **[ADR-005](docs/records/ADR-005-pure-init-core-and-dft-test-pyramid.md):** Pure-Init Core, Phosphene DFT Audits & 5-Tier Test Pyramid.
+  - **[ADR-006](docs/records/ADR-006-top-level-spec-and-soundness-bridge.md):** Top-Level Sovereign `Spec/` Library & Certified Soundness Bridge.
 
 ---
 

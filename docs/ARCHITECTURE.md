@@ -9,65 +9,62 @@ tags:
   - topology
   - invariants
   - layers
+  - spec
   - lean4
   - touchstones
 ---
 
 # System Architecture & Invariant Contracts
 
-> This document specifies the module topology, separation of concerns, import dependency DAG, and computational touchstone invariants for `phosphene/realizations`.
+> This document specifies the module topology, three-way Layer 1 separation (`Theory/` ⊥ `Spec/` ⊥ `Realizations/`), unidirectional import DAG, and verification invariants for `phosphene/realizations`.
 
 ---
 
-## 1. Tri-Partite System Topology
+## 1. System Topology & Three-Way Layer 1 Triad
 
-`phosphene/realizations` mediates between three distinct mathematical and computational domains:
-1. **Synthetic Theory (`Theory/`):** Pure coordinate-free incidence structures in the tradition of von Staudt, Steiner, and Reye.
-2. **Concrete Realizations (`Realizations/`):** Descartes's structure-reflecting label systems implemented as total computable linear algebra in `Type`.
-3. **Empirical Ground (`Ledger/`):** A machine-audited fact base capturing Kneebone's First Revolution (the collection of concrete geometric facts) before deductive closure.
+Following AWS Cedar (`Cedar/Spec/` sovereignty) and Semple & Kneebone, `phosphene/realizations` separates its foundation into **three strictly disjoint pure-`Init` pillars** above the empirical `Ledger/`:
 
-These domains are exercised by the **Returnability Touchstone Gate (`UnitTests/`)**, connected deductively by the **Deductive Bridge (`Proofs/`)**, and audited by the **Verification Gate (`Verify/`)**.
+1. **Synthetic Theory (`Theory/` — Layer 1a):** Pure coordinate-free axiomatic `Prop` laws characterizing open-world model classes $\mathrm{Mod}(\Sigma)$.
+2. **Sovereign Executable Reference Spec (`Spec/` — Layer 1b):** Top-level, coordinate-free, proof-free `Type` operational semantics (`FiniteIncidence`, `FiniteAffineDescent`, `join`/`meet`/`parallel`/`checkProjectivePlane`)—the exact AWS Cedar `Cedar/Spec/` counterpart.
+3. **Concrete Coordinate Realizations (`Realizations/` — Layer 1c):** Descartes's fast algebraic implementations over finite fields $\mathbb{F}_q$ in pure `Type` (zero proofs/tactics).
 
 ```text
                       SYSTEM TOPOLOGY & IMPORT DAG
                     (arrows: `depends on / imports`)
 
-Layer 4:  [ Verify/ ] ──────────────► Theory/, Realizations/, Proofs/, Lean (Meta)
-                                           ▲           ▲
-Layer 3:  [ Proofs/ ] ─────────────────────┴───────────┤
-                                                       │
-Layer 2:  [ UnitTests/ ] ──────────────────────────────┤
-                                                       │
-Layer 1:  [ Theory/ ]   ∥   [ Realizations/ ]  (strictly disjoint; pure Init)
+Layer 4:  [ Verify/ ] ──────────────► Theory/, Spec/, Realizations/, Proofs/, Lean, Batteries
+                                           ▲      ▲           ▲
+Layer 3:  [ Proofs/ ] ─────────────────────┴──────┴───────────┤  (Cedar/Thm/: Spec → Theory & Subtypes)
+                                                  │           │
+Layer 2:  [ UnitTests/ ] ─────────────────────────┴───────────┤  (Cedar Differential Seam: Realizations == Spec)
+                                                              │
+Layer 1:  [ Theory/ ]   ∥   [ Spec/ ]   ∥   [ Realizations/ ]  (three-way disjoint; pure Init)
 
 Layer 0:  [ Ledger/ ]   (CommonMark/YAML corpus; audited against UnitTests/ & Proofs/)
 ```
 
 ---
 
-## 2. Five-Layer (Six-Component) Invariant Contracts
-
-To prevent semantic conflation, dependency bloat, and circular reasoning, every directory is subject to strict architectural invariants:
+## 2. Five-Layer (Seven-Component) Invariant Contracts
 
 | Directory | Layer / Role | Permitted Imports | Forbidden Imports | Strict Architectural Invariant |
 |:---|:---|:---|:---|:---|
-| **`Ledger/`** | Layer 0: Empirical Fact Base | N/A (CommonMark + YAML Frontmatter) | N/A | **Machine Audited:** Must conform to [`Ledger/SCHEMA.md`](../Ledger/SCHEMA.md). Every `formalized_test` binds to `UnitTests/`; every `proved` binds to `Proofs/`. |
-| **`Theory/`** | Layer 1a: Synthetic Specifications | `Init` only (zero external deps) | `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Mathlib` | **Zero Coordinates:** No field arithmetic, no vector coordinates, no finite field types (`F2`, `F3`). Pure uninterpreted `Prop` relations and open-world axioms. |
-| **`Realizations/`** | Layer 1b: Computable Coordinate Models | `Init` only (zero external deps) | `Theory`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Mathlib` | **100% Computable in `Type`:** Zero `noncomputable` declarations, zero tactics/proofs, zero classical escapes. Total cross-products eliminate geometric case-splits. |
-| **`UnitTests/`** | Layer 2: Returnability Touchstone Gate | `Realizations`, `Init`, `Batteries` (+ planned `Plausible`) | `Proofs`, `Verify` | **Executable Oracle:** Exercises concrete witnesses natively via `lake exe RealizationsUnitTests` and cross-checks algebraic operations against relational incidence semantics. |
-| **`Proofs/`** | Layer 3: Deductive Bridge & Metatheory | `Theory`, `Realizations`, `Init` only | `UnitTests`, `Verify`, `Batteries`, `Plausible`, `Mathlib` | **Axiom & Soundness Discipline:** Proves concrete realizations satisfy synthetic axioms and proves synthetic theorems under whitelist `[propext, Classical.choice, Quot.sound]`, zero `sorryAx`. |
-| **`Verify/`** | Layer 4: Contract & Verification Gate | `Theory`, `Realizations`, `Proofs`, `Init`, `Lean`, `Batteries` | `UnitTests` | **Frozen Contract Boundary (Option B):** `Challenge.lean` freezes both synthetic contracts (`Theory/`) and realization soundness contracts (`Theory/` + `Realizations/`); `Solution.lean` discharges them via `Proofs/`. Audited in-tree by `AxiomAudit.lean` (and planned multi-kernel replay). |
+| **`Ledger/`** | Layer 0: Empirical Fact Base | N/A (CommonMark + YAML Frontmatter) | N/A | **Machine Audited:** Must pass `scripts/verify_ledger.py` with real Lean symbol resolution. |
+| **`Theory/`** | Layer 1a: Axiomatic Specifications | `Init` only | `Spec`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **Zero Coordinates:** Pure uninterpreted `Prop` relations and open-world axioms; `≤ 100` lines/file. |
+| **`Spec/`** | Layer 1b: Sovereign Executable Spec | `Init` only | `Theory`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **AWS Cedar `Spec/` Purity:** Coordinate-free `Type` semantics; zero `Prop` proofs/tactics, `0 noncomputable`, `≤ 100` lines/file. |
+| **`Realizations/`** | Layer 1c: Computable Coordinate Models | `Init` only | `Theory`, `Spec`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **100% Computable in `Type`:** Zero `Prop` fields/proofs/tactics, `0 noncomputable`, `≤ 100` lines/file. |
+| **`UnitTests/`** | Layer 2: Touchstones & Differential Oracles | `Spec`, `Realizations`, `Init`, `Batteries`, `Plausible` | `Proofs`, `Verify` | **Differential & Pyramid Oracle:** Cross-tests `Realizations == Spec` via `Plausible`, runs Tier 2 units, Tier 3b falsification, and Tier 4 Ledger touchstones. |
+| **`Proofs/`** | Layer 3: Deductive Bridge (`Cedar/Thm/`) | `Theory`, `Spec`, `Realizations`, `Init` only | `UnitTests`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **All Subtypes & Proofs Live Here:** Owns `ProjPoint`/`ProjLine`, `Spec → Theory` soundness, certified `F2`/`F3` planes, and `CounterModels`; whitelist `[propext, Classical.choice, Quot.sound]`, `≤ 100` lines/file. |
+| **`Verify/`** | Layer 4: Contract & Verification Gate | `Theory`, `Spec`, `Realizations`, `Proofs`, `Init`, `Lean`, `Batteries` | `UnitTests` | **Frozen Contract Boundary (Option B):** `Challenge.lean` imports `Theory`, `Spec`, `Realizations` only (zero `Proofs`); `Solution.lean` discharges contracts via `Proofs/`. |
 
-> **Mechanical Enforcement:** Core dependency purity (zero `Batteries`/`Plausible`/`Aesop`/`Mathlib` in `Theory/`, `Realizations/`, `Proofs/`), Layer 1 disjointness (`Theory` $\perp$ `Realizations`), strict `Realizations` computability, and the `≤ 100`-line micro-module cap are mechanically enforced in CI by `lake exe RealizationsVerify` (`Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`, `Verify/AxiomAudit.lean`).
+> **Mechanical Enforcement:** Three-way Layer 1 disjointness (`Theory` $\perp$ `Spec` $\perp$ `Realizations`), pure-`Init` core purity, hard `0 noncomputable` on both `Spec/` and `Realizations/`, static Batteries linters, and the `≤ 100`-line micro-module cap are all mechanically enforced in CI by `lake test` (`Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`, `Verify/Lint.lean`, `Verify/AxiomAudit.lean`).
 
 ---
 
 ## 3. The Returnability Touchstone Cycle
 
-Following Semple & Kneebone's operational returnability and AWS Cedar's Verification-Guided Development (VGD), abstract developments never proceed without concrete anchors:
-
 $$\mathrm{Ret} : (\Sigma_k, \varphi) \longmapsto (\mathcal{M}_0, \varphi_{\mathcal{M}_0})$$
 
-1. **Descent:** Any synthetic property $\varphi$ in `Theory/` is specialized down to an accessible concrete realization $\mathcal{M}_0$ in `Realizations/` (e.g., $\mathbb{P}^2(\mathbb{F}_2)$ or $\mathbb{P}^2(\mathbb{F}_3)$).
-2. **Touch and Test:** The specialization is exercised in `UnitTests/GeometryCases.lean` via native Lean 4 execution, cross-checking fast algebraic coordinate algorithms against exhaustive incidence semantics.
-3. **Ascent:** Once validated concretely, the property is elevated to formal deductive closure in `Proofs/` and sealed by `Verify/`.
+1. **Descent:** Any synthetic property $\varphi$ in `Theory/` is realized via `Spec/` and concrete coordinate models in `Realizations/` ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$, $\mathbb{P}^2(\mathbb{F}_5)$).
+2. **Touch and Differential Test:** `UnitTests/` runs unit oracles, `Plausible` differential cross-checks (`Realizations == Spec`), active falsification, and Ledger touchstones.
+3. **Ascent:** Once grounded and validated, `Proofs/` lifts `Spec → Theory` via constructive reflection and seals contracts in `Verify/`.

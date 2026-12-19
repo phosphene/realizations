@@ -1,12 +1,11 @@
 import Lean
 
 /-!
-# Verify.Hygiene
+# Verify.Hygiene (Tier 1 — UTF-8, Control Chars & `<= 100`-Line Micro-Module Cap)
 
-Native Lean source hygiene auditor for `phosphene/realizations`.
-Modeled on `phosphene/exact` (`Tests/Audit/Hygiene.lean`):
-- Valid UTF-8 encoding and zero stray control characters across all `.lean` files.
-- Strict `<= 100`-line micro-module cap across core libraries (`Theory/`, `Realizations/`, `Proofs/`).
+Audits every `.lean` file across the repository and enforces the strict `<= 100`-line
+micro-module budget across all four pure-`Init` core libraries (`Theory/`, `Spec/`,
+`Realizations/`, `Proofs/`).
 -/
 
 namespace Verify.Hygiene
@@ -42,9 +41,11 @@ private def auditSourceTree (root : System.FilePath) (enforceLineCap : Bool) : I
 
 /-- Runs source hygiene and micro-module line-budget checks across the repository. -/
 def runAudit : IO Unit := do
-  for rootFile in #["Theory.lean", "Realizations.lean", "Proofs.lean", "UnitTests.lean", "Verify.lean", "TestDriver.lean"] do
+  for rootFile in #["Theory.lean", "Spec.lean", "Realizations.lean", "Proofs.lean",
+                    "UnitTests.lean", "Verify.lean", "TestDriver.lean"] do
     checkFileEncoding rootFile false
   auditSourceTree "Theory" true
+  auditSourceTree "Spec" true
   auditSourceTree "Realizations" true
   auditSourceTree "Proofs" true
   auditSourceTree "UnitTests" false

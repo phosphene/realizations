@@ -57,4 +57,8 @@ def runFalsificationTests : IO Unit := do
   assertFalsified "Points in P²(F5) need not descend to A²(F5)"
     (∀ (p : SamplePoint F5), (toAffine p.val).isSome = true)
 
+  -- 6. Canonical join is undefined (`none`) when inputs coincide (`p = q`)
+  assertFalsified "canonicalJoin p q is not always some (fails on p = q)"
+    (∀ (p q : SamplePoint F3), (canonicalJoin p.val q.val).isSome = true)
+
 end UnitTests.Properties

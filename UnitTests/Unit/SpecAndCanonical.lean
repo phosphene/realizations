@@ -1,0 +1,69 @@
+import Spec
+import Realizations
+
+/-!
+# UnitTests.Unit.SpecAndCanonical (Tier 2 — Sovereign `Spec/` & `Realizations.Canonical` Oracles)
+
+Exercises:
+1. Top-level `Spec.FiniteIncidence`, `Spec.FiniteAffineDescent`, `Spec.dual`,
+   `Spec.checkProjectivePlane`, and `Spec.checkFanoQuad` over `F2`, `F3`, `F5`.
+2. Proof-free `Realizations.Canonical` (`isCanonicalPoint`, `isCanonicalLine`, `normalizeLine`,
+   `canonicalJoin`, `canonicalMeet`, `dualPoint`, `dualLine` involution).
+-/
+
+namespace UnitTests.Unit.SpecAndCanonical
+
+open Spec
+open Realizations
+open Realizations.ProjectivePlane
+open Realizations.AffineChart
+
+private def assertTrue (label : String) (cond : Bool) : IO Unit := do
+  if !cond then
+    throw <| IO.userError s!"[UNIT FAIL] {label}"
+
+/-- Build a `Spec.FiniteIncidence` directly from `Realizations`'s canonical lists. -/
+def mkRealizationSpec (F : Type) [ComputableField F] :
+    FiniteIncidence (Point3 F) (Line3 F) where
+  pts := allPoints F
+  lns := allLines F
+  inc := incidentBool
+
+/-- Build a `Spec.FiniteAffineDescent` using `H_∞ : [0:0:1]`. -/
+def mkRealizationAffineSpec (F : Type) [ComputableField F] :
+    FiniteAffineDescent (Point3 F) (Line3 F) where
+  plane     := mkRealizationSpec F
+  idealLine := lineAtInfinity (F := F)
+
+private def checkCanonicalAndSpec (F : Type) [ComputableField F] (expectFano : Bool) : Bool :=
+  let S := mkRealizationSpec F
+  let D := mkRealizationAffineSpec F
+  let a : Point3 F := ⟨1, 0, 0⟩
+  let b : Point3 F := ⟨0, 1, 0⟩
+  let c : Point3 F := ⟨0, 0, 1⟩
+  let d : Point3 F := ⟨1, 1, 1⟩
+  let q := ComputableField.char (F := F)
+  (!isCanonicalPoint (⟨0, 0, 0⟩ : Point3 F)) &&
+  (!isCanonicalLine (⟨0, 0, 0⟩ : Line3 F)) &&
+  S.pts.all (fun p => isCanonicalPoint p && (dualLine (dualPoint p) == p) && (canonicalJoin p p).isNone) &&
+  S.lns.all (fun l => isCanonicalLine l && (dualPoint (dualLine l) == l) && (canonicalMeet l l).isNone) &&
+  S.pts.all (fun p => S.lns.all (fun l => incidentBool p l == S.dual.inc l p)) &&
+  S.checkProjectivePlane a b c d &&
+  S.dual.checkProjectivePlane (dualPoint a) (dualPoint b) (dualPoint c) (dualPoint d) &&
+  (S.checkFanoQuad a b c d == expectFano) &&
+  (D.affinePoints.length == q * q) &&
+  (D.idealPoints.length == q + 1) &&
+  (D.affineLines.length == q * q + q)
+
+-- Compile-time Tier 2 `#guard` oracles (`F2` refutes Fano; `F3` satisfies Fano)
+#guard checkCanonicalAndSpec F2 false = true
+#guard checkCanonicalAndSpec F3 true = true
+
+/-- Runtime Tier 2 unit suite covering `Spec/` and `Realizations.Canonical` across `F2`, `F3`, `F5`. -/
+def runSpecAndCanonicalTests : IO Unit := do
+  assertTrue "Spec + Canonical over F2 (ProjectivePlane, dual, Fano = false)" (checkCanonicalAndSpec F2 false)
+  assertTrue "Spec + Canonical over F3 (ProjectivePlane, dual, Fano = true)" (checkCanonicalAndSpec F3 true)
+  assertTrue "Spec + Canonical over F5 (ProjectivePlane, dual, Fano = true)" (checkCanonicalAndSpec F5 true)
+  IO.println "  ✔ Tier 2 Unit (Spec & Canonical): FiniteIncidence, dual, checkProjectivePlane, checkFanoQuad & canonical ops passed (F2, F3, F5)"
+
+end UnitTests.Unit.SpecAndCanonical

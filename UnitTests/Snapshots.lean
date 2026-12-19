@@ -51,4 +51,14 @@ example : True := by
     (have : (toAffine (⟨1, 0, 0⟩ : Point3 F2)).isSome = true := by decide)
   trivial
 
+/-- info: some { a := Realizations.F3.zero, b := Realizations.F3.zero, c := Realizations.F3.one } -/
+#guard_msgs in
+#eval canonicalJoin (⟨1, 0, 0⟩ : Point3 F3) ⟨0, 1, 0⟩
+
+-- Negative elaboration guard 4: kernel `decide` rejects zero triple as canonical point
+example : True := by
+  fail_if_success
+    (have : isCanonicalPoint (⟨0, 0, 0⟩ : Point3 F2) = true := by decide)
+  trivial
+
 end UnitTests.Snapshots

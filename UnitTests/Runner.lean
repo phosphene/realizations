@@ -2,6 +2,7 @@ import UnitTests.Snapshots
 import UnitTests.Unit.Fields
 import UnitTests.Unit.Projective
 import UnitTests.Unit.Affine
+import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Properties.GeometryProps
 import UnitTests.Properties.Falsification
 import UnitTests.GeometryCases
@@ -22,8 +23,9 @@ def runAll : IO Unit := do
   UnitTests.Unit.Fields.runFieldUnitTests
   UnitTests.Unit.Projective.runProjectiveUnitTests
   UnitTests.Unit.Affine.runAffineUnitTests
+  UnitTests.Unit.SpecAndCanonical.runSpecAndCanonicalTests
   IO.println ""
-  IO.println "Tier 3a — Plausible Randomized Seam 2 Properties..."
+  IO.println "Tier 3a — Plausible Differential Cross-Checks (Realizations == Spec)..."
   UnitTests.Properties.runGeometryPropertyTests
   IO.println ""
   IO.println "Tier 3b — Plausible Active Counterexample Falsification..."
@@ -37,6 +39,6 @@ def runAll : IO Unit := do
   UnitTests.GeometryCases.f3_diagonal_non_collinearity
   UnitTests.GeometryCases.affine_descent_parallelism_fano
   IO.println ""
-  IO.println "All Tier 2–4 unit, property, falsification, and touchstone suites passed cleanly."
+  IO.println "All Tier 2–4 unit, differential property, falsification, and touchstone suites passed cleanly."
 
 end UnitTests
