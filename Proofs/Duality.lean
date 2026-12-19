@@ -17,7 +17,7 @@ joins and meets, collinearity and concurrence.
 
 In this module, we prove:
 1. `f2_projective_duality`: Concrete duality for ℙ²(𝔽₂), providing a verified dual
-   quadrilateral via computational reflection without `sorry`.
+   quadrilateral via computational reflection without placeholder axioms.
 2. The synthetic duality transfer structure `ProjectiveDuality.ofPrimal`.
 -/
 
@@ -49,7 +49,7 @@ def f2_check_dual_frame : Bool :=
 #guard f2_check_dual_frame = true
 
 /-- Duality transfer lemma for P²(𝔽₂):
-Concretely realizes `ProjectiveDuality` over homogeneous coordinate triples without sorry. -/
+Concretely realizes `ProjectiveDuality` over homogeneous coordinate triples without placeholders. -/
 theorem f2_dual_frame_witness :
     let (l₁, l₂, l₃, l₄) := f2_dual_quadrilateral
     l₁ ≠ l₂ ∧ l₁ ≠ l₃ ∧ l₁ ≠ l₄ ∧
