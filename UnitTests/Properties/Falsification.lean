@@ -1,0 +1,60 @@
+import Plausible
+import Realizations
+import UnitTests.Properties.Harness
+import UnitTests.Properties.Generators
+
+/-!
+# UnitTests.Properties.Falsification (Tier 3 — Active Counterexample Discovery)
+
+Phosphene DFT signature: asserts that `Plausible` genuinely discovers concrete
+counterexamples to false strengthenings, confirming non-vacuity and sharpness of our
+synthetic axioms and algebraic models.
+-/
+
+namespace UnitTests.Properties
+
+open Realizations
+open Realizations.ProjectivePlane
+open Realizations.AffineChart
+
+private def isNonDegenerateQuad {F : Type} [ComputableField F]
+    (a b c d : Point3 F) : Bool :=
+  [a, b, c, d].eraseDups.length == 4 &&
+  !collinearBool a b c && !collinearBool a b d &&
+  !collinearBool a c d && !collinearBool b c d
+
+private def diagonalsNonCollinear {F : Type} [ComputableField F]
+    (a b c d : Point3 F) : Bool :=
+  let p := meet (join a b) (join c d)
+  let q := meet (join a c) (join b d)
+  let r := meet (join a d) (join b c)
+  !collinearBool p q r
+
+/-- Runs all Tier 3 negative / counterexample falsification tests. -/
+def runFalsificationTests : IO Unit := do
+  -- 1. Raw Point3 includes the zero triple ⟨0,0,0⟩ (motivates canonical carrier in Milestone 2)
+  assertFalsified "Raw Point3 F2 contains zero triple"
+    (∀ p : Point3 F2, isNonZero p = true)
+
+  -- 2. Distinct raw Point3 F3 triples can normalize to the same projective point (scaling!)
+  assertFalsified "Raw Point3 F3 distinct triples can represent the same projective point"
+    (∀ p q : Point3 F3,
+      isNonZero p = true → isNonZero q = true → p ≠ q → normalize p ≠ normalize q)
+
+  -- 3. Fano's axiom FAILS in P²(F2) (CHAR-001 syntactic independence witness)
+  assertFalsified "Fano non-collinearity fails in P²(F2)"
+    (∀ (a b c d : SamplePoint F2),
+      isNonDegenerateQuad a.val b.val c.val d.val = true →
+      diagonalsNonCollinear a.val b.val c.val d.val = true)
+    (numInst := 200)
+
+  -- 4. Parallel affine lines in A²(F3) do NOT meet at an ordinary affine point (z ≠ 0)
+  assertFalsified "Distinct affine lines in A²(F3) need not meet in the affine chart"
+    (∀ (l m : SampleAffineLine F3),
+      l ≠ m → (toAffine (meet l.val m.val)).isSome = true)
+
+  -- 5. Ideal points on H_∞ in P²(F5) do NOT descend to A²(F5)
+  assertFalsified "Points in P²(F5) need not descend to A²(F5)"
+    (∀ (p : SamplePoint F5), (toAffine p.val).isSome = true)
+
+end UnitTests.Properties

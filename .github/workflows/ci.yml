@@ -40,24 +40,20 @@ jobs:
         run: |
           lake update -v || true
 
-      - name: Gate 1 — Build All Modules & Executables (-DwarningAsError=true)
+      - name: Gate 1 — Build All Libraries & Executables (-DwarningAsError=true)
         run: |
-          lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify
+          lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
 
-      - name: Gate 2 — Execute Returnability Touchstone Suite (lake exe RealizationsUnitTests)
+      - name: Gate 2 — Execute Unified 5-Tier Phosphene DFT Pyramid (lake test)
         run: |
-          lake exe RealizationsUnitTests
-
-      - name: Gate 3 — Execute Phosphene DFT Gate (Hygiene, ModuleGraph, Axioms, Contracts)
-        run: |
-          lake exe RealizationsVerify
+          lake test
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Gate 4 — Fact Ledger Schema & Lean Binding Verification
+      - name: Gate 3 — Fact Ledger Schema & Lean Binding Verification
         run: |
           pip install pydantic pyyaml
           python3 scripts/verify_ledger.py

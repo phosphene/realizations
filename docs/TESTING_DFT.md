@@ -57,10 +57,10 @@ Following the Phosphene DFT doctrine (`phosphene/exact`, `phosphene/quantale`, `
 
 | Tier | Module Location | Status | Reality Checked | Failure Modes Caught |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1: Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `UnitTests/Snapshots.lean`, `lakefile.toml` | `Hygiene`, `ModuleGraph`, `warningAsError` implemented; `Lint` & `Snapshots` planned (M1) | Structural & elaboration integrity | Layer violations (`Theory` ↔ `Realizations`), external deps leaking into core, files `> 100` lines, bad `simp` normal forms, accidental API breakage |
-| **Tier 2: Unit & Exhaustive Oracles** | `UnitTests/Unit/{Fields,Projective,Affine,Canonical}.lean` | Partial (`#guard` on `F2`/`F3` laws); full unit suites planned (M1) | Atomic operational correctness | Primitive edge cases: `0⁻¹ = 0`, `a / 0 = 0`, `normalize ⟨0,0,0⟩ = none`, scaling invariance, degenerate `join p p = ⟨0,0,0⟩`, `toAffine`/`toProjective` round-trips, ideal-point `none`, incidence degree $q + 1$ |
-| **Tier 3: Generative Properties & Active Falsification** | `UnitTests/Properties/`, `UnitTests/Falsification.lean` (`Plausible`) | Planned (M1) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Cross-product `join`/`meet`/`isParallel` drifting from exhaustive relational filtering over `F2`/`F3`/`F5`; false strengthenings (must actively yield counterexamples: Fano in `F2`, parallel lines in affine chart, `ZMod 4` zero divisors) |
-| **Tier 4: End-to-End Touchstones** | `UnitTests/Touchstones/GeometryCases.lean` + `Ledger/facts/*.md` | Implemented (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `F2`/`F3` counts) | Classical geometric configurations & regression lock | Mis-specified synthetic/realization semantics on multi-step configurations (complete quadrangles, affine parallel pencils, Desargues/Pappus); frontmatter/binding drift via `scripts/verify_ledger.py` |
+| **Tier 1: Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `UnitTests/Snapshots.lean`, `lakefile.toml` | Implemented (`Hygiene`, `ModuleGraph`, `Lint`, `Snapshots`, `warningAsError`) | Structural & elaboration integrity | Layer violations (`Theory` ↔ `Realizations`), external deps leaking into core, files `> 100` lines, bad `simp` normal forms, accidental API breakage |
+| **Tier 2: Unit & Exhaustive Oracles** | `UnitTests/Unit/{Fields,Projective,Affine}.lean` (+ `Canonical.lean` in M2) | Implemented for `F2`, `F3`, `F5` (`Canonical` in M2) | Atomic operational correctness | Primitive edge cases: `0⁻¹ = 0`, `a / 0 = 0`, `normalize ⟨0,0,0⟩ = none`, scaling invariance, degenerate `join p p = ⟨0,0,0⟩`, `toAffine`/`toProjective` round-trips, ideal-point `none`, incidence degree $q + 1$ |
+| **Tier 3: Generative Properties & Active Falsification** | `UnitTests/Properties/{Harness,Generators,GeometryProps,Falsification}.lean` (`Plausible`) | Implemented (12 positive suites + 5 active falsification suites) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Cross-product `join`/`meet`/`isParallel` drifting from exhaustive relational filtering over `F2`/`F3`/`F5`; false strengthenings (must actively yield counterexamples: zero triple, raw scaling collision, Fano in `F2`, parallel lines in affine chart, ideal points) |
+| **Tier 4: End-to-End Touchstones** | `UnitTests/GeometryCases.lean` + `Ledger/facts/*.md` | Implemented (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `F2`/`F3`/`F5` counts) | Classical geometric configurations & regression lock | Mis-specified synthetic/realization semantics on multi-step configurations (complete quadrangles, affine parallel pencils, Desargues/Pappus); frontmatter/binding drift via `scripts/verify_ledger.py` |
 | **Tier 5: Kernel Proofs, Contracts & Multi-Kernel Apex** | `Proofs/`, `Verify/{AxiomAudit,Challenge,Solution}.lean`, planned `lean4export`/`nanoda`/`lean4lean` | In-tree `AxiomAudit` & `Challenge`/`Solution` implemented; canonical `ProjectivePlane` bridge (M2), synthetic duality/Playfair (M3), multi-kernel replay (M4) | Universal logical soundness & zero single-kernel trust | Hidden axioms, `sorryAx`, `native_decide` (`Lean.ofReduceBool`), `noncomputable` leaks in `Realizations/`, vacuous definitions (guarded by `CounterModels.lean`), single-kernel bugs |
 
 ---
@@ -95,7 +95,7 @@ To combine AWS Cedar's clean separation of concerns (`CedarUnitTests` vs. compar
 | :--- | :--- | :--- |
 | `lake exe RealizationsUnitTests` | **Tiers 2, 3, 4** | Standalone executable oracle: unit suites, `Plausible` property & falsification suites, and Ledger-bound geometric touchstones. |
 | `lake exe RealizationsVerify` | **Tiers 1, 5** | Standalone verification & audit gate: `Hygiene` (`≤ 100` lines), `ModuleGraph` (pure-`Init` core & Layer 1 disjointness), `Lint`, `AxiomAudit` (zero `sorryAx` + hard `Realizations` computability), and `Challenge`/`Solution` contracts. |
-| `lake test` *(Target: M1)* | **Tiers 1 → 5** | Unified `@[test_driver]` running the entire pyramid bottom-to-top in one offline command (1-to-1 parity with GitHub Actions CI). |
+| `lake test` | **Tiers 1 → 5** | Unified `@[test_driver]` (`TestDriver.lean` / `RealizationsTestSuite`) running the entire pyramid bottom-to-top in one offline command (1-to-1 parity with GitHub Actions CI). |
 | `python3 scripts/verify_ledger.py` | **Ledger Invariants** | Validates `Ledger/facts/*.md` frontmatter (`extra="forbid"`), CommonMark structure, and resolves every `bindings.unit_test` / `bindings.theorem` to an actual Lean declaration. |
 
 ---
@@ -104,7 +104,7 @@ To combine AWS Cedar's clean separation of concerns (`CedarUnitTests` vs. compar
 
 Development builds the pyramid **from the base upward**:
 
-### Milestone 1 — Build the Pyramid Base (Tiers 1–3)
+### Milestone 1 — Build the Pyramid Base (Tiers 1–3) *(Implemented)*
 * Decompose `UnitTests/` into:
   * `UnitTests/Unit/{Fields,Projective,Affine}.lean`: Fine-grained unit tests and edge cases for every primitive operation in `Realizations/` (plus incidence degree $q + 1$ checks).
   * `UnitTests/Touchstones/GeometryCases.lean`: Existing Ledger-bound geometric touchstones (preserving `UnitTests.GeometryCases.*` bindings or updating cards atomically).

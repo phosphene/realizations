@@ -2,6 +2,7 @@ name = "realizations"
 version = "0.1.0"
 keywords = ["geometry", "projective", "verification", "lean4"]
 defaultTargets = ["Realizations", "Theory", "Proofs", "Verify"]
+testDriver = "RealizationsTestSuite"
 
 [leanOptions]
 autoImplicit = false
@@ -37,7 +38,17 @@ name = "RealizationsVerify"
 root = "Verify.Main"
 supportInterpreter = true
 
+[[lean_exe]]
+name = "RealizationsTestSuite"
+root = "TestDriver"
+supportInterpreter = true
+
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
+rev = "v4.36.0"
+
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
 rev = "v4.36.0"
