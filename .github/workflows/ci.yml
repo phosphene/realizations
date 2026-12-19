@@ -1,0 +1,110 @@
+name: Realizations CI (Phosphene DFT & Multi-Kernel Gate)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Verify Lean & Lake Toolchain
+        run: |
+          lean --version
+          lake --version
+
+      - name: Cache Lake packages and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+            .lake/packages/*/.lake
+          key: ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-lake-
+
+      - name: Fetch Lake packages
+        run: |
+          lake update -v || true
+
+      - name: Gate 1 — Build Dependencies (Batteries)
+        run: |
+          lake build batteries
+
+      - name: Gate 2 — Source Hygiene Check (Zero Raw Sorry)
+        run: |
+          if grep -rnE '\bsorry\b' Realizations/ Theory/ Proofs/ Verify/ UnitTests/; then
+            echo "::error::Raw 'sorry' detected in verified modules!"
+            exit 1
+          fi
+          echo "Hygiene gate clean: zero sorry detected."
+
+      - name: Gate 3 — Compile All Modules (Realizations, Theory, Proofs, Verify, UnitTests)
+        run: |
+          lake build Realizations Theory Proofs Verify UnitTests
+
+      - name: Gate 4 — Execute Returnability Touchstone Suite (lake exe RealizationsUnitTests)
+        run: |
+          lake exe RealizationsUnitTests
+
+      - name: Gate 5 — Execute Multi-Kernel Axiom Audit & Contract Verifier (lake exe RealizationsVerify)
+        run: |
+          lake exe RealizationsVerify
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gate 6 — Fact Ledger Invariant Verification
+        run: |
+          pip install pydantic pyyaml
+          python3 - << 'EOF'
+          import sys, re
+          from pathlib import Path
+          import yaml
+
+          facts_dir = Path('Ledger/facts')
+          assert facts_dir.exists(), 'Ledger/facts not found!'
+          cards = list(facts_dir.glob('*.md'))
+          print(f'Auditing {len(cards)} fact cards in CI...')
+          assert len(cards) > 0, 'No fact cards found!'
+
+          valid_cats = {'characteristic', 'hierarchy_descent', 'ideal_element', 'coordinatization'}
+          valid_statuses = {'collected', 'minimized', 'formalized_test', 'proved'}
+
+          for card in cards:
+              text = card.read_text(encoding='utf-8')
+              m = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)$', text, re.DOTALL)
+              assert m, f'Invalid YAML frontmatter in {card}'
+              fm = yaml.safe_load(m.group(1))
+              body = m.group(2)
+
+              assert fm['category'] in valid_cats, f'Invalid category: {fm["category"]}'
+              assert fm['status'] in valid_statuses, f'Invalid status: {fm["status"]}'
+
+              if fm['status'] in ('formalized_test', 'proved'):
+                  bt = fm.get('bindings', {}).get('unit_test')
+                  assert bt and len(bt.strip()) > 0, f'{card.name}: unit_test binding required for formalized_test'
+              if fm['status'] == 'proved':
+                  th = fm.get('bindings', {}).get('theorem')
+                  assert th and len(th.strip()) > 0, f'{card.name}: theorem binding required for proved'
+
+              assert '## Hot Lookup Table' in body, f'{card.name}: Missing Hot Lookup Table'
+              print(f'  ✔ {card.name}: Validated')
+
+          print('All fact cards verified cleanly.')
+          EOF

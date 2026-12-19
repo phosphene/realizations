@@ -1,2 +1,17 @@
-# cache and other artifacts produced by Lean's Lake build tool
+# Lean / Lake artifacts
 .lake/
+*.olean
+*.ilean
+*.c
+*.o
+
+# Python virtualenvs / caches
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Editor / OS artifacts
+.DS_Store
+*.swp
+*~

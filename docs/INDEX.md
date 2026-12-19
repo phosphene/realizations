@@ -1,0 +1,46 @@
+---
+uri: realizations.docs/index
+title: "Realizations Documentation & Architectural Standards"
+author: "Ed Phil & Flow (@feelingflowingbot)"
+status: living
+updated: 2026-12-19
+tags:
+  - documentation
+  - index
+  - architecture
+  - specification
+  - methodology
+  - standards
+---
+
+# Realizations Documentation & Architectural Standards
+
+This directory establishes hermetic self-sufficiency of documentation, standards, and operational guidelines for `phosphene/realizations`. Any researcher, autonomous agent, or automated verification harness operating inside this repository does not require external repository access or ephemeral chat transcripts to understand its complete mathematical lineage, architectural invariants, design decisions, and verification gates.
+
+---
+
+## 1. Document Projections (Phosphene Architecture)
+
+- **[Specification & Verification Environment](SPECIFICATION.md):**  
+  Canonical ground specification: thesis, directory decomposition (`Theory/`, `Realizations/`, `UnitTests/`, `Ledger/`, `Proofs/`, `Verify/`), the three-tier verification ladder, and the multi-kernel CI gate.
+- **[Methodological Foundation: Avigad, Semple & Kneebone, and AWS Cedar](METHODOLOGY.md):**  
+  The four-pillar epistemics: Jeremy Avigad's syntactic primacy, Semple & Kneebone's geometric realizations and Descartes's structure-reflecting label systems, ordinary space and concrete mathematics as operational reality checks, and AWS Cedar's Verification-Guided Development (VGD).
+- **[System Architecture & Invariant Contracts](ARCHITECTURE.md):**  
+  Module topology, 6-layer separation of concerns, the strict import dependency DAG, and returnability touchstone loops.
+- **[Lean 4 Engineering & DFT Standards](STANDARDS.md):**  
+  Zero-Mathlib logic-only constraints (`Init + Batteries`), Layer 1 computable isolation, derived typeclasses (`DecidableEq`, `Repr`), and Plausible/Aesop co-design.
+- **[Synthetic Theory Implementation Plan](THEORY_PLAN.md):**  
+  Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
+
+---
+
+## 2. Architectural Decision Records (`docs/records/`)
+
+- **[ADR-001: Bootstrap & Computable Algebraic Realizations](records/ADR-001-bootstrap-and-finite-realizations.md):**  
+  Bootstrapping Lean 4.36.0 with zero Mathlib footprint; unindexed homogeneous records (`Point3`, `Line3`) and total cross-products eliminating geometric case-splits.
+- **[ADR-002: Geometric Fact Ledger & VGD Touchstone Promotion](records/ADR-002-geometric-fact-ledger-and-touchstone-promotion.md):**  
+  Designing `Ledger/SCHEMA.md` with Inward CommonMark / Outward InvariantStatic boundaries, automated validation via `phosphene-frontmatters` and `phosphene-mdrag`, and promoting `CHAR-001` and `DESCENT-001` to `formalized_test`.
+- **[ADR-003: Synthetic Theory Chunking & Open-World Invariants](records/ADR-003-synthetic-theory-chunking-and-open-world-invariants.md):**  
+  Chunked execution plan for `Theory/`; enforcing that `ProjectivePlane` does not assert Fano's axiom or Desargues's axiom so that $\mathbb{P}^2(\mathbb{F}_2)$ remains an admissible model.
+- **[ADR-004: Deductive Bridge and Multi-Kernel Verification Gate](records/ADR-004-deductive-bridge-and-verification-gate.md):**  
+  Formalizing `Proofs/Duality.lean`, in-tree environment axiom auditing via metaprogramming (`Verify/AxiomAudit.lean`), and public contract verification (`lake exe RealizationsVerify`).
