@@ -81,25 +81,18 @@ def verify_card(card_path: Path, repo_root: Path) -> List[str]:
     errors: List[str] = []
     rel_path = card_path.relative_to(repo_root)
 
-    # 1. Read file and extract frontmatter + markdown body
+    # 1. Read file
     try:
         text = card_path.read_text(encoding="utf-8")
     except Exception as e:
         return [f"{rel_path}: Failed to read file: {e}"]
 
-    manager = FrontmatterManager()
+    # 2. Extract and validate frontmatter via FrontmatterManager(GeometricFactCard)
+    manager = FrontmatterManager(GeometricFactCard)
     try:
-        res = manager.extract(text)
-        metadata_dict = res.metadata
-        body = res.content
+        card, body, _raw_yaml = manager.load(text)
     except Exception as e:
-        return [f"{rel_path}: Frontmatter extraction failed: {e}"]
-
-    # 2. Validate Frontmatter Schema
-    try:
-        card = GeometricFactCard.model_validate(metadata_dict)
-    except Exception as e:
-        errors.append(f"{rel_path}: Schema validation failed: {e}")
+        errors.append(f"{rel_path}: Frontmatter/Schema validation failed: {e}")
         return errors
 
     # 3. Check Lifecycle Bindings
@@ -118,25 +111,28 @@ def verify_card(card_path: Path, repo_root: Path) -> List[str]:
                 f"{rel_path}: status 'proved' requires non-empty bindings.theorem"
             )
 
-    # 4. Verify Inward CommonMark Structure using MarkdownEngine
+    # 4. Verify Inward CommonMark Structure using MarkdownEngine on full text
     try:
         engine = MarkdownEngine()
-        ast = engine.parse(body)
-        # Verify body is not trivially empty
-        if not body.strip():
-            errors.append(f"{rel_path}: CommonMark body is empty")
+        ast = engine.read(text=text, filepath=card.uri)
+        if not ast.blocks:
+            errors.append(f"{rel_path}: MarkdownEngine parsed zero blocks from document")
     except Exception as e:
-        errors.append(f"{rel_path}: MarkdownEngine failed to parse body: {e}")
+        errors.append(f"{rel_path}: MarkdownEngine failed to parse document: {e}")
 
     # 5. Check structural expectations in CommonMark body
     if "## Hot Lookup Table" not in body:
         errors.append(f"{rel_path}: Missing '## Hot Lookup Table' section")
 
     if "## 1. Synthetic Context" not in body and "## 1." not in body:
-        errors.append(f"{rel_path}: Missing '## 1. Synthetic Context & Historical Expectation' section")
+        errors.append(
+            f"{rel_path}: Missing '## 1. Synthetic Context & Historical Expectation' section"
+        )
 
     if "## 2. Realization Fact" not in body and "## 2." not in body:
-        errors.append(f"{rel_path}: Missing '## 2. Realization Fact & Algebraic Derivation' section")
+        errors.append(
+            f"{rel_path}: Missing '## 2. Realization Fact & Algebraic Derivation' section"
+        )
 
     return errors
 
@@ -150,7 +146,9 @@ def main() -> int:
         return 1
 
     card_paths = sorted(facts_dir.glob("*.md"))
-    print(f"Scanning {len(card_paths)} fact card(s) in {facts_dir.relative_to(repo_root)}...")
+    print(
+        f"Scanning {len(card_paths)} fact card(s) in {facts_dir.relative_to(repo_root)}..."
+    )
 
     total_errors: List[str] = []
     for path in card_paths:
@@ -166,7 +164,9 @@ def main() -> int:
             print(f"  ✖ {err}")
         return 1
 
-    print("\nLedger Verification PASSED: All fact cards satisfy schema and lifecycle invariants.")
+    print(
+        "\nLedger Verification PASSED: All fact cards satisfy schema and lifecycle invariants."
+    )
     return 0
 
 
