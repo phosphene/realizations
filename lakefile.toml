@@ -1,7 +1,7 @@
 name = "realizations"
 version = "0.1.0"
 keywords = ["geometry", "projective", "verification", "lean4"]
-defaultTargets = ["Realizations", "Theory", "Proofs"]
+defaultTargets = ["Realizations", "Theory", "Proofs", "Verify"]
 
 [leanOptions]
 autoImplicit = false
@@ -20,12 +20,20 @@ name = "Proofs"
 srcDir = "."
 
 [[lean_lib]]
+name = "Verify"
+srcDir = "."
+
+[[lean_lib]]
 name = "UnitTests"
 srcDir = "."
 
 [[lean_exe]]
 name = "RealizationsUnitTests"
 root = "UnitTests.Main"
+
+[[lean_exe]]
+name = "RealizationsVerify"
+root = "Verify.Main"
 
 [[require]]
 name = "batteries"

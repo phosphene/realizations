@@ -42,3 +42,5 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Designing `Ledger/SCHEMA.md` with Inward CommonMark / Outward InvariantStatic boundaries, automated validation via `phosphene-frontmatters` and `phosphene-mdrag`, and promoting `CHAR-001` and `DESCENT-001` to `formalized_test`.
 - **[ADR-003: Synthetic Theory Chunking & Open-World Invariants](records/ADR-003-synthetic-theory-chunking-and-open-world-invariants.md):**  
   Chunked execution plan for `Theory/`; enforcing that `ProjectivePlane` does not assert Fano's axiom or Desargues's axiom so that $\mathbb{P}^2(\mathbb{F}_2)$ remains an admissible model.
+- **[ADR-004: Deductive Bridge and Multi-Kernel Verification Gate](records/ADR-004-deductive-bridge-and-verification-gate.md):**  
+  Formalizing `Proofs/Duality.lean`, in-tree environment axiom auditing via metaprogramming (`Verify/AxiomAudit.lean`), and public contract verification (`lake exe RealizationsVerify`).
