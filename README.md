@@ -137,10 +137,11 @@ Gate 4: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.
            `bindings.unit_test` / `bindings.theorem` to actual declarations in Lean source
 ```
 
-### Planned Verification & Deductive Milestones (Next Phases)
-* **Full Canonical Soundness Bridge:** Computable canonical projective carrier (`ProjPoint F` / `ProjLine F`) genuinely instantiating `Theory.Incidence.ProjectivePlane` for $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$, plus purely synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`) and promoting `CHAR-001`, `CHAR-002`, and `DESCENT-001` from `formalized_test` to `proved`.
-* **Generative Testing & Linters:** `Plausible` randomized property and counterexample-falsification suites in `UnitTests/` plus Batteries static linters in `Verify/`.
-* **Independent Multi-Kernel Replay:** Sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
+### Planned Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
+* **Milestone 1 (Pyramid Base — Tiers 1–3):** Fine-grained primitive unit suites (`UnitTests/Unit/`), `F5` ($\mathbb{P}^2(\mathbb{F}_5)$), `Plausible` Seam 2 cross-checking & active counterexample falsification (isolated to `UnitTests/`), `#guard_msgs`/`fail_if_success` snapshots, `Verify/Lint.lean`, and unified `lake test` (`@[test_driver]`).
+* **Milestone 2 (Canonical Soundness Bridge — Tiers 2 → 5):** Computable canonical projective carrier (`Realizations/Canonical.lean`: `ProjPoint F`, `ProjLine F`) with Tier 2–3 test coverage, genuine `ProjectivePlane (ProjPoint F2/F3)` instances via finite reflection, and formal `CounterModels.lean`.
+* **Milestone 3 (Synthetic Theorems & Ledger Promotion — Tiers 4 → 5):** Purely synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`), synthetic Playfair's axiom, `Theory/Configurations.lean` (`FanoAxiom`), and promoting `CHAR-001`, `CHAR-002`, `DESCENT-001` from `formalized_test` → `proved`.
+* **Milestone 4 (Coordinatization & Multi-Kernel Replay Apex — Tier 5+):** `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
 
 ---
 
@@ -221,6 +222,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
 * **[`docs/demonstrations-and-formalizations.md`](docs/demonstrations-and-formalizations.md):** Five concrete technical demonstrations of syntactic primacy, returnability, and ledger diagnostics.
 * **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):** Module topology, import dependency DAG, and layer invariant contracts.
 * **[`docs/STANDARDS.md`](docs/STANDARDS.md):** Lean 4 engineering standards, `≤ 100`-line micro-module budget, pure-`Init` core isolation, and DFT rules.
+* **[`docs/TESTING_DFT.md`](docs/TESTING_DFT.md):** Canonical 5-tier Phosphene DFT Test Pyramid, test-first cadence, runner topology (`lake test` + dual executables), and Milestone 1–4 roadmap.
 * **[`docs/THEORY_PLAN.md`](docs/THEORY_PLAN.md):** Chunked implementation plan for `Theory/`.
 * **[`Ledger/SCHEMA.md`](Ledger/SCHEMA.md):** Specification for addressable geometric fact cards and lifecycle transitions.
 * **Architectural Decision Records (`docs/records/`):**
@@ -228,6 +230,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
   - **[ADR-002](docs/records/ADR-002-geometric-fact-ledger-and-touchstone-promotion.md):** Geometric Fact Ledger & VGD Touchstone Promotion.
   - **[ADR-003](docs/records/ADR-003-synthetic-theory-chunking-and-open-world-invariants.md):** Synthetic Theory Chunking & Open-World Invariants.
   - **[ADR-004](docs/records/ADR-004-deductive-bridge-and-verification-gate.md):** Deductive Bridge & Verification Gate Architecture.
+  - **[ADR-005](docs/records/ADR-005-pure-init-core-and-dft-test-pyramid.md):** Pure-Init Core, Phosphene DFT Audits & 5-Tier Test Pyramid.
 
 ---
 
