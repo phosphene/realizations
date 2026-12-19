@@ -1,3 +1,5 @@
+import Verify.Hygiene
+import Verify.ModuleGraph
 import Verify.AxiomAudit
 import Verify.Challenge
 import Verify.Solution
@@ -5,23 +7,30 @@ import Verify.Solution
 /-!
 # Verify / Main Runner
 
-Entrypoint for the `Verify` gate in `phosphene/realizations`.
+Entrypoint for the `Verify` gate in `phosphene/realizations` (`lake exe RealizationsVerify`).
 Executes:
-1. Multi-kernel axiom audit (zero sorryAx, zero unwhitelisted axioms).
-2. Public Challenge/Solution contract resolution.
+1. Source hygiene & `<= 100`-line micro-module audit (`Verify.Hygiene`).
+2. Kernel import DAG & pure-`Init` core dependency purity audit (`Verify.ModuleGraph`).
+3. Kernel axiom & strict `Realizations` computability audit (`Verify.Audit`).
+4. Public Challenge/Solution contract verification bound directly to kernel-checked theorems.
 -/
 
+private def checkContract (label : String) {b : Bool} (_h : b = true) : IO Unit :=
+  IO.println s!"  ✔ {label}: PASSED (kernel-checked theorem)"
+
 def main : IO Unit := do
-  IO.println "=== Realizations Multi-Kernel Verification Gate ==="
-  IO.println "Executing Axiom Audit across compiled modules..."
+  IO.println "=== Realizations Verification Gate (Phosphene DFT) ==="
+  IO.println "1. Running Source Hygiene & Micro-Module Budget Audit..."
+  Verify.Hygiene.runAudit
+  IO.println ""
+  IO.println "2. Running Kernel Module Graph & Core Purity Audit..."
+  Verify.ModuleGraph.runAudit
+  IO.println ""
+  IO.println "3. Running Kernel Axiom & Computability Audit..."
   Verify.Audit.runAudit
   IO.println ""
-  IO.println "Checking Public Verification Contracts (Challenge/Solution)..."
-  -- Challenge 1: Fano cardinality solution
-  if Verify.Challenge.fanoCardinalityChallenge == true then
-    IO.println "  ✔ Challenge 1 (Fano Cardinality): PASSED (by kernel-checked theorem)"
-  -- Challenge 2: Affine parallelism solution
-  if Verify.Challenge.affineParallelismChallenge == true then
-    IO.println "  ✔ Challenge 2 (Affine Parallelism): PASSED (by kernel-checked theorem)"
+  IO.println "4. Checking Public Verification Contracts (Challenge/Solution)..."
+  checkContract "Contract 1 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
+  checkContract "Contract 2 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
   IO.println ""
-  IO.println "All verification contracts and axiom audits cleared successfully."
+  IO.println "All verification audits and public contracts cleared successfully."

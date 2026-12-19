@@ -94,45 +94,53 @@ This directly motivates both our homogeneous realization in `Realizations/Projec
 
 ## 3. Core Design Principles
 
-* **Lean 4 Core Environment (Minimal TCB):** The workspace depends strictly on Lean 4 core (`Init`) and lightweight utility libraries (`Batteries`), intentionally avoiding monolithic library dependencies. This keeps build times fast, native compilation practical, and the Trusted Computing Base (TCB) small enough to audit.
+* **Pure `Init` Core & Isolated Test/Audit Dependencies (Minimal TCB):** Core mathematical libraries (`Theory/`, `Realizations/`, `Proofs/`) depend strictly on Lean 4 core (`Init`) with zero external dependencies (zero Mathlib, zero Batteries). Lightweight testing and linting dependencies (`Batteries`, and planned `Plausible`) are isolated strictly to `UnitTests/` and `Verify/`. This keeps build times fast, native compilation practical, and the Trusted Computing Base (TCB) minimal and auditable.
 
 * **Precedence of Geometrical Content:** Synthetic incidence axioms in `Theory/` remain pure, coordinate-free, and genuinely geometric—preventing the formalization from collapsing into algebra dressed in geometrical phraseology.
 
-* **Executable Realizations First:** Concrete algebraic models—beginning with finite projective planes such as the Fano plane $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$—are written as total, computable Lean 4 definitions in `Type`. Running them directly validates that formal definitions match mathematical intent before general proof effort begins.
+* **Executable Realizations First (Adapted Cedar VGD):** Concrete algebraic models—beginning with finite projective planes such as the Fano plane $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$—are written as total, computable Lean 4 definitions in `Type`. Because `Theory/` is axiomatic (`Prop`) rather than an executable evaluator, Cedar's VGD paradigm is adapted across two seams: (1) executable touchstone oracles cross-checking fast algebraic coordinate operations against exhaustive relational incidence semantics (`UnitTests/`), and (2) deductive soundness bridges proving concrete models satisfy synthetic axioms (`Proofs/`).
 
-* **Zero Single-Kernel Trust:** Passing Lean's elaborator and default C++ kernel is necessary but not sufficient. Compiled proof graphs must clear sandboxed contract comparison and independent replay across multiple external checkers.
+* **Auditable Verification & Zero Single-Kernel Trust (Target):** Passing Lean's elaborator and default C++ kernel is necessary but not sufficient. Today, `Verify/` enforces in-tree environment axiom auditing (`propext`, `Quot.sound`, `Classical.choice` only; zero `sorryAx`) and frozen `Challenge`/`Solution` contracts. In Phase 3, compiled proof graphs will additionally clear sandboxed contract comparison (`lake comparator`) and independent replay across multiple external checkers (`lean4export`, `nanoda`, `lean4lean`).
 
 ---
 
-## 4. Repository Layout
+## 4. Repository Layout (`[Implemented]` vs. `[Planned]`)
 
 ```text
 realizations/
-├── lean-toolchain              # Pinned Lean 4 toolchain version
-├── lakefile.toml               # Minimal Lake configuration (Init + Batteries)
-├── Theory/                     # Synthetic projective theory & hierarchy
-│   ├── Incidence.lean          # Abstract points, lines, incidence & duality
-│   ├── Hierarchy.lean          # Projective, affine & Euclidean invariant layers
-│   ├── Configurations.lean     # Desargues, Pappus, Fano & quadrangle axioms
-│   └── Interface.lean          # Public challenge signatures & invariants
-├── Realizations/               # Executable algebraic coordinate models
-│   ├── FiniteFields.lean       # Computable finite-field arithmetic (F_2, F_3, F_q)
-│   ├── ProjectivePlane.lean    # Homogeneous triads [x : y : z] over F_q
-│   ├── AffineChart.lean        # Affine realizations A^2 via line at infinity z = 0
-│   └── EuclideanChart.lean     # Euclidean invariants via circular points / metric
+├── lean-toolchain              # [Implemented] Pinned Lean 4 toolchain (v4.36.0)
+├── lakefile.toml               # [Implemented] Lake configuration (core + Batteries for Tests/Verify)
+├── Theory/                     # Synthetic projective theory & hierarchy (Pure Init)
+│   ├── Incidence.lean          # [Implemented] Abstract points, lines, incidence & ProjectivePlane
+│   ├── Duality.lean            # [Implemented] Syntactic duality signature & dual incidence
+│   ├── Hierarchy.lean          # [Implemented] ProjectiveLayer & AffineDescent via idealLine
+│   └── Configurations.lean     # [Planned]     Desargues, Pappus, Fano & quadrangle axioms
+├── Realizations/               # Executable algebraic coordinate models (Pure Init, 100% Computable)
+│   ├── FiniteFields/           # [Implemented] Bundled ComputableField class, F2, F3 (<= 100 lines each)
+│   ├── FiniteFields.lean       # [Implemented] Barrel re-export for finite fields
+│   ├── ProjectivePlane.lean    # [Implemented] Homogeneous triads [x : y : z] over F_q
+│   ├── AffineChart.lean        # [Implemented] Affine realizations A^2 via line at infinity z = 0
+│   └── EuclideanChart.lean     # [Planned]     Euclidean invariants via circular points / metric
 ├── UnitTests/                  # Internal executable spec & model touchstones
-│   ├── Main.lean               # Entrypoint for `lake exe RealizationsUnitTests`
-│   └── GeometryCases.lean      # Finite incidence, collinearity & duality suites
-├── Proofs/                     # Machine-checked formal theorems
-│   ├── Duality.lean            # Synthetic duality & incidence invariants
-│   └── Coordinatization.lean   # Correspondence between Theory and Realizations
+│   ├── Main.lean               # [Implemented] Entrypoint for `lake exe RealizationsUnitTests`
+│   └── GeometryCases.lean      # [Implemented] Finite incidence, quadrangle & affine descent suites
+├── Proofs/                     # Machine-checked formal theorems (Pure Init)
+│   ├── F2Realization.lean      # [Implemented] Fano incidence bridge & reflection checks
+│   ├── Duality.lean            # [Implemented] Concrete dual frame witness (general synthetic planned)
+│   └── Coordinatization.lean   # [Planned]     Full canonical ProjectivePlane instances & char theorems
 ├── Ledger/                     # Structured collection of concrete geometric facts
-│   ├── schema.yaml             # Schema for geometric fact cards
-│   └── facts/                  # Individual YAML/JSON witness cards
-└── Verify/                     # Multi-kernel & contract audit harnesses
-    ├── Challenge.lean          # Frozen public specification boundary
-    ├── Solution.lean           # Checked realization & proof entrypoint
-    └── ci_check.sh             # Sandboxed `lake comparator` + multi-kernel gate
+│   ├── SCHEMA.md               # [Implemented] Inward CommonMark / Outward YAML frontmatter schema
+│   └── facts/                  # [Implemented] Addressable fact cards (CHAR-001, CHAR-002, DESCENT-001)
+├── scripts/
+│   └── verify_ledger.py        # [Implemented] Automated ledger schema, AST & Lean binding validator
+└── Verify/                     # Frozen contracts, Phosphene DFT audits & multi-kernel harnesses
+    ├── Hygiene.lean            # [Implemented] UTF-8, control-char & <= 100-line micro-module audit
+    ├── ModuleGraph.lean        # [Implemented] Kernel import DAG & pure-Init core purity audit
+    ├── AxiomAudit.lean         # [Implemented] Kernel axiom whitelist & hard Realizations computability audit
+    ├── Challenge.lean          # [Implemented] Frozen public contract (Theory + Realizations)
+    ├── Solution.lean           # [Implemented] Proof entrypoint discharging Challenge contracts
+    ├── Main.lean               # [Implemented] Entrypoint for `lake exe RealizationsVerify`
+    └── ci_check.sh             # [Planned]     Sandboxed `lake comparator` + multi-kernel replay gate
 ```
 
 ---
@@ -141,22 +149,22 @@ realizations/
 
 Verification in `realizations` proceeds through three ordered tiers. Each tier checks a distinct class of error that the other tiers cannot catch alone.
 
-| Tier | Mechanism | Reality Checked | Failure Mode Prevented |
-| :--- | :--- | :--- | :--- |
-| **1. Model Validation** | `lake exe RealizationsUnitTests`, `#guard`, `example ... := rfl` | **Mathematical Intent** | Proving valid theorems against a mis-specified or vacuous definition. |
-| **2. Proof Integrity** | `Proofs/` + `lake comparator` + Multi-Kernel Replay | **Logical Soundness** | Hidden axioms, `native_decide` bypasses, altered signatures, or single-kernel bugs. |
-| **3. Fact & Configuration Testing** | `Ledger/` + Exhaustive / Property-Based Checks over Finite Models | **Algebraic Distinctions** | Overlooking characteristic-specific properties, ideal-element distinctions, or non-commutative configurations. |
+| Tier | Mechanism | Status | Reality Checked | Failure Mode Prevented |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Model Validation** | `lake exe RealizationsUnitTests`, `#guard`, `decide` | Implemented | **Mathematical Intent** | Proving valid theorems against a mis-specified or vacuous definition. |
+| **2. Proof Integrity** | `Proofs/` + `Verify/AxiomAudit.lean` (`RealizationsVerify`), plus `lake comparator` & Multi-Kernel Replay | In-tree audit implemented; multi-kernel replay planned | **Logical Soundness** | Hidden axioms, `native_decide` bypasses, altered signatures, or single-kernel bugs. |
+| **3. Fact & Configuration Testing** | `Ledger/` + Exhaustive Checks over Finite Models (plus `Plausible` property/falsification suites) | Ledger & exhaustive checks implemented; `Plausible` planned | **Algebraic Distinctions** | Overlooking characteristic-specific properties, ideal-element distinctions, or non-commutative configurations. |
 
 ### Tier 1: Internal Lean Unit Testing (`lake exe RealizationsUnitTests`)
 
 Modeled directly on `lake exe CedarUnitTests` in `cedar-lean`, this executable Lean binary compiles the algebraic realizations and decidable incidence predicates to native code and runs concrete geometric edge cases directly inside the Lean runtime.
 
-* Confirms that incidence, collinearity, cross-ratios, projective duality, and affine chart projections behave as intended on concrete finite spaces ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) *before* investing theorem-proving effort.
+* Confirms that incidence, collinearity, projective duality, and affine chart projections behave as intended on concrete finite spaces ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) *before* investing theorem-proving effort.
 * Acts as a permanent regression lock whenever subtle boundary cases or characteristic-specific behaviors are discovered.
 
 ### Tier 2: Foundational Proof Integrity
 
-Formal theorems in `Proofs/` quantify over the exact same definitions exercised in Tier 1. All proofs must clear the independent multi-kernel pipeline described in Section 7.
+Formal theorems in `Proofs/` connect `Realizations/` models to `Theory/` specifications and discharge public contracts in `Verify/Challenge.lean`. All declarations in `Theory/`, `Realizations/`, and `Proofs/` are audited in-tree by `Verify/AxiomAudit.lean` today, and will clear the independent multi-kernel pipeline described in Section 7 in Phase 3.
 
 ### Tier 3: Fact & Configuration Testing
 
@@ -166,27 +174,30 @@ Finite algebraic realizations allow exhaustive enumeration and property-based te
 
 ## 6. The Geometric Fact Ledger (`Ledger/`)
 
-Echoing Kneebone's first historical stage—collecting concrete geometric facts as the empirical soil for rational deduction—`realizations` maintains a structured, machine-readable **Geometric Fact Ledger**. It provides a low-friction place to record concrete facts, structural distinctions, and configuration witnesses before formalizing them into theorems.
+Echoing Kneebone's first historical stage—collecting concrete geometric facts as the empirical soil for rational deduction—`realizations` maintains a structured, machine-readable **Geometric Fact Ledger** governed by [`Ledger/SCHEMA.md`](../Ledger/SCHEMA.md) (see [ADR-002](records/ADR-002-geometric-fact-ledger-and-touchstone-promotion.md)). It provides a low-friction place to record concrete facts, structural distinctions, and configuration witnesses before formalizing them into theorems.
 
-Each entry records a concrete fact across four primary categories (**`characteristic`**, **`hierarchy_descent`**, **`ideal_element`**, **`coordinatization`**) as a lightweight YAML card:
+Each entry in `Ledger/facts/*.md` is a structured CommonMark document separating an **Outward Envelope** (YAML frontmatter validated via `InvariantStatic` with `extra="forbid"`) from its **Inward Semantic Reality** (CommonMark narrative, Hot Lookup Table, algebraic derivation, and promotion trace) across four categories (**`characteristic`**, **`hierarchy_descent`**, **`ideal_element`**, **`coordinatization`**):
 
-```yaml
+```markdown
+---
+uri: realizations.ledger/char-001-fano-quadrangle-collinearity
 id: CHAR-001
 category: characteristic     # characteristic | hierarchy_descent | ideal_element | coordinatization
-title: "Diagonal points of a complete quadrangle are collinear in P^2(F_2)"
-synthetic_expectation: >
-  In classical projective geometry over R or F_p (p > 2), the three diagonal
-  points of a complete quadrangle are non-collinear (Fano's axiom), yielding
-  distinct harmonic conjugates.
-realization_fact: >
-  Over F_2 (characteristic 2), 1 + 1 = 0 implies that the three diagonal points
-  of every complete quadrangle are collinear, identifying harmonic conjugates.
-target_model: "Realizations.ProjectivePlane (F_2)"
-status: collected            # collected -> minimized -> formalized_test -> proved
-witness: |
-  Quadrangle vertices: [1:0:0], [0:1:0], [0:0:1], [1:1:1]
-  Diagonal points:     [0:1:1], [1:0:1], [1:1:0]
-  Collinearity line:   x + y + z = 0 (over F_2)
+title: "Characteristic 2 Complete Quadrangle Diagonal Collinearity"
+target_model: "Realizations.ProjectivePlane (FiniteFields.F2)"
+status: formalized_test      # collected -> minimized -> formalized_test -> proved
+bindings:
+  unit_test: "UnitTests.GeometryCases.fano_diagonal_collinearity"
+  theorem: null
+references:
+  semple_kneebone: "Chapter II, Section 1, p. 41; Chapter IV, Section 5, p. 92"
+tags:
+  - fano-plane
+  - characteristic-2
+---
+# CHAR-001: Characteristic 2 Complete Quadrangle Diagonal Collinearity
+## Hot Lookup Table: Configuration Elements
+...
 ```
 
 Other natural ledger entries include:
@@ -199,40 +210,46 @@ Other natural ledger entries include:
 
 1. **`collected`:** A concrete geometric fact, configuration, or counterexample is logged with its synthetic expectation and algebraic witness.
 2. **`minimized`:** The fact is reduced to an explicit, minimal coordinate configuration or finite-plane witness.
-3. **`formalized_test`:** The witness is encoded as an executable check inside `UnitTests/GeometryCases.lean` and run via `lake exe RealizationsUnitTests`.
-4. **`proved`:** The fact or witness is elevated into a machine-checked theorem or counterexample in `Proofs/` and enforced by CI.
+3. **`formalized_test`:** The witness is encoded as an executable check inside `UnitTests/GeometryCases.lean` (`bindings.unit_test` populated) and run via `lake exe RealizationsUnitTests`.
+4. **`proved`:** The fact or witness is elevated into a machine-checked theorem or counterexample in `Proofs/` (`bindings.theorem` populated) and enforced by CI.
 
 ---
 
 ## 7. Independent Multi-Kernel Verification Pipeline (`Verify/`)
 
-To eliminate single-kernel trust and protect the boundary between `Challenge.lean` (public specification) and `Solution.lean` (realization and proofs), CI enforces a four-stage verification gate:
+To protect the boundary between `Verify/Challenge.lean` (frozen public contract over `Theory/` and `Realizations/`) and `Verify/Solution.lean` (proof entrypoint discharging contracts via `Proofs/`), verification combines an **active in-tree gate** with a **planned multi-kernel replay gate** (complementary to Cedar VGD):
 
+### Active Today (In-Tree Lean 4 Gate)
+* **Axiom & Computability Audit (`Verify/AxiomAudit.lean`):** Introspects compiled `.olean` environments via `Lean.collectAxioms`, restricting dependencies strictly to the whitelist (`propext`, `Quot.sound`, `Classical.choice`) and rejecting `sorryAx` and unapproved axioms.
+* **Challenge/Solution Contract Runner (`lake exe RealizationsVerify`):** Compiles `Verify/Challenge.lean` against `Verify/Solution.lean` and executes the verification gate in CI.
+
+### Planned Target (Phase 3 — Independent Multi-Kernel Replay)
 1. **Sandboxed Build (`lake` + `landrun`):** `lake comparator` compiles `Challenge` and `Solution` inside an isolated sandbox, preventing untrusted metaprogramming or build scripts from tampering with trusted specification files.
-2. **Contract & Axiom Audit:** `comparator` verifies exact structural equality of declaration names, types, universe levels, and safety annotations between `Challenge` and `Solution`. Theorem dependencies are restricted to an explicit axiom whitelist (`propext`, `Quot.sound`, `Classical.choice`), strictly rejecting `sorry`, custom axioms, and `native_decide`.
+2. **Contract & Axiom Comparator:** `comparator` verifies exact structural equality of declaration names, types, universe levels, and safety annotations between `Challenge` and `Solution`, strictly rejecting `sorry`, custom axioms, and `native_decide` (`Lean.ofReduceBool`).
 3. **Environment Export (`lean4export`):** Compiled `.olean` proof graphs are exported into a flat, language-neutral declaration format containing only raw kernel terms—completely bypassing the untrusted frontend, parser, and tactic engine.
 4. **Multi-Kernel Replay:** The exported environment is independently re-checked across multiple distinct kernel implementations:
    * **Lean Official Kernel (C++, paranoid mode):** Replays exported terms without trusting the elaborator.
    * **`nanoda` (Rust):** Clean-room external Rust checker providing cross-language defense against C++ arithmetic or type-inference bugs.
    * **`lean4lean` (Lean 4):** Self-hosted Lean kernel implementation adding a third independent codebase to the consensus pool.
 
-A pull request clears the verification gate only when all configured checkers accept the exported proof graph without divergence.
+Once Phase 3 is wired into CI, a pull request clears the verification gate only when all configured checkers accept the exported proof graph without divergence.
 
 ---
 
 ## 8. Implementation Roadmap
 
-### Phase 1: Core Environment & Synthetic Theory
-* Initialize `realizations` with a pinned `lean-toolchain` and minimal `lakefile.toml` (`Init` + `Batteries`).
-* Define the synthetic incidence plane, duality interface, and Projective Hierarchy layers in `Theory/Incidence.lean`, `Theory/Hierarchy.lean`, and `Theory/Interface.lean`.
-* Wire `lake exe RealizationsUnitTests` with initial `#guard` and executable incidence suites over $\mathbb{P}^2(\mathbb{F}_2)$.
+### Phase 1: Core Environment, Realizations & Synthetic Theory *(Implemented)*
+* Initialized `realizations` with pinned `lean-toolchain` (`v4.36.0`) and `lakefile.toml`.
+* Implemented computable finite fields (`F2`, `F3`), homogeneous projective planes $\mathbb{P}^2(\mathbb{F}_q)$, and affine chart projections $\mathbb{A}^2$ ($z \neq 0$) in `Realizations/`.
+* Defined the synthetic incidence plane, duality interface, and Projective Hierarchy layers in `Theory/Incidence.lean`, `Theory/Duality.lean`, and `Theory/Hierarchy.lean`.
+* Wired `lake exe RealizationsUnitTests` with 5 executable touchstones over $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$.
 
-### Phase 2: Algebraic Realizations & Fact Ledger
-* Implement computable finite fields ($\mathbb{F}_2$, $\mathbb{F}_3$, $\mathbb{F}_q$), homogeneous projective planes $\mathbb{P}^2(\mathbb{F}_q)$, and affine chart projections $\mathbb{A}^2$ ($z \neq 0$) in `Realizations/`.
-* Establish `Ledger/schema.yaml` and seed initial fact cards covering characteristic $2$ properties, hierarchy descent ($z = 0$), ideal elements, and Desargues/Pappus coordinatization facts.
-* Add validation checks ensuring every `formalized_test` card maps to a runnable test case in `UnitTests/`.
+### Phase 2: Fact Ledger, Phosphene DFT Audits & Initial Bridge *(Implemented)*
+* Established `Ledger/SCHEMA.md`, `scripts/verify_ledger.py` (with real Lean symbol resolution and CI parity), and initial fact cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`) promoted to `formalized_test`.
+* Enforced pure-`Init` core isolation (`Theory/`, `Realizations/`, `Proofs/`), `≤ 100`-line micro-module caps (`Verify/Hygiene.lean`), kernel `ModuleGraph` import-DAG auditing (`Verify/ModuleGraph.lean`), strict axiom + `Realizations` computability auditing (`Verify/AxiomAudit.lean`), and `warningAsError = true`.
+* **Next in Phase 2b (Deductive Bridge):** Construct computable canonical projective carriers (`ProjPoint F`, `ProjLine F`) genuinely instantiating `Theory.Incidence.ProjectivePlane` for $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$; prove general synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`); promote `CHAR-001`/`CHAR-002`/`DESCENT-001` from `formalized_test` to `proved`.
 
-### Phase 3: Multi-Kernel CI Gate
-* Configure `Verify/Challenge.lean` and `Verify/Solution.lean` with `lake comparator`.
-* Integrate `lean4export`, `nanoda`, and `lean4lean` into GitHub Actions CI with strict axiom whitelisting.
-* Document the promotion workflow from collected geometric fact cards to multi-kernel-verified theorems.
+### Phase 3: Generative Testing & Independent Multi-Kernel CI Gate *(Planned)*
+* Add `Plausible` randomized property testing and counterexample falsification suites in `UnitTests/`.
+* Integrate `lake comparator` (`landrun`), `lean4export`, `nanoda`, and `lean4lean` into GitHub Actions CI with strict axiom whitelisting.
+* Add `Theory/Configurations.lean` (Desargues, Pappus, Fano), `Realizations/EuclideanChart.lean`, and `Proofs/Coordinatization.lean`.

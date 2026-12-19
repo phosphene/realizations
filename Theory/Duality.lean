@@ -1,4 +1,3 @@
-import Batteries
 import Theory.Incidence
 
 /-!

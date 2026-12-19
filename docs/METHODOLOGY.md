@@ -1,9 +1,9 @@
 ---
-uri: realizations.docs/methodological-addendum
-title: "Methodological Addendum: Jeremy Avigad, Semple and Kneebone, AWS Cedar, and realizations"
+uri: realizations.docs/methodology
+title: "Methodological Foundation: Jeremy Avigad, Semple and Kneebone, AWS Cedar, and realizations"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-18
+updated: 2026-12-19
 tags:
   - formal-logic
   - lean4
@@ -15,13 +15,13 @@ tags:
   - syntactic-primacy
 ---
 
-# Methodological Addendum: Jeremy Avigad, Semple and Kneebone, AWS Cedar, and `realizations`
+# Methodological Foundation: Jeremy Avigad, Semple and Kneebone, AWS Cedar, and `realizations`
 
 This document establishes the formal methodological foundation uniting four distinct pillars:
 1. **Jeremy Avigad's Syntactic Philosophy of Formal Logic:** Syntactic primacy, expressions as algorithmic data, and the instrumental subordination of semantics.
 2. **J. G. Semple and G. T. Kneebone's Projective Geometry:** Returnable geometric realizations, Descartes's structure-reflecting label systems, and the precedence of geometrical content over algebraic phraseology.
-3. **AWS Cedar's Verification-Guided Development (VGD):** Strict specification-proof decoupling, executable unit testing gates, and differential random testing.
-4. **The `realizations` Core Environment:** A minimal Lean 4 core workspace (`Init` + `Batteries`) governed by zero single-kernel trust.
+3. **AWS Cedar's Verification-Guided Development (VGD):** Strict specification-proof decoupling, executable unit testing gates, and regression witnesses—adapted here from executable policy specs to axiomatic mathematical theories.
+4. **The `realizations` Core Environment:** A minimal Lean 4 core workspace (pure `Init` in `Theory/`, `Realizations/`, and `Proofs/`; `Batteries` and future `Plausible` isolated strictly to `UnitTests/` and `Verify/`) paired with kernel axiom audits and planned independent multi-kernel replay.
 
 ---
 
@@ -200,36 +200,45 @@ Avigad guards the inside of the formal system: every step must obey explicit, me
 ## 3. The Bridge to AWS Cedar and Verification-Guided Development
 
 In AWS Cedar, an authorization policy language is developed across two tightly coupled artifacts:
-1. A **formal Lean 4 specification** (`cedar-lean`), containing clean, abstract definitions of the policy language, validator, and evaluator, together with machine-checked soundness theorems (`Cedar/Thm/`).
-2. **Concrete executable realizations and testing grounds**:
+1. A **formal Lean 4 specification** (`cedar-lean`), containing an *executable* reference evaluator and validator alongside machine-checked soundness theorems (`Cedar/Thm/`).
+2. **Concrete executable testing grounds**:
    * Internal executable Lean unit tests (`lake exe CedarUnitTests`), which run formal definitions directly on concrete inputs to verify behavior matches intent before proving theorems.
    * Differential random testing (`cedar-drt`), cross-testing the compiled formal Lean model against the production Rust implementation.
 
-#### Formalization (The Cross-Testing Seam)
-Let $\mathcal{S}_{\mathrm{spec}}$ denote the formal syntactic specification in Lean, let $\mathcal{R}_{\mathrm{exec}}$ denote a concrete executable realization, and let $\mathcal{I}$ denote concrete test configurations. VGD enforces:
-1. **Deductive soundness:** $\Sigma_{\mathrm{spec}} \vdash_{\mathcal{R}} \forall x, \; P(x) \implies Q(x)$.
-2. **Cross-testing returnability:** For every concrete test instance $i \in \mathcal{I}$,
-   $$\mathrm{Eval}_{\mathcal{S}_{\mathrm{spec}}}(i) = \mathrm{Eval}_{\mathcal{R}_{\mathrm{exec}}}(i),$$
-   and every discrepancy $i^*$ with $\mathrm{Eval}_{\mathcal{S}_{\mathrm{spec}}}(i^*) \neq \mathrm{Eval}_{\mathcal{R}_{\mathrm{exec}}}(i^*)$ is captured as a permanent regression witness forcing correction of $\mathcal{S}_{\mathrm{spec}}$ or $\mathcal{R}_{\mathrm{exec}}$.
+### Adapting Cedar VGD to Axiomatic Mathematical Theories
+
+There is an important structural difference between an executable policy language and an axiomatic mathematical theory: in Cedar, the specification (`cedar-lean`) is a single executable evaluator, so VGD compares $\mathrm{Eval}_{\text{spec}}(i) = \mathrm{Eval}_{\text{impl}}(i)$. In `realizations`, `Theory/` is an **axiomatic `Prop` specification** characterizing a *class* of structures $\mathrm{Mod}(\Sigma)$, whereas `Realizations/` provides **computable `Type` models** $\mathcal{M}_0$.
+
+#### Formalization (The Two-Seam VGD Adaptation)
+Let $\Sigma_{\mathrm{Theory}}$ denote the synthetic axioms in `Theory/`, let $\mathcal{M}_0$ denote a computable realization in `Realizations/` with fast algebraic operations $\mathrm{Alg}_{\mathcal{M}_0}$ (e.g., cross-product `join`, `meet`, `isParallel`) and exhaustive relational semantics $\mathrm{Rel}_{\mathcal{M}_0}$ (filtering `allPoints`/`allLines` via `incidentBool`), and let $\mathcal{I}$ denote concrete test configurations. VGD in `realizations` operates across **two complementary seams**:
+
+1. **Deductive Model-Soundness Seam (`Proofs/`):** Prove that the concrete computable model satisfies the synthetic axioms:
+   $$\vdash_{\mathcal{R}} \mathcal{M}_0 \models \Sigma_{\mathrm{Theory}},$$
+   certifying consistency and syntactic independence (e.g., $\mathbb{P}^2(\mathbb{F}_2) \models \Sigma_{\mathrm{Proj}} \land \neg\varphi_{\mathrm{Fano}}$ vs. $\mathbb{P}^2(\mathbb{F}_3) \models \Sigma_{\mathrm{Proj}} \land \varphi_{\mathrm{Fano}}$).
+2. **Executable Oracle & Cross-Checking Seam (`UnitTests/` + planned `Plausible`):** For concrete instances $i \in \mathcal{I}$ on finite realizations $\mathcal{M}_0$, verify agreement between fast algebraic coordinate algorithms and exhaustive relational incidence semantics:
+   $$\mathrm{Alg}_{\mathcal{M}_0}(i) = \mathrm{Rel}_{\mathcal{M}_0}(i),$$
+   capturing any discrepancy or characteristic bifurcation $i^*$ as a permanent regression witness in `Ledger/facts/` and `UnitTests/GeometryCases.lean`. (If an external coordinate engine or additional realization is added later, this exact seam extends naturally to `cedar-drt`-style differential testing across realizations.)
 
 #### Natural Language Gloss
-AWS Cedar discovered in production systems engineering the exact same law that Semple and Kneebone practiced in projective geometry: you cannot safely climb upward into pure formal proofs without continuously returning to a concrete realization to touch and test your definitions. A mathematically flawless proof about a mis-specified definition is worthless. Returning to concrete executable tests (`CedarUnitTests`) and cross-testing against concrete realizations (`cedar-drt`) keeps the formal specification grounded in reality.
+AWS Cedar proved in production systems engineering the exact law that Semple and Kneebone practiced in projective geometry: you cannot safely climb upward into pure formal proofs without continuously returning to concrete execution to touch and test your definitions. Because `Theory/` defines an axiomatic class rather than a single evaluator, `realizations` splits Cedar's loop cleanly into two seams: executable unit tests verify that our coordinate algorithms match incidence behavior on finite planes, and formal proofs certify that those concrete models genuinely satisfy the synthetic axioms.
+
+*(Separately from Cedar VGD, `Verify/` adds a complementary trust-hardening layer: frozen `Challenge`/`Solution` contracts, in-tree axiom auditing today, and planned independent multi-kernel replay via `lake comparator`, `lean4export`, `nanoda`, and `lean4lean` in Phase 3.)*
 
 ---
 
 ## 4. Architectural Convergence in `realizations`
 
-Every directory and workflow gate in `realizations` is the direct structural realization of this three-way synthesis:
+Every directory and workflow gate in `realizations` is the direct structural realization of this synthesis:
 
-* **`Theory/` (Primary Syntactic Language & Thoroughgoing Geometry):** Pure synthetic expressions $\mathrm{Def}(\mathcal{L})$ and $\mathrm{Form}(\mathcal{L})$ on minimal Lean 4 core (`Init` + `Batteries`). Coordinate-free, metric-free, enforcing von Staudt, Steiner, and Reye.
-* **`Realizations/` (Returnable Testing Grounds & Structure-Reflecting Data):** Descartes's homogeneous coordinate labels $[x : y : z]$ over finite fields $\mathbb{F}_q$ in `Type`. Finite syntactic data acted on by algorithms, serving instrumentally to illuminate `Theory/`.
-* **`UnitTests/` (The Cedar Touch-and-Test Returnability Gate):** Native executable `lake exe RealizationsUnitTests` validating that formal definitions in `Theory/` and computable models in `Realizations/` agree on concrete finite instances before general theorem-proving begins.
-* **`Ledger/` (Semantic Witnesses Illuminating Syntactic Independence):** Structured fact cards recording concrete witnesses across four categories:
+* **`Theory/` (Primary Syntactic Language & Thoroughgoing Geometry):** Pure synthetic expressions $\mathrm{Def}(\mathcal{L})$ and $\mathrm{Form}(\mathcal{L})$ on pure Lean 4 `Init` (zero external deps). Coordinate-free, metric-free, enforcing von Staudt, Steiner, and Reye.
+* **`Realizations/` (Returnable Testing Grounds & Structure-Reflecting Data):** Descartes's homogeneous coordinate labels $[x : y : z]$ over finite fields $\mathbb{F}_q$ in `Type` on pure Lean 4 `Init`. Finite syntactic data acted on by algorithms, serving instrumentally to illuminate `Theory/`.
+* **`UnitTests/` (The Cedar Touch-and-Test Returnability Gate):** Native executable `lake exe RealizationsUnitTests` cross-checking coordinate algorithms against incidence behavior and validating fact-card witnesses before general theorem-proving begins (`Batteries` and future `Plausible` isolated here).
+* **`Ledger/` (Semantic Witnesses Illuminating Syntactic Independence):** Structured fact cards (`Ledger/SCHEMA.md`) recording concrete witnesses across four categories:
   1. `characteristic`: $\mathbb{P}^2(\mathbb{F}_2) \models \Sigma_{\mathrm{Incidence}} \land \neg \varphi_{\mathrm{Fano}} \implies \Sigma_{\mathrm{Incidence}} \nvdash_{\mathcal{R}} \varphi_{\mathrm{Fano}}$.
   2. `hierarchy_descent`: Distinguishing $H_\infty : z = 0$ to descend to affine $\mathbb{A}^2$.
   3. `coordinatization`: Division rings vs. fields proving independence of Pappus from Desargues.
   4. `ideal_element`: Algebraic elimination of secant/tangent/complex case-splits.
-* **`Proofs/` & `Verify/` (Deductive Rigor & Multi-Kernel Syntactic Seal):** Machine-checked derivations $\Sigma \vdash_{\mathcal{R}} \varphi$, sandboxed compilation (`lake comparator`), strict axiom whitelisting (`propext`, `Quot.sound`, `Classical.choice`), and independent multi-kernel replay (`lean4export` $\to$ Lean C++ paranoid kernel, `nanoda`, `lean4lean`).
+* **`Proofs/` & `Verify/` (Deductive Bridge & Auditable Verification Seal):** Pure-`Init` derivations $\Sigma \vdash_{\mathcal{R}} \varphi$ in `Proofs/`, paired with `Verify/` freezing both synthetic and realization-soundness contracts (`Challenge.lean` / `Solution.lean`), enforcing strict axiom whitelisting (`propext`, `Quot.sound`, `Classical.choice`) in-tree today, and targeting sandboxed `lake comparator` + independent multi-kernel replay (`lean4export` $\to$ Lean C++ paranoid kernel, `nanoda`, `lean4lean`) in Phase 3.
 
 ---
 
@@ -238,5 +247,5 @@ Every directory and workflow gate in `realizations` is the direct structural rea
 1. **Syntactic Primacy with Semantic Illumination (Avigad):** Formal expressions, rules of proper use, and mechanically verifiable derivations constitute the primary artifact; concrete models are deployed instrumentally to prove consistency, establish syntactic independence, and validate definitional adequacy.
 2. **Operational Returnability (Semple and Kneebone / AWS Cedar):** Formal development never proceeds purely upward in isolation. Every abstract specification must remain returnable to an accessible concrete testing ground (`lake exe RealizationsUnitTests`) to touch, validate, and verify before ascending.
 3. **Precedence of Domain Content Over Phraseology (Semple and Kneebone):** Synthetic geometric interfaces in `Theory/` govern concepts and theorems, preventing coordinate realizations from reducing geometry to borrowed phraseology.
-4. **Minimal Presuppositions via Finite Syntax (Avigad / Semple and Kneebone):** Minimal Lean 4 core (`Init` + `Batteries`), explicit axiom whitelisting, and finite homogeneous coordinate representations ensure that strong mathematical assumptions enter only explicitly.
-5. **Algorithmic Multi-Kernel Accountability (Avigad / AWS Cedar):** Proofs are finite syntactic data structures verified across independent checking algorithms (`Lean C++`, `nanoda`, `lean4lean`).
+4. **Minimal Presuppositions via Finite Syntax (Avigad / Semple and Kneebone):** Pure Lean 4 `Init` in core layers (`Theory/`, `Realizations/`, `Proofs/`), explicit axiom whitelisting, and finite homogeneous coordinate representations ensure that strong mathematical assumptions enter only explicitly.
+5. **Algorithmic Multi-Kernel Accountability (Avigad / Complementary Verification Layer):** Proofs are finite syntactic data structures audited in-tree by kernel introspection today and designed for independent cross-kernel replay (`Lean C++`, `nanoda`, `lean4lean`).

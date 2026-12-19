@@ -1,4 +1,4 @@
-name: Realizations CI (Phosphene DFT & Multi-Kernel Gate)
+name: Realizations CI (Phosphene DFT Verification Gate)
 
 on:
   push:
@@ -40,27 +40,15 @@ jobs:
         run: |
           lake update -v || true
 
-      - name: Gate 1 — Build Dependencies (Batteries)
+      - name: Gate 1 — Build All Modules & Executables (-DwarningAsError=true)
         run: |
-          lake build batteries
+          lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify
 
-      - name: Gate 2 — Source Hygiene Check (Zero Raw Sorry)
-        run: |
-          if grep -rnE '\bsorry\b' Realizations/ Theory/ Proofs/ Verify/ UnitTests/; then
-            echo "::error::Raw 'sorry' detected in verified modules!"
-            exit 1
-          fi
-          echo "Hygiene gate clean: zero sorry detected."
-
-      - name: Gate 3 — Compile All Modules (Realizations, Theory, Proofs, Verify, UnitTests)
-        run: |
-          lake build Realizations Theory Proofs Verify UnitTests
-
-      - name: Gate 4 — Execute Returnability Touchstone Suite (lake exe RealizationsUnitTests)
+      - name: Gate 2 — Execute Returnability Touchstone Suite (lake exe RealizationsUnitTests)
         run: |
           lake exe RealizationsUnitTests
 
-      - name: Gate 5 — Execute Multi-Kernel Axiom Audit & Contract Verifier (lake exe RealizationsVerify)
+      - name: Gate 3 — Execute Phosphene DFT Gate (Hygiene, ModuleGraph, Axioms, Contracts)
         run: |
           lake exe RealizationsVerify
 
@@ -69,42 +57,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Gate 6 — Fact Ledger Invariant Verification
+      - name: Gate 4 — Fact Ledger Schema & Lean Binding Verification
         run: |
           pip install pydantic pyyaml
-          python3 - << 'EOF'
-          import sys, re
-          from pathlib import Path
-          import yaml
-
-          facts_dir = Path('Ledger/facts')
-          assert facts_dir.exists(), 'Ledger/facts not found!'
-          cards = list(facts_dir.glob('*.md'))
-          print(f'Auditing {len(cards)} fact cards in CI...')
-          assert len(cards) > 0, 'No fact cards found!'
-
-          valid_cats = {'characteristic', 'hierarchy_descent', 'ideal_element', 'coordinatization'}
-          valid_statuses = {'collected', 'minimized', 'formalized_test', 'proved'}
-
-          for card in cards:
-              text = card.read_text(encoding='utf-8')
-              m = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)$', text, re.DOTALL)
-              assert m, f'Invalid YAML frontmatter in {card}'
-              fm = yaml.safe_load(m.group(1))
-              body = m.group(2)
-
-              assert fm['category'] in valid_cats, f'Invalid category: {fm["category"]}'
-              assert fm['status'] in valid_statuses, f'Invalid status: {fm["status"]}'
-
-              if fm['status'] in ('formalized_test', 'proved'):
-                  bt = fm.get('bindings', {}).get('unit_test')
-                  assert bt and len(bt.strip()) > 0, f'{card.name}: unit_test binding required for formalized_test'
-              if fm['status'] == 'proved':
-                  th = fm.get('bindings', {}).get('theorem')
-                  assert th and len(th.strip()) > 0, f'{card.name}: theorem binding required for proved'
-
-              assert '## Hot Lookup Table' in body, f'{card.name}: Missing Hot Lookup Table'
-              print(f'  ✔ {card.name}: Validated')
-
-          print('All fact cards verified cleanly.')
-          EOF
+          python3 scripts/verify_ledger.py

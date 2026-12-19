@@ -3,11 +3,12 @@ import Lean
 /-!
 # Verify.AxiomAudit
 
-In-tree compile-time and CI axiom auditor for `phosphene/realizations`.
-Follows the Phosphene Multi-Kernel Verification Architecture (`phosphene/exact` pattern):
-- Audits compiled environments for `Realizations`, `Theory`, and `Proofs`.
-- Whitelists only the standard Lean core axioms: `propext`, `Classical.choice`, `Quot.sound`.
-- Strictly fails if `sorryAx` or non-standard axioms are present in any verified theorem.
+In-tree kernel axiom and computability auditor for `phosphene/realizations`.
+Follows the Phosphene DFT architecture (`phosphene/exact` pattern):
+- Audits compiled environments for `Theory`, `Realizations`, `Proofs`, and `Verify.Solution`.
+- Whitelists strictly `[propext, Classical.choice, Quot.sound]`, rejecting `sorryAx`,
+  `Lean.ofReduceBool` (`native_decide`), and any custom axiom.
+- Hard-fails if any `noncomputable` declaration appears in `Realizations`.
 -/
 
 namespace Verify.Audit
@@ -35,18 +36,33 @@ def auditDeclarations (env : Environment) (prefixName : Name) :
         noncompList := declName :: noncompList
   return (total, forbiddenList, noncompList)
 
-/-- Entrypoint to audit the complete `Realizations`, `Theory`, and `Proofs` modules. -/
+private def auditScope (env : Environment) (prefixName : Name)
+    (enforceComputable : Bool) : IO Unit := do
+  let ((total, forbiddenList, noncompList), _) ←
+    (auditDeclarations env prefixName).toIO { fileName := "", fileMap := default } { env := env }
+  if !forbiddenList.isEmpty then
+    let errs := forbiddenList.map fun (d, ax) => s!"    - `{d}` depends on forbidden axiom `{ax}`"
+    throw <| IO.userError
+      s!"[AXIOM AUDIT FAIL] Forbidden axioms in `{prefixName}`:\n{String.intercalate "\n" errs}"
+  if enforceComputable && !noncompList.isEmpty then
+    let errs := noncompList.map fun d => s!"    - `{d}` is noncomputable"
+    throw <| IO.userError
+      s!"[COMPUTABILITY FAIL] Noncomputable declarations in `{prefixName}`:\n{String.intercalate "\n" errs}"
+  IO.println s!"  ✔ Axiom Audit `{prefixName}`: {total} declarations audited (0 forbidden axioms, {noncompList.length} noncomputable)."
+
+/-- Entrypoint auditing `Theory`, `Realizations` (strictly computable), `Proofs`, and `Verify.Solution`. -/
 def runAudit : IO Unit := do
   initSearchPath (← findSysroot)
-  let modules := #[{ module := `Theory }, { module := `Realizations }, { module := `Proofs }]
+  let modules : Array Import := #[
+    { module := `Theory },
+    { module := `Realizations },
+    { module := `Proofs },
+    { module := `Verify.Solution }
+  ]
   let env ← importModules modules {}
-  let prefixes := [`Theory, `Realizations, `Proofs]
-  for p in prefixes do
-    let ((total, forbiddenList, noncompList), _) ←
-      (auditDeclarations env p).toIO { fileName := "", fileMap := default } { env := env }
-    if !forbiddenList.isEmpty then
-      let errs := forbiddenList.map fun (d, ax) => s!"    - `{d}` depends on forbidden axiom `{ax}`"
-      throw <| IO.userError s!"[AXIOM AUDIT FAILED] Forbidden axioms in `{p}`:\n{String.intercalate "\n" errs}"
-    IO.println s!"  ✔ Axiom Audit `{p}`: {total} declarations audited (0 forbidden axioms, {noncompList.length} noncomputable)."
+  auditScope env `Theory false
+  auditScope env `Realizations true
+  auditScope env `Proofs false
+  auditScope env `Verify.Solution false
 
 end Verify.Audit

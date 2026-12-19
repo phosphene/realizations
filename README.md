@@ -3,40 +3,40 @@
 > *"Although the axiomatic form is the proper one in which to present a mathematical theory, we must not lose sight of the fact that an abstract system can only be fully appreciated when seen in relation to a more concrete background... Nothing, in our opinion, could be more undesirable than that this traditionally elegant subject should be allowed to take on the appearance of being merely a dressing-room in which algebra is decked out in geometrical phraseology."*  
 > — **J. G. Semple & G. T. Kneebone**, *Algebraic Projective Geometry* (Oxford University Press, 1952)
 
-> *"In formal deduction, expressions are not mere signs pointing to external ideal entities; they are discrete, algorithmic data structures that can be manipulated, decomposed, verified, and computed upon. The semantics of a formal system is instrumentally subordinate to its syntax."*  
-> — **Jeremy Avigad**, *Methodology of Deductive Reasoning*
+> *"This book adopts a more syntactic perspective, in which the primary objects of interest are the expressions themselves. From that point of view, formal languages are used to reason and calculate, and what we care about are the rules that govern their proper use... We won't shy away from the use of semantic methods, but our goal is to use semantics to illuminate syntax rather than the other way around."*  
+> — **Jeremy Avigad**, *Mathematical Logic and Computation* (Cambridge University Press, 2022)
 
 ---
 
 [![Realizations CI](https://github.com/phosphene/realizations/actions/workflows/ci.yml/badge.svg)](https://github.com/phosphene/realizations/actions/workflows/ci.yml)
 ![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0-blue.svg)
 ![Lake](https://img.shields.io/badge/Lake-v5.0.0-blue.svg)
-![Dependencies](https://img.shields.io/badge/Dependencies-Batteries_(Zero_Mathlib)-success.svg)
+![Dependencies](https://img.shields.io/badge/Core-Pure_Init_(Zero_Mathlib)-success.svg)
 ![Axioms](https://img.shields.io/badge/Axioms-Kernel_Audited_(Zero_sorry)-brightgreen.svg)
 ![Architecture](https://img.shields.io/badge/Architecture-Verification--Guided_Development_(VGD)-orange.svg)
 
-**`phosphene/realizations`** is a sovereign Lean 4 core environment for **verification-guided formal specification, executable mathematical realizations, and multi-kernel deductive verification**.
+**`phosphene/realizations`** is a standalone Lean 4 core environment for **verification-guided formal specification, executable mathematical realizations, and auditable deductive verification**.
 
-Operating under the **Open-World Assumption (OWA)**, the platform establishes an epistemic laboratory where coordinate-free synthetic theories (e.g., projective incidence geometry, duality, and affine descent) are decoupled from their algebraic models (e.g., coordinate vector spaces over Galois fields $\mathbb{P}^2(\mathbb{F}_q)$ and affine charts $\mathbb{A}^2(\mathbb{F}_q)$), mediated by an addressable, structured **Geometric Fact Ledger**, and formally bridged through sound proof transfers.
+Operating under the **Open-World Assumption (OWA)**, the workspace decouples coordinate-free synthetic theories (projective incidence geometry, syntactic duality, and affine descent) from computable algebraic models (homogeneous projective planes $\mathbb{P}^2(\mathbb{F}_q)$ and affine charts $\mathbb{A}^2(\mathbb{F}_q)$), mediates them through an addressable **Geometric Fact Ledger**, and bridges them through formal proofs and kernel audits.
 
 ---
 
 ## The Core Thesis: Beyond the "Dressing-Room" Fallacy
 
-Modern formal mathematics frequently succumbs to an algebraic reductionist trap: geometric and structural domains are defined immediately as coordinate tuples over rings or fields, discarding the synthetic, incidence-theoretic content of the discipline. As Semple and Kneebone warned in 1952, this reduces geometry to *"a dressing-room in which algebra is decked out in geometrical phraseology."*
+Formal mathematics often collapses geometry into coordinate algebra from line one, discarding its synthetic incidence-theoretic content. As Semple and Kneebone warned in 1952, this turns geometry into *"a dressing-room in which algebra is decked out in geometrical phraseology."*
 
-`phosphene/realizations` enforces an architectural divorce between:
-1. **The Intrinsic Theory:** Coordinate-free synthetic structures defined by primitive sorts, incidence relations, and non-degeneracy axioms.
-2. **The Concrete Realization:** Computable, executable algebraic structures whose coordinates serve as Descartes's *structure-reflecting label systems*.
-3. **The Empirical Reality Check:** Finite models ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) and ordinary spaces that ground abstract deduction in concrete computation and prevent vacuous reasoning.
+`phosphene/realizations` enforces an architectural separation between:
+1. **The Intrinsic Theory (`Theory/`):** Coordinate-free synthetic structures defined by primitive sorts, incidence relations, and minimal open-world axioms.
+2. **The Concrete Realization (`Realizations/`):** Computable, executable algebraic structures whose homogeneous coordinates serve as Descartes's *structure-reflecting label systems*.
+3. **The Empirical Ground (`Ledger/` & `UnitTests/`):** Concrete finite models ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) and structured fact cards that test definitions and illuminate syntactic independence before general proof effort begins.
 
 ---
 
 ## Methodological Foundations
 
-The architecture of `realizations` unifies four methodological traditions:
+The architecture of `realizations` unifies four traditions:
 
-```
+```text
                       ┌───────────────────────────────────────────┐
                       │             JEREMY AVIGAD                 │
                       │  Syntactic Primacy & Formal Metatheory    │
@@ -50,107 +50,97 @@ The architecture of `realizations` unifies four methodological traditions:
 └───────────────────────────┘               ▼               └───────────────────────────┘
                       ┌───────────────────────────────────────────┐
                       │              LEAN 4 CORE                  │
-                      │ Logic-Only Kernel (Zero Mathlib Bloat)    │
+                      │ Pure Init Core (Zero Mathlib, Isolated    │
+                      │   Batteries/Plausible in Tests & Verify)  │
                       └───────────────────────────────────────────┘
 ```
 
-1. **Syntactic Primacy (Jeremy Avigad):** Mathematical expressions are treated as first-class computational data. Proofs, ASTs, and syntactic dualities are manipulated and audited directly.
-2. **Returnability & Concrete Grounding (Semple & Kneebone):** Axiomatic theories are not floating abstractions; they must return to and verify against concrete geometrical realizations.
-3. **Verification-Guided Development (AWS Cedar VGD):** Specifications are decoupled from complex proofs. Executable, computable operational semantics provide deterministic test oracles before or alongside formal theorem proving.
-4. **Hermetic Logic-Only Environment:** Pinned strictly to `Init` and `Batteries` (zero Mathlib dependency), guaranteeing sub-second compilation, total computability, and complete architectural autonomy.
+1. **Syntactic Primacy (Jeremy Avigad):** Formal expressions and derivations are first-class finite data structures; semantic models are deployed instrumentally to establish consistency, syntactic independence, and definitional adequacy.
+2. **Returnability & Concrete Grounding (Semple & Kneebone):** Axiomatic theories must continuously return to concrete realizations to be exercised, checked, and appreciated.
+3. **Verification-Guided Development (AWS Cedar VGD, adapted to axiomatic theories):** Specifications are decoupled from proofs across two complementary seams: (a) model-soundness bridges proving concrete realizations satisfy synthetic axioms (`Proofs/`), and (b) executable touchstone oracles cross-checking algebraic algorithms against exhaustive incidence semantics (`UnitTests/`).
+4. **Minimal TCB & Strict Dependency Isolation:** Zero Mathlib dependency. Core layers (`Theory/`, `Realizations/`, `Proofs/`) target pure Lean 4 `Init`, with `Batteries` (and future `Plausible`) isolated strictly to `UnitTests/` and `Verify/`.
 
 ---
 
-## Six-Layer Tri-Partite Architecture
+## Layered Architecture & Import DAG
 
-The repository enforces a unidirectional import DAG across six specialized layers:
+The repository enforces a unidirectional import DAG across five architectural layers (six repository components). Arrows indicate `depends on / imports`:
 
-```
-                            ┌────────────────────────┐
-                            │    Verify / Audit      │  Layer 6: Axiom Audits & Challenges
-                            └───────────┬────────────┘
-                                        │
-                         ┌──────────────┴──────────────┐
-                         ▼                             ▼
-              ┌────────────────────┐         ┌────────────────────┐
-              │  Proofs / Bridges  │         │    Unit Tests      │  Layer 4 & 5: Soundness
-              └──────────┬─────────┘         └─────────┬──────────┘               & Oracles
-                         │                             │
-                         │      ┌──────────────────────┘
-                         ▼      ▼
-              ┌────────────────────┐         ┌────────────────────┐
-              │    Realizations    │         │       Theory       │  Layer 2 & 1: Models
-              │ (Computable F_q)   │         │ (Coordinate-Free)  │               vs. Specs
-              └──────────┬─────────┘         └─────────┬──────────┘
-                         │                             │
-                         └──────────────┬──────────────┘
-                                        │
-                                        ▼
-                            ┌────────────────────────┐
-                            │      Fact Ledger       │  Layer 3: Addressable OWA Corpus
-                            │    (CommonMark/YAML)   │
-                            └────────────────────────┘
+```text
+Layer 4:  [ Verify/ ] ──────────────► Theory/, Realizations/, Proofs/, Lean (Meta)
+                                           ▲           ▲
+Layer 3:  [ Proofs/ ] ─────────────────────┴───────────┤
+                                                       │
+Layer 2:  [ UnitTests/ ] ──────────────────────────────┤
+                                                       │
+Layer 1:  [ Theory/ ]   ∥   [ Realizations/ ]  (strictly disjoint; zero cross-imports)
+
+Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitTests/ & Proofs/)
 ```
 
-### Layer Breakdown
+### Component Breakdown
 
-| Layer | Directory | Scope & Invariants |
+| Layer | Directory | Current Files & Scope |
 |:---|:---|:---|
-| **1. Theory** | `Theory/` | Coordinate-free synthetic incidence structures (`Incidence.lean`), syntactic duality involution (`Duality.lean`), and projective hierarchy / affine descent (`Hierarchy.lean`). Pure definitions; zero algebraic coordinates. |
-| **2. Realizations** | `Realizations/` | Computable finite fields ($\mathbb{F}_2, \mathbb{F}_3$ in `FiniteFields.lean`), homogeneous coordinate projective planes ($\mathbb{P}^2(\mathbb{F}_q)$ in `ProjectivePlane.lean`), and affine charts ($\mathbb{A}^2(\mathbb{F}_q)$ in `AffineChart.lean`). 100% computable. |
-| **3. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`). Governed by `Ledger/SCHEMA.md`. |
-| **4. Proofs** | `Proofs/` | Deductive bridge proving soundness of concrete models against synthetic axioms (`Soundness.lean`) and synthetic duality theorems (`DualityTheorems.lean`). |
-| **5. Unit Tests** | `UnitTests/` | Executable touchstones (`GeometryCases.lean`) verifying finite combinatorial invariants ($|P|=7, |L|=7$ in Fano) with executable pass/fail reporting. |
-| **6. Verification** | `Verify/` | Kernel introspection environment (`AxiomAudit.lean`) asserting zero `sorryAx` across all declarations, plus public challenge/solution verification gates (`Challenge.lean`). |
+| **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
+| **1a. Theory** | `Theory/` | Coordinate-free synthetic incidence structures (`Incidence.lean`), syntactic duality signature (`Duality.lean`), and projective hierarchy / affine descent (`Hierarchy.lean`). Pure definitions; zero algebraic coordinates. |
+| **1b. Realizations** | `Realizations/` | Computable finite fields (`FiniteFields/{Class,F2,F3}.lean`), homogeneous coordinate projective planes ($\mathbb{P}^2(\mathbb{F}_q)$ in `ProjectivePlane.lean`), and affine charts ($\mathbb{A}^2(\mathbb{F}_q)$ in `AffineChart.lean`). 100% computable in pure `Init`. |
+| **2. Unit Tests** | `UnitTests/` | Executable touchstone oracle (`GeometryCases.lean`, `Main.lean`) verifying finite combinatorial invariants and ledger witnesses (`CHAR-001`, `CHAR-002`, `DESCENT-001`) natively. |
+| **3. Proofs** | `Proofs/` | Deductive bridge connecting concrete realizations to synthetic structures (`F2Realization.lean`, `Duality.lean`) in pure `Init`. |
+| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap & UTF-8), `ModuleGraph.lean` (import DAG & pure-`Init` core purity), `AxiomAudit.lean` (zero `sorryAx` + hard `Realizations` computability), and frozen `Challenge.lean` / `Solution.lean` contracts (`Main.lean`). |
 
 ---
 
 ## The Geometric Fact Ledger & 4-Stage Lifecycle
 
-In adherence to the Phosphene Open-World Markdown architecture, empirical geometric facts are maintained in `Ledger/facts/*.md`. Every card separates:
-* **Outward Envelope (YAML Frontmatter):** Machine-verifiable identity, target models, test bindings, theorem bindings, and literature coordinates.
-* **Inward Reality (CommonMark Body):** Human-readable mathematical narrative, historical context, and an in-body **Hot Lookup Table**.
+In adherence to the Phosphene Open-World Markdown standard, empirical geometric facts live in `Ledger/facts/*.md`. Every card separates:
+* **Outward Envelope (YAML Frontmatter):** Machine-verifiable identity, target model, test bindings, theorem bindings, and literature coordinates.
+* **Inward Reality (CommonMark Body):** Mathematical narrative, historical context, derivation, and an in-body **Hot Lookup Table**.
 
-```
+```text
     Stage 1: collected ────────► Stage 2: minimized
                                           │
                                           ▼
        Stage 4: proved ◄──────── Stage 3: formalized_test
 ```
 
-1. **`collected`:** Informal geometric property recorded from literature (e.g. Semple & Kneebone §2.4).
-2. **`minimized`:** Isolated to minimal primitive configuration (point/line count, characteristic dependence).
-3. **`formalized_test`:** Bound to an executable test case in `UnitTests.GeometryCases` passing in CI.
+1. **`collected`:** Informal geometric property recorded from literature (e.g., Semple & Kneebone §2.1).
+2. **`minimized`:** Isolated to a minimal coordinate configuration and characteristic dependence.
+3. **`formalized_test`:** Bound to an executable touchstone in `UnitTests.GeometryCases` passing in CI.
 4. **`proved`:** Bound to a machine-checked theorem in `Proofs.*` with zero unwhitelisted axioms.
-
-Every card is validated in CI by `scripts/verify_ledger.py` to ensure zero broken bindings or frontmatter drift.
 
 ---
 
-## Design for Testability (DFT) & Multi-Kernel Verification Gate
+## Verification Pipeline (Active vs. Planned)
 
-To eliminate single-kernel bias and vacuous proofs, `realizations` enforces a strict six-gate verification pipeline:
+### Active CI Gates (`.github/workflows/ci.yml`)
 
 ```text
-Gate 1: lake build (Theory, Realizations, Proofs, Verify, UnitTests)
+Gate 1: lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify
+   │     • Compiles under `warningAsError = true`, `autoImplicit = false`
    │
-Gate 2: Executable Touchstone Oracle (RealizationsUnitTests)
-   │     • Fano Plane (PG(2, 2)): 7 points, 7 lines, 3 points/line, 3 lines/point
-   │     • Complete Quadrangle: Diagonal points collinear in Char 2, non-collinear in Char 3
-   │     • Affine Descent: Parallel lines intersect at line at infinity L_inf
+Gate 2: Executable Touchstone Oracle (`lake exe RealizationsUnitTests`)
+   │     • P²(F2) cardinality (7 points, 7 lines) & P²(F3) cardinality (13 points, 13 lines)
+   │     • CHAR-001: Complete quadrangle diagonal points collinear in Char 2
+   │     • CHAR-002: Complete quadrangle diagonal points non-collinear in Char 3
+   │     • DESCENT-001: Parallel affine lines meet on ideal line H_∞ (z = 0)
    │
-Gate 3: Deductive Soundness Bridge (Soundness.lean, DualityTheorems.lean)
-   │     • Proof transfer from synthetic projective axioms to PG(2, F_q)
+Gate 3: Phosphene DFT Verification Gate (`lake exe RealizationsVerify`)
+   │     • Hygiene: UTF-8, zero control chars, strict `<= 100`-line cap across Theory/Realizations/Proofs
+   │     • ModuleGraph: Pure `Init` core (zero Batteries/Plausible/Aesop/Mathlib) & Layer 1 disjointness
+   │     • AxiomAudit: Whitelist [propext, Classical.choice, Quot.sound] across Theory, Realizations,
+   │       Proofs, and Verify.Solution; hard-fails on any `noncomputable` in Realizations
+   │     • Challenge/Solution: Public contracts bound directly to kernel-checked theorems
    │
-Gate 4: Multi-Kernel Axiom Audit (RealizationsVerify / AxiomAudit.lean)
-   │     • Introspects Lean Environment: rejects sorryAx and unapproved axioms
-   │
-Gate 5: Public Challenge Gate (Challenge.lean)
-   │     • Decoupled problem-statement vs. solution-token verification
-   │
-Gate 6: Ledger Frontmatter & AST Audit (verify_ledger.py)
-         • Schema conformance, unit test binding validation, theorem binding verification
+Gate 4: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
+         • Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves
+           `bindings.unit_test` / `bindings.theorem` to actual declarations in Lean source
 ```
+
+### Planned Verification & Deductive Milestones (Next Phases)
+* **Full Canonical Soundness Bridge:** Computable canonical projective carrier (`ProjPoint F` / `ProjLine F`) genuinely instantiating `Theory.Incidence.ProjectivePlane` for $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$, plus purely synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`) and promoting `CHAR-001`, `CHAR-002`, and `DESCENT-001` from `formalized_test` to `proved`.
+* **Generative Testing & Linters:** `Plausible` randomized property and counterexample-falsification suites in `UnitTests/` plus Batteries static linters in `Verify/`.
+* **Independent Multi-Kernel Replay:** Sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
 
 ---
 
@@ -168,56 +158,76 @@ git clone https://github.com/phosphene/realizations.git
 cd realizations
 
 # 2. Build all libraries and verification executables
-lake build
+lake build Realizations Theory Proofs Verify UnitTests
 
 # 3. Run executable unit testing touchstones
 lake exe RealizationsUnitTests
 
-# 4. Run multi-kernel axiom audit & verification gate
+# 4. Run in-tree axiom audit & challenge verification gate
 lake exe RealizationsVerify
 
-# 5. Run fact ledger schema validator
+# 5. Run fact ledger schema validator (requires phosphene-* Python packages)
 python3 scripts/verify_ledger.py
 ```
 
 ### Expected Test Output
 
 ```text
-[Touchstone Test Suite: Semple & Kneebone Geometrical Realizations]
-  ✔ Fano Plane (PG(2, F2)): 7 points, 7 lines, 3 pts/line, 3 lines/pt
-  ✔ Fano Quadrangle: Diagonal points ARE collinear in Char 2
-  ✔ F3 Plane (PG(2, F3)): 13 points, 13 lines, 4 pts/line, 4 lines/pt
-  ✔ F3 Quadrangle: Diagonal points are NOT collinear in Char 3
-  ✔ Affine Descent: Parallel lines intersect at ideal line L_inf
-[RealizationsUnitTests: ALL 5 TOUCHSTONES PASSED CLEANLY]
+=== Realizations UnitTests Runner ===
+Running touchstone suites...
+  ✔ Fano Plane Structure: Exactly 7 points and 7 lines verified
+  ✔ F3 Plane Structure: Exactly 13 points and 13 lines verified (13 points, 13 lines)
+  ✔ CHAR-001: Diagonal points P=[1:1:0], Q=[1:0:1], R=[0:1:1] are collinear on line [1:1:1]
+  ✔ CHAR-002: Diagonal points P=[2:2:0], Q=[1:0:1], R=[0:1:1] are NOT collinear in P²(𝔽₃) (Fano holds)
+  ✔ DESCENT-001: Lines l1=[0:1:0] and l2=[0:1:1] are parallel; meet at ideal point [1:0:0] on H_∞
 
-=== Realizations Multi-Kernel Verification Gate ===
-[Axiom Audit]
-  Inspecting declarations for axiom hygiene...
-  ✔ Environment contains NO sorryAx.
-  ✔ Axiom footprint strictly approved: [propext, Classical.choice, Quot.sound]
-[Challenge Gate]
-  Verifying duality challenge-solution pair...
-  ✔ Challenge token valid: Solution correctly mirrors syntactic duality.
-=== VERIFICATION GATE PASSED (0 FAILURES) ===
+All touchstones passed successfully (5 checks).
+
+=== Realizations Verification Gate (Phosphene DFT) ===
+1. Running Source Hygiene & Micro-Module Budget Audit...
+  ✔ Hygiene `Theory`: audited 3 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `Realizations`: audited 6 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `Proofs`: audited 2 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `UnitTests`: audited 2 files (valid UTF-8, zero control chars).
+  ✔ Hygiene `Verify`: audited 6 files (valid UTF-8, zero control chars).
+
+2. Running Kernel Module Graph & Core Purity Audit...
+  ✔ ModuleGraph (Theory Layer 1a Purity): audited 672 transitive imports.
+  ✔ ModuleGraph (Realizations Layer 1b Purity): audited 675 transitive imports.
+  ✔ ModuleGraph (Proofs Layer 3 Purity): audited 678 transitive imports.
+
+3. Running Kernel Axiom & Computability Audit...
+  ✔ Axiom Audit `Theory`: 90 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Realizations`: 227 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Proofs`: 12 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Verify.Solution`: 2 declarations audited (0 forbidden axioms, 0 noncomputable).
+
+4. Checking Public Verification Contracts (Challenge/Solution)...
+  ✔ Contract 1 (Fano Cardinality): PASSED (kernel-checked theorem)
+  ✔ Contract 2 (Affine Parallelism): PASSED (kernel-checked theorem)
+
+All verification audits and public contracts cleared successfully.
 ```
 
 ---
 
 ## In-Tree Living Documentation
 
-In accordance with the **Phosphene Hermetic Documentation Standard**, `realizations` contains its complete architectural lineage, engineering specifications, and decision records directly in-tree:
+In accordance with the **Phosphene Hermetic Documentation Standard**, `realizations` keeps its complete architectural lineage, engineering specifications, and decision records directly in-tree:
 
-* **[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md):** Formal system specification and mathematical invariants.
-* **[`docs/METHODOLOGY.md`](docs/METHODOLOGY.md):** Deep methodological synthesis connecting Jeremy Avigad, Semple & Kneebone, AWS Cedar, and `realizations`.
-* **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):** Module topology, dependency DAG, and touchstone invariants.
-* **[`docs/STANDARDS.md`](docs/STANDARDS.md):** Coding conventions, micro-module line budgets ($\le 110$ lines), naming rules, and DFT patterns.
+* **[`docs/INDEX.md`](docs/INDEX.md):** Master index of living documentation and ADRs.
+* **[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md):** Formal system specification, mathematical invariants, and verification roadmap.
+* **[`docs/METHODOLOGY.md`](docs/METHODOLOGY.md):** Deep methodological synthesis connecting Jeremy Avigad, Semple & Kneebone, AWS Cedar VGD, and `realizations`.
+* **[`docs/demonstrations-and-formalizations.md`](docs/demonstrations-and-formalizations.md):** Five concrete technical demonstrations of syntactic primacy, returnability, and ledger diagnostics.
+* **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):** Module topology, import dependency DAG, and layer invariant contracts.
+* **[`docs/STANDARDS.md`](docs/STANDARDS.md):** Lean 4 engineering standards, `≤ 100`-line micro-module budget, pure-`Init` core isolation, and DFT rules.
+* **[`docs/THEORY_PLAN.md`](docs/THEORY_PLAN.md):** Chunked implementation plan for `Theory/`.
 * **[`Ledger/SCHEMA.md`](Ledger/SCHEMA.md):** Specification for addressable geometric fact cards and lifecycle transitions.
 * **Architectural Decision Records (`docs/records/`):**
   - **[ADR-001](docs/records/ADR-001-bootstrap-and-finite-realizations.md):** Bootstrap & Computable Algebraic Realizations.
   - **[ADR-002](docs/records/ADR-002-geometric-fact-ledger-and-touchstone-promotion.md):** Geometric Fact Ledger & VGD Touchstone Promotion.
   - **[ADR-003](docs/records/ADR-003-synthetic-theory-chunking-and-open-world-invariants.md):** Synthetic Theory Chunking & Open-World Invariants.
-  - **[ADR-004](docs/records/ADR-004-deductive-bridge-and-verification-gate.md):** Deductive Bridge & Multi-Kernel Verification Gate.
+  - **[ADR-004](docs/records/ADR-004-deductive-bridge-and-verification-gate.md):** Deductive Bridge & Verification Gate Architecture.
 
 ---
 
@@ -231,12 +241,12 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
 
 ## License & Citation
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT License](LICENSE-MIT) at your option.
+Licensed under the [MIT License](LICENSE).
 
 ```bibtex
 @software{phosphene_realizations_2026,
   author = {{The Phosphene Project}},
-  title = {phosphene/realizations: Lean 4 Core Environment for Verification-Guided Formal Specification, Executable Realization, and Multi-Kernel Checks},
+  title = {phosphene/realizations: Lean 4 Core Environment for Verification-Guided Formal Specification, Executable Realization, and Auditable Deductive Verification},
   url = {https://github.com/phosphene/realizations},
   year = {2026}
 }
