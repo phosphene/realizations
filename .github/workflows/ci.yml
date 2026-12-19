@@ -42,7 +42,7 @@ jobs:
 
       - name: Gate 1 — Build All Libraries & Executables (-DwarningAsError=true)
         run: |
-          lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
+          lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
 
       - name: Gate 2 — Execute Unified 5-Tier Phosphene DFT Pyramid (lake test)
         run: |

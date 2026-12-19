@@ -1,14 +1,15 @@
 import Lean
 
 /-!
-# Verify.ModuleGraph
+# Verify.ModuleGraph (Tier 1 — Kernel Import DAG & Three-Way Layer 1 Disjointness)
 
-Kernel-enforced import DAG and dependency purity auditor for `phosphene/realizations`.
-Modeled on `phosphene/exact` (`Tests/Audit/ModuleGraph.lean`):
-- Core Dependency Purity: `Theory`, `Realizations`, `Proofs` must have zero transitive
+Enforces via `env.allImportedModuleNames`:
+- Core Dependency Purity: `Theory`, `Spec`, `Realizations`, `Proofs` have zero transitive
   imports from `Batteries`, `Plausible`, `Aesop`, or `Mathlib`.
-- Layer 1 Disjointness: `Theory` never imports `Realizations`, `Proofs`, `UnitTests`, `Verify`;
-  `Realizations` never imports `Theory`, `Proofs`, `UnitTests`, `Verify`.
+- Three-Way Layer 1 Disjointness (AWS Cedar `Spec/` sovereignty):
+  * `Theory` never imports `Spec`, `Realizations`, `Proofs`, `UnitTests`, `Verify`.
+  * `Spec` never imports `Theory`, `Realizations`, `Proofs`, `UnitTests`, `Verify`.
+  * `Realizations` never imports `Theory`, `Spec`, `Proofs`, `UnitTests`, `Verify`.
 - Layer 3 Isolation: `Proofs` never imports `UnitTests` or `Verify`.
 -/
 
@@ -37,9 +38,11 @@ private def checkForbiddenImports (label : String) (roots : Array Name)
 def runAudit : IO Unit := do
   let externalDeps : List Name := [`Batteries, `Plausible, `Aesop, `Mathlib]
   checkForbiddenImports "Theory Layer 1a Purity" #[`Theory]
-    ([`Realizations, `Proofs, `UnitTests, `Verify] ++ externalDeps)
-  checkForbiddenImports "Realizations Layer 1b Purity" #[`Realizations]
-    ([`Theory, `Proofs, `UnitTests, `Verify] ++ externalDeps)
+    ([`Spec, `Realizations, `Proofs, `UnitTests, `Verify] ++ externalDeps)
+  checkForbiddenImports "Spec Layer 1b Purity" #[`Spec]
+    ([`Theory, `Realizations, `Proofs, `UnitTests, `Verify] ++ externalDeps)
+  checkForbiddenImports "Realizations Layer 1c Purity" #[`Realizations]
+    ([`Theory, `Spec, `Proofs, `UnitTests, `Verify] ++ externalDeps)
   checkForbiddenImports "Proofs Layer 3 Purity" #[`Proofs]
     ([`UnitTests, `Verify] ++ externalDeps)
 

@@ -50,3 +50,5 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Formalizing `Proofs/Duality.lean`, in-tree environment axiom auditing via metaprogramming (`Verify/AxiomAudit.lean`), and public contract verification (`lake exe RealizationsVerify`).
 - **[ADR-005: Pure-Init Core, Phosphene DFT Audits & 5-Tier Test Pyramid](records/ADR-005-pure-init-core-and-dft-test-pyramid.md):**  
   Enforcing pure-`Init` core isolation, `≤ 100`-line micro-modules, `Hygiene`/`ModuleGraph`/`AxiomAudit` kernel gates, Option B `Verify/Challenge.lean`, two-seam Cedar VGD, and the 5-tier test-first pyramid roadmap.
+- **[ADR-006: Top-Level Sovereign `Spec/` Library & Certified Soundness Bridge](records/ADR-006-top-level-spec-and-soundness-bridge.md):**  
+  Elevating `Spec/` to top-level status (AWS Cedar `Cedar/Spec/` sovereignty), three-way Layer 1 disjointness (`Theory` ⊥ `Spec` ⊥ `Realizations`), proof-free `Realizations/Canonical.lean`, `Spec → Theory` reflection soundness, and certified `F2`/`F3` `ProjectivePlane` instances + `CounterModels.lean`.

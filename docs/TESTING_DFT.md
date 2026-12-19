@@ -112,11 +112,10 @@ Development builds the pyramid **from the base upward**:
   * `UnitTests/Snapshots.lean`: `#guard_msgs` and `fail_if_success` negative guards.
 * Add `Verify/Lint.lean` (Batteries static linters over `Theory`, `Realizations`, `Proofs`) and wire a unified `@[test_driver]` (`lake test`).
 
-### Milestone 2 — Computable Canonical Carrier & `ProjectivePlane` Soundness Bridge (Tiers 2 → 5)
-* Add `Realizations/Canonical.lean` (`≤ 100` lines, pure `Init`): computable normalized subtypes `ProjPoint F` and `ProjLine F` with `DecidableEq`, `Repr`, `Inhabited`, and exhaustive universes.
-* Cover `Canonical.lean` immediately with Tier 2 unit tests (`UnitTests/Unit/Canonical.lean`) and Tier 3 `Plausible` properties (including active falsification of raw `Point3` uniqueness).
-* Build `Proofs/FiniteReflection.lean` (generic reflection bridge `ProjectivePlane.ofFiniteReflection`), instantiate genuine `ProjectivePlane (ProjPoint F2) (ProjLine F2)` and `ProjectivePlane (ProjPoint F3) (ProjLine F3)`, and add `Proofs/CounterModels.lean` (formal proof that raw `Point3 F2` cannot instantiate `ProjectivePlane`).
-* Upgrade `Verify/Challenge.lean` (Option B) with soundness-bridge contracts for `ProjPoint F2` and `ProjPoint F3`.
+### Milestone 2 — Top-Level `Spec/`, Canonical Bridge & Certified `ProjectivePlane` Instances (Tiers 2 → 5) *(Implemented)*
+* Elevated **`Spec/`** (`Spec/Incidence.lean`, `Spec/Hierarchy.lean`, `Spec/Checks.lean`) to a top-level Lake library (pure `Init`, `≤ 100` lines, `0 noncomputable`), enforcing three-way Layer 1 disjointness (`Theory` ⊥ `Spec` ⊥ `Realizations`) in `Verify/ModuleGraph.lean`.
+* Added proof-free `Realizations/Canonical.lean` (`isCanonicalPoint`, `isCanonicalLine`, `canonicalJoin`, `canonicalMeet`, `dualPoint`, `dualLine`), upgraded `UnitTests/Properties/GeometryProps.lean` to direct AWS Cedar differential testing (`Realizations == Spec`), and added `UnitTests/Unit/SpecAndCanonical.lean`.
+* Built `Proofs/Canonical.lean` (extrinsic subtypes), `Proofs/SpecSoundness.lean` (`Spec → Theory` reflection bridge), certified `ProjectivePlane` instances for `F2` and `F3` (`Proofs/F2ProjectivePlane.lean`, `Proofs/F3ProjectivePlane.lean`), `Proofs/CounterModels.lean`, and anti-vacuity contracts in `Verify/Challenge.lean` / `Verify/Solution.lean`.
 
 ### Milestone 3 — Purely Synthetic Duality, Playfair's Axiom & Ledger Promotion (Tiers 4 → 5)
 * Prove general synthetic duality in `Proofs/Duality.lean`: `dualProjectivePlane : [ProjectivePlane Point Line] → ProjectivePlane Line Point` purely from the 3 incidence axioms (zero coordinates).
