@@ -6,6 +6,7 @@ defaultTargets = ["Realizations", "Theory", "Proofs", "Verify"]
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
+warningAsError = true
 
 [[lean_lib]]
 name = "Realizations"
@@ -34,6 +35,7 @@ root = "UnitTests.Main"
 [[lean_exe]]
 name = "RealizationsVerify"
 root = "Verify.Main"
+supportInterpreter = true
 
 [[require]]
 name = "batteries"

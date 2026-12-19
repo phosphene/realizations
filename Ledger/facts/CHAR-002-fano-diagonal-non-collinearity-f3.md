@@ -60,7 +60,7 @@ Calculating the diagonal points algebraically via cross-products:
 1. $P = AB \cap CD$:
    * $AB = [1:0:0] \times [0:1:0] = [0:0:1]$.
    * $CD = [0:0:1] \times [1:1:1] = [-1:1:0] = [2:1:0]$.
-   * $P = [0:0:1] \times [2:1:0] = [-1:-1:0] = [2:2:0]$ (normalized: $[1:1:0]$).
+   * $P = [0:0:1] \times [2:1:0] = [-1:2:0] = [2:2:0]$ (normalized: $[1:1:0]$).
 2. $Q = AC \cap BD$:
    * $AC = [1:0:0] \times [0:0:1] = [0:-1:0] = [0:2:0]$.
    * $BD = [0:1:0] \times [1:1:1] = [1:0:-1] = [1:0:2]$.

@@ -22,13 +22,15 @@ This directory establishes hermetic self-sufficiency of documentation, standards
 ## 1. Document Projections (Phosphene Architecture)
 
 - **[Specification & Verification Environment](SPECIFICATION.md):**  
-  Canonical ground specification: thesis, directory decomposition (`Theory/`, `Realizations/`, `UnitTests/`, `Ledger/`, `Proofs/`, `Verify/`), the three-tier verification ladder, and the multi-kernel CI gate.
+  Canonical ground specification: thesis, directory decomposition (`Theory/`, `Realizations/`, `UnitTests/`, `Ledger/`, `Proofs/`, `Verify/`), implemented-vs-planned roadmap, three-tier verification ladder, and the verification pipeline.
 - **[Methodological Foundation: Avigad, Semple & Kneebone, and AWS Cedar](METHODOLOGY.md):**  
-  The four-pillar epistemics: Jeremy Avigad's syntactic primacy, Semple & Kneebone's geometric realizations and Descartes's structure-reflecting label systems, ordinary space and concrete mathematics as operational reality checks, and AWS Cedar's Verification-Guided Development (VGD).
+  The four-pillar epistemics: Jeremy Avigad's syntactic primacy, Semple & Kneebone's geometric realizations and Descartes's structure-reflecting label systems, ordinary space and concrete mathematics as operational reality checks, and AWS Cedar's Verification-Guided Development (VGD) adapted via two seams to axiomatic mathematics.
+- **[Formal Demonstrations: Syntactic Primacy, Semantic Illumination, and Returnable Grounding](demonstrations-and-formalizations.md):**  
+  Five concrete technical demonstrations of syntactic independence (`CHAR-001`), operational returnability ($\mathrm{Ret}$), Descartes's algorithmic labels, algebraic elimination of limits ($z = 0$), and the four ledger diagnostic categories.
 - **[System Architecture & Invariant Contracts](ARCHITECTURE.md):**  
-  Module topology, 6-layer separation of concerns, the strict import dependency DAG, and returnability touchstone loops.
+  Five-layer (six-component) module topology, unidirectional import DAG, Option B `Verify/Challenge.lean` scope, pure-`Init` core isolation, and returnability touchstone loops.
 - **[Lean 4 Engineering & DFT Standards](STANDARDS.md):**  
-  Zero-Mathlib logic-only constraints (`Init + Batteries`), Layer 1 computable isolation, derived typeclasses (`DecidableEq`, `Repr`), and Plausible/Aesop co-design.
+  Pure `Init` core (zero external deps in `Theory/`, `Realizations/`, `Proofs/`), `Batteries`/`Plausible` isolation in `UnitTests/` & `Verify/`, `≤ 100`-line micro-module cap, derived typeclasses (`DecidableEq`, `Repr`, `Inhabited`), and computational reflection bridges.
 - **[Synthetic Theory Implementation Plan](THEORY_PLAN.md):**  
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
 

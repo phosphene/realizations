@@ -1,11 +1,9 @@
-import Batteries
-
 /-!
 # Minimal Synthetic Incidence Structure
 
 This module establishes the purely synthetic, coordinate-free foundation for
 projective plane geometry following G. T. Kneebone and J. G. Semple (*Algebraic Projective
-Geometry*, Oxford, 1952) and Jeremy Avigad (*Methodology of Deductive Reasoning*).
+Geometry*, Oxford, 1952) and Jeremy Avigad (*Mathematical Logic and Computation*, 2022).
 
 ## Architectural Invariants (Phosphene Lean 4 Standards)
 1. **Zero Coordinates:** No field arithmetic, no vector coordinates, no finite field types.
@@ -13,7 +11,7 @@ Geometry*, Oxford, 1952) and Jeremy Avigad (*Methodology of Deductive Reasoning*
    closure axiom is assumed here. The model class `Mod(ProjectivePlane)` remains an
    approximative envelope containing both characteristic 2 geometries (such as `P²(F₂)`,
    touchstone `CHAR-001`) and Desarguesian/Pappian continuous geometries.
-3. **Pure Logic-Only Stack:** Relies strictly on `Init` and `Batteries`.
+3. **Pure Logic-Only Stack:** Relies strictly on Lean 4 core (`Init`), zero external deps.
 -/
 
 namespace Theory.Incidence
