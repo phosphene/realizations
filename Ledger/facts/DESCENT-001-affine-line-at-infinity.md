@@ -4,9 +4,9 @@ id: DESCENT-001
 category: hierarchy_descent
 title: "Projective to Affine Descent via Distinguished Line at Infinity"
 target_model: "Realizations.AffineChart (FiniteFields.F2)"
-status: minimized
+status: formalized_test
 bindings:
-  unit_test: null
+  unit_test: "UnitTests.GeometryCases.affine_descent_parallelism_fano"
   theorem: null
 references:
   semple_kneebone: "Chapter I, Section 2, pp. 6-11; Chapter II, Section 2, p. 45"
@@ -80,5 +80,6 @@ Every affine line has exactly one parallel partner. No two parallel lines meet i
 ## 3. Verification & Promotion Trace
 
 * **Model:** `Realizations.AffineChart (FiniteFields.F2)`
-* **Planned Unit Test:** `UnitTests.GeometryCases.affine_descent_parallelism_fano` (tests that 6 affine lines partition into 3 disjoint pairs of 2 points each, and their meets lie on $z = 0$).
+* **Active Unit Test:** `UnitTests.GeometryCases.affine_descent_parallelism_fano` (verified in `RealizationsUnitTests`).
+* **Status:** `formalized_test`
 * **Planned Theorem:** `Proofs.HierarchyDescent.affine_plane_from_projective_line`.

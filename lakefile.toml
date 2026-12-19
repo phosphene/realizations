@@ -11,6 +11,10 @@ relaxedAutoImplicit = false
 name = "Realizations"
 srcDir = "."
 
+[[lean_lib]]
+name = "UnitTests"
+srcDir = "."
+
 [[lean_exe]]
 name = "RealizationsUnitTests"
 root = "UnitTests.Main"

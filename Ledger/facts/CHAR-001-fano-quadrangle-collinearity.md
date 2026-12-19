@@ -4,9 +4,9 @@ id: CHAR-001
 category: characteristic
 title: "Characteristic 2 Complete Quadrangle Diagonal Collinearity"
 target_model: "Realizations.ProjectivePlane (FiniteFields.F2)"
-status: minimized
+status: formalized_test
 bindings:
-  unit_test: null
+  unit_test: "UnitTests.GeometryCases.fano_diagonal_collinearity"
   theorem: null
 references:
   semple_kneebone: "Chapter II, Section 1, p. 41; Chapter IV, Section 5, p. 92"
@@ -89,5 +89,6 @@ Hence $P, Q, R$ are incident with line $[1:1:1]$, refuting Fano's axiom in chara
 ## 3. Verification & Promotion Trace
 
 * **Model:** `Realizations.ProjectivePlane (FiniteFields.F2)`
-* **Planned Unit Test:** `UnitTests.GeometryCases.fano_diagonal_collinearity` (evaluates exhaustive diagonal collinearity over all $\binom{7}{4} = 35$ quadrangles).
+* **Active Unit Test:** `UnitTests.GeometryCases.fano_diagonal_collinearity` (verified in `RealizationsUnitTests`).
+* **Status:** `formalized_test`
 * **Planned Theorem:** `Proofs.Coordinatization.fano_diagonal_collinear_char2`.
