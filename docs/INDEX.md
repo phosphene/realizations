@@ -22,7 +22,9 @@ This directory establishes hermetic self-sufficiency of documentation, standards
 ## 1. Document Projections (Phosphene Architecture)
 
 - **[Specification & Verification Environment](SPECIFICATION.md):**  
-  Canonical ground specification: thesis, directory decomposition (`Theory/`, `Realizations/`, `UnitTests/`, `Ledger/`, `Proofs/`, `Verify/`), implemented-vs-planned roadmap, three-tier verification ladder, and the verification pipeline.
+  Canonical ground specification: thesis, directory decomposition (`Theory/`, `Realizations/`, `UnitTests/`, `Ledger/`, `Proofs/`, `Verify/`), 5-tier DFT verification pyramid summary, and test-first roadmap.
+- **[Design for Testability (DFT) & 5-Tier Test Pyramid](TESTING_DFT.md):**  
+  Full specification of the 5-tier Lean 4 test pyramid (Static/Lint/Snapshots → Unit Oracles → `Plausible` Properties & Active Falsification → Ledger Touchstones → Kernel Proofs & Multi-Kernel Apex), test-first loop, runner topology (`lake test` + dual executables), and Milestone 1–4 execution plan.
 - **[Methodological Foundation: Avigad, Semple & Kneebone, and AWS Cedar](METHODOLOGY.md):**  
   The four-pillar epistemics: Jeremy Avigad's syntactic primacy, Semple & Kneebone's geometric realizations and Descartes's structure-reflecting label systems, ordinary space and concrete mathematics as operational reality checks, and AWS Cedar's Verification-Guided Development (VGD) adapted via two seams to axiomatic mathematics.
 - **[Formal Demonstrations: Syntactic Primacy, Semantic Illumination, and Returnable Grounding](demonstrations-and-formalizations.md):**  
@@ -46,3 +48,5 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Chunked execution plan for `Theory/`; enforcing that `ProjectivePlane` does not assert Fano's axiom or Desargues's axiom so that $\mathbb{P}^2(\mathbb{F}_2)$ remains an admissible model.
 - **[ADR-004: Deductive Bridge and Multi-Kernel Verification Gate](records/ADR-004-deductive-bridge-and-verification-gate.md):**  
   Formalizing `Proofs/Duality.lean`, in-tree environment axiom auditing via metaprogramming (`Verify/AxiomAudit.lean`), and public contract verification (`lake exe RealizationsVerify`).
+- **[ADR-005: Pure-Init Core, Phosphene DFT Audits & 5-Tier Test Pyramid](records/ADR-005-pure-init-core-and-dft-test-pyramid.md):**  
+  Enforcing pure-`Init` core isolation, `≤ 100`-line micro-modules, `Hygiene`/`ModuleGraph`/`AxiomAudit` kernel gates, Option B `Verify/Challenge.lean`, two-seam Cedar VGD, and the 5-tier test-first pyramid roadmap.

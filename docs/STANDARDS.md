@@ -60,8 +60,9 @@ This enables:
   ```
 * This turns runtime assertions into zero-overhead compile-time kernel checks without duplicating law checkers per field.
 
-### 2.3 Native Kernel Audits Over Ad-Hoc Shell Checks
-* Prefer compiled Lean audits (`AxiomAudit`, `ModuleGraph`, `Hygiene`, `-DwarningAsError=true`) and native `lake exe` / `lake test` drivers over regex/shell `grep` checks.
+### 2.3 The 5-Tier Test Pyramid & Native Kernel Audits
+* Every feature follows the test-first 5-tier DFT Test Pyramid specified in [`docs/TESTING_DFT.md`](TESTING_DFT.md): **Tier 1** Static/Lint/Snapshots → **Tier 2** Fine-Grained Unit & Exhaustive Oracles → **Tier 3** `Plausible` Properties & Active Falsification → **Tier 4** Ledger-Bound Touchstones → **Tier 5** Kernel Proofs, Contracts & Multi-Kernel Replay.
+* Prefer compiled Lean audits (`Hygiene`, `ModuleGraph`, `Lint`, `AxiomAudit`, `-DwarningAsError=true`) and native `lake test` / `lake exe` drivers over regex/shell `grep` checks.
 * Every declaration in `Theory/`, `Realizations/`, `Proofs/`, and `Verify/Solution.lean` must depend strictly on `[propext, Classical.choice, Quot.sound]`, with zero `sorryAx` and zero `Lean.ofReduceBool` (`native_decide`).
 
 ---

@@ -1,0 +1,128 @@
+---
+uri: realizations.docs/testing-dft
+title: "Design for Testability (DFT) & 5-Tier Test Pyramid Specification"
+author: "Ed Phil & Flow (@feelingflowingbot)"
+status: living
+updated: 2026-12-19
+tags:
+  - dft
+  - test-pyramid
+  - unit-tests
+  - plausible
+  - falsification
+  - verification-guided-development
+  - lean4
+---
+
+# Design for Testability (DFT) & 5-Tier Test Pyramid
+
+> This document specifies the **5-tier Lean 4 DFT Test Pyramid**, the **test-first development cadence**, the **runner topology (`lake test`, `RealizationsUnitTests`, `RealizationsVerify`)**, and the **milestone roadmap** for `phosphene/realizations`.
+
+---
+
+## 1. The Two Halves of DFT
+
+Following the Phosphene DFT doctrine (`phosphene/exact`, `phosphene/quantale`, `phosphene/monoidal`) and AWS Cedar's Verification-Guided Development (VGD), **Design for Testability (DFT)** is not an afterthought appended after theorem proving—it consists of two coupled invariants:
+
+1. **Design *for* Testability (Intrinsic Structure):** Every carrier, operation, and theorem signature is engineered so its claims can be evaluated, falsified, and audited in sub-second time:
+   * Pure `Init` core (`Theory/`, `Realizations/`, `Proofs/`) with zero external dependencies and `≤ 100`-line micro-modules.
+   * 100% computable Layer 1 carriers (`0 noncomputable`) deriving `DecidableEq`, `Repr`, `Inhabited`.
+   * Computable canonical subtypes (`ProjPoint F`, `ProjLine F`) rather than runtime-blocking quotients (`Quotient`) or opaque `Classical.choose` witnesses.
+2. **The 5-Tier Test Pyramid (Layered Verification):** Verification scales from a wide, sub-second base of static audits and primitive unit tests, through randomized property testing and active falsification, to Ledger-bound touchstones, formal kernel proofs, and independent multi-kernel replay at the apex.
+
+---
+
+## 2. The 5-Tier Lean 4 DFT Test Pyramid
+
+```text
+                           /\
+                          /  \   Tier 5 — Kernel Proofs, Contracts & Multi-Kernel Apex
+                         /    \  (Proofs/, Verify/Challenge+Solution, AxiomAudit, planned lean4export/nanoda)
+                        /──────\
+                       /        \  Tier 4 — End-to-End Geometric Touchstones (Ledger-Bound)
+                      /          \ (UnitTests/Touchstones/: CHAR-001, CHAR-002, DESCENT-001, COORD-001)
+                     /────────────\
+                    /              \  Tier 3 — Generative Properties & Active Falsification (Plausible)
+                   /                \ (UnitTests/Properties/ + Falsification/: Seam 2 cross-checks & counterexamples)
+                  /──────────────────\
+                 /                    \  Tier 2 — Fine-Grained Unit Tests & Exhaustive Oracles (#guard + Runtime)
+                /                      \ (UnitTests/Unit/: every field op, normalize, join/meet, affine round-trips)
+               /────────────────────────\
+              /                          \  Tier 1 — Static Structural, Lint & Snapshot Guards (Compile-Time)
+             /____________________________\ (Hygiene <=100 lines, ModuleGraph, warningAsError, Batteries Lint,
+                                             #guard_msgs / fail_if_success negative API guards)
+```
+
+### Tier-by-Tier Contract & Failure-Mode Matrix
+
+| Tier | Module Location | Status | Reality Checked | Failure Modes Caught |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 1: Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `UnitTests/Snapshots.lean`, `lakefile.toml` | `Hygiene`, `ModuleGraph`, `warningAsError` implemented; `Lint` & `Snapshots` planned (M1) | Structural & elaboration integrity | Layer violations (`Theory` ↔ `Realizations`), external deps leaking into core, files `> 100` lines, bad `simp` normal forms, accidental API breakage |
+| **Tier 2: Unit & Exhaustive Oracles** | `UnitTests/Unit/{Fields,Projective,Affine,Canonical}.lean` | Partial (`#guard` on `F2`/`F3` laws); full unit suites planned (M1) | Atomic operational correctness | Primitive edge cases: `0⁻¹ = 0`, `a / 0 = 0`, `normalize ⟨0,0,0⟩ = none`, scaling invariance, degenerate `join p p = ⟨0,0,0⟩`, `toAffine`/`toProjective` round-trips, ideal-point `none`, incidence degree $q + 1$ |
+| **Tier 3: Generative Properties & Active Falsification** | `UnitTests/Properties/`, `UnitTests/Falsification.lean` (`Plausible`) | Planned (M1) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Cross-product `join`/`meet`/`isParallel` drifting from exhaustive relational filtering over `F2`/`F3`/`F5`; false strengthenings (must actively yield counterexamples: Fano in `F2`, parallel lines in affine chart, `ZMod 4` zero divisors) |
+| **Tier 4: End-to-End Touchstones** | `UnitTests/Touchstones/GeometryCases.lean` + `Ledger/facts/*.md` | Implemented (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `F2`/`F3` counts) | Classical geometric configurations & regression lock | Mis-specified synthetic/realization semantics on multi-step configurations (complete quadrangles, affine parallel pencils, Desargues/Pappus); frontmatter/binding drift via `scripts/verify_ledger.py` |
+| **Tier 5: Kernel Proofs, Contracts & Multi-Kernel Apex** | `Proofs/`, `Verify/{AxiomAudit,Challenge,Solution}.lean`, planned `lean4export`/`nanoda`/`lean4lean` | In-tree `AxiomAudit` & `Challenge`/`Solution` implemented; canonical `ProjectivePlane` bridge (M2), synthetic duality/Playfair (M3), multi-kernel replay (M4) | Universal logical soundness & zero single-kernel trust | Hidden axioms, `sorryAx`, `native_decide` (`Lean.ofReduceBool`), `noncomputable` leaks in `Realizations/`, vacuous definitions (guarded by `CounterModels.lean`), single-kernel bugs |
+
+---
+
+## 3. The Test-First DFT Development Loop
+
+Every new carrier, geometric construction, or synthetic conjecture follows a strict bottom-up cadence—never writing general proofs before the base of the pyramid validates the definitions:
+
+```text
+1. Design Computable Carrier / Signature (<= 100 lines, pure Init, DecidableEq + Repr)
+       │
+       ▼
+2. Tier 2 Unit Tests + Tier 3 Plausible Properties & Negative Falsification
+       │   (Falsify false strengthenings; verify Seam 2 cross-checks in milliseconds)
+       ▼
+3. Tier 4 Ledger Card & Touchstone Binding (`collected -> minimized -> formalized_test`)
+       │
+       ▼
+4. Tier 5 Kernel Proof, Counter-Model & Contract Binding (`formalized_test -> proved`)
+       │
+       ▼
+5. Tier 1 Static Audits & Snapshot Lock (`Hygiene`, `ModuleGraph`, `Lint`, `#guard_msgs`)
+```
+
+---
+
+## 4. Runner Topology: Unified `lake test` + Focused Executables
+
+To combine AWS Cedar's clean separation of concerns (`CedarUnitTests` vs. comparator/audit gate) with the single-command developer experience of `phosphene/exact` and `phosphene/quantale`, `realizations` uses a **two-executable + unified `@[test_driver]` topology**:
+
+| Command | Tiers Covered | Purpose |
+| :--- | :--- | :--- |
+| `lake exe RealizationsUnitTests` | **Tiers 2, 3, 4** | Standalone executable oracle: unit suites, `Plausible` property & falsification suites, and Ledger-bound geometric touchstones. |
+| `lake exe RealizationsVerify` | **Tiers 1, 5** | Standalone verification & audit gate: `Hygiene` (`≤ 100` lines), `ModuleGraph` (pure-`Init` core & Layer 1 disjointness), `Lint`, `AxiomAudit` (zero `sorryAx` + hard `Realizations` computability), and `Challenge`/`Solution` contracts. |
+| `lake test` *(Target: M1)* | **Tiers 1 → 5** | Unified `@[test_driver]` running the entire pyramid bottom-to-top in one offline command (1-to-1 parity with GitHub Actions CI). |
+| `python3 scripts/verify_ledger.py` | **Ledger Invariants** | Validates `Ledger/facts/*.md` frontmatter (`extra="forbid"`), CommonMark structure, and resolves every `bindings.unit_test` / `bindings.theorem` to an actual Lean declaration. |
+
+---
+
+## 5. Test-First Execution Roadmap (Milestones 1–4)
+
+Development builds the pyramid **from the base upward**:
+
+### Milestone 1 — Build the Pyramid Base (Tiers 1–3)
+* Decompose `UnitTests/` into:
+  * `UnitTests/Unit/{Fields,Projective,Affine}.lean`: Fine-grained unit tests and edge cases for every primitive operation in `Realizations/` (plus incidence degree $q + 1$ checks).
+  * `UnitTests/Touchstones/GeometryCases.lean`: Existing Ledger-bound geometric touchstones (preserving `UnitTests.GeometryCases.*` bindings or updating cards atomically).
+  * `UnitTests/Properties.lean` & `UnitTests/Falsification.lean`: Add `Plausible v4.36.0` strictly isolated to `UnitTests/` (enforced by `Verify/ModuleGraph.lean`); add `Realizations/FiniteFields/F5.lean` ($\mathbb{P}^2(\mathbb{F}_5)$: 31 points/lines); cross-check fast algebraic `join`/`meet`/`isParallel` against exhaustive relational filtering (Seam 2) and require active counterexample discovery on false strengthenings.
+  * `UnitTests/Snapshots.lean`: `#guard_msgs` and `fail_if_success` negative guards.
+* Add `Verify/Lint.lean` (Batteries static linters over `Theory`, `Realizations`, `Proofs`) and wire a unified `@[test_driver]` (`lake test`).
+
+### Milestone 2 — Computable Canonical Carrier & `ProjectivePlane` Soundness Bridge (Tiers 2 → 5)
+* Add `Realizations/Canonical.lean` (`≤ 100` lines, pure `Init`): computable normalized subtypes `ProjPoint F` and `ProjLine F` with `DecidableEq`, `Repr`, `Inhabited`, and exhaustive universes.
+* Cover `Canonical.lean` immediately with Tier 2 unit tests (`UnitTests/Unit/Canonical.lean`) and Tier 3 `Plausible` properties (including active falsification of raw `Point3` uniqueness).
+* Build `Proofs/FiniteReflection.lean` (generic reflection bridge `ProjectivePlane.ofFiniteReflection`), instantiate genuine `ProjectivePlane (ProjPoint F2) (ProjLine F2)` and `ProjectivePlane (ProjPoint F3) (ProjLine F3)`, and add `Proofs/CounterModels.lean` (formal proof that raw `Point3 F2` cannot instantiate `ProjectivePlane`).
+* Upgrade `Verify/Challenge.lean` (Option B) with soundness-bridge contracts for `ProjPoint F2` and `ProjPoint F3`.
+
+### Milestone 3 — Purely Synthetic Duality, Playfair's Axiom & Ledger Promotion (Tiers 4 → 5)
+* Prove general synthetic duality in `Proofs/Duality.lean`: `dualProjectivePlane : [ProjectivePlane Point Line] → ProjectivePlane Line Point` purely from the 3 incidence axioms (zero coordinates).
+* Prove synthetic Playfair's axiom in `Proofs/AffineDescent.lean` over `Theory.Hierarchy.AffineDescent`.
+* Add `Theory/Configurations.lean` (`FanoAxiom` as an additive open-world predicate), prove `¬ FanoAxiom (ProjPoint F2) (ProjLine F2)` and `FanoAxiom (ProjPoint F3) (ProjLine F3)` plus the Fano affine parallel-class partition, and promote `CHAR-001`, `CHAR-002`, and `DESCENT-001` from `formalized_test` → `proved`.
+
+### Milestone 4 — Coordinatization Configurations & Multi-Kernel Replay Apex (Tier 5+)
+* Expand `Theory/Configurations.lean` with `DesarguesAxiom` and `PappusAxiom`; seed Ledger cards `COORD-001` and `IDEAL-001`.
+* Wire `lean4export` + independent external kernel replay (`nanoda` / `lean4lean`) into `.github/workflows/ci.yml` as the Phase 3 multi-kernel consensus gate.

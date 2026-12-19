@@ -145,30 +145,24 @@ realizations/
 
 ---
 
-## 5. The Three-Tier Verification Ladder
+## 5. The 5-Tier Phosphene DFT Test Pyramid
 
-Verification in `realizations` proceeds through three ordered tiers. Each tier checks a distinct class of error that the other tiers cannot catch alone.
+Verification in `realizations` follows a **5-tier test-first DFT pyramid** (detailed in [`docs/TESTING_DFT.md`](TESTING_DFT.md) and [`ADR-005`](records/ADR-005-pure-init-core-and-dft-test-pyramid.md)). Each tier checks a distinct failure mode from a fast, wide base up to a high-assurance formal apex:
 
 | Tier | Mechanism | Status | Reality Checked | Failure Mode Prevented |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Model Validation** | `lake exe RealizationsUnitTests`, `#guard`, `decide` | Implemented | **Mathematical Intent** | Proving valid theorems against a mis-specified or vacuous definition. |
-| **2. Proof Integrity** | `Proofs/` + `Verify/AxiomAudit.lean` (`RealizationsVerify`), plus `lake comparator` & Multi-Kernel Replay | In-tree audit implemented; multi-kernel replay planned | **Logical Soundness** | Hidden axioms, `native_decide` bypasses, altered signatures, or single-kernel bugs. |
-| **3. Fact & Configuration Testing** | `Ledger/` + Exhaustive Checks over Finite Models (plus `Plausible` property/falsification suites) | Ledger & exhaustive checks implemented; `Plausible` planned | **Algebraic Distinctions** | Overlooking characteristic-specific properties, ideal-element distinctions, or non-commutative configurations. |
+| **1. Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `warningAsError`, `#guard_msgs` / `fail_if_success` | `Hygiene`, `ModuleGraph`, `warningAsError` implemented; `Lint` & `Snapshots` in Milestone 1 | Structural & elaboration integrity | Layer leaks, external deps in core, files `> 100` lines, bad `simp` normal forms, API breakage |
+| **2. Fine-Grained Unit & Exhaustive Oracles** | `UnitTests/Unit/{Fields,Projective,Affine,Canonical}.lean` (`#guard` + native runner) | Partial (`F2`/`F3` law `#guard`); full primitive suites in Milestone 1 | Atomic operational correctness | Primitive edge cases (`0⁻¹`, `⟨0,0,0⟩`, degenerate `join p p`, `toAffine` on $z=0$, incidence degree $q+1$) |
+| **3. Generative Properties & Falsification** | `UnitTests/Properties/` & `UnitTests/Falsification.lean` (`Plausible` over `F2`, `F3`, `F5`) | Planned (Milestone 1) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Coordinate algorithms drifting from relational incidence semantics; false strengthenings passing without counterexamples |
+| **4. Ledger-Bound Touchstones** | `UnitTests/Touchstones/GeometryCases.lean` + `Ledger/facts/*.md` (`lake exe RealizationsUnitTests`) | Implemented (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `F2`/`F3` counts) | Classical geometric configurations & regression lock | Mis-specified definitions on multi-step configurations (complete quadrangles, parallel pencils); frontmatter/binding drift |
+| **5. Kernel Proofs, Contracts & Multi-Kernel Apex** | `Proofs/`, `Verify/{AxiomAudit,Challenge,Solution}`, planned `lake comparator` + `lean4export`/`nanoda`/`lean4lean` | In-tree `AxiomAudit` & `Challenge`/`Solution` implemented; canonical bridge (M2), duality/Playfair (M3), multi-kernel replay (M4) | Universal logical soundness & zero single-kernel trust | Hidden axioms, `sorryAx`, `native_decide`, `noncomputable` leaks in `Realizations/`, vacuous axioms, single-kernel bugs |
 
-### Tier 1: Internal Lean Unit Testing (`lake exe RealizationsUnitTests`)
+### Runner Topology (`lake test` + Dual Executables)
 
-Modeled directly on `lake exe CedarUnitTests` in `cedar-lean`, this executable Lean binary compiles the algebraic realizations and decidable incidence predicates to native code and runs concrete geometric edge cases directly inside the Lean runtime.
-
-* Confirms that incidence, collinearity, projective duality, and affine chart projections behave as intended on concrete finite spaces ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) *before* investing theorem-proving effort.
-* Acts as a permanent regression lock whenever subtle boundary cases or characteristic-specific behaviors are discovered.
-
-### Tier 2: Foundational Proof Integrity
-
-Formal theorems in `Proofs/` connect `Realizations/` models to `Theory/` specifications and discharge public contracts in `Verify/Challenge.lean`. All declarations in `Theory/`, `Realizations/`, and `Proofs/` are audited in-tree by `Verify/AxiomAudit.lean` today, and will clear the independent multi-kernel pipeline described in Section 7 in Phase 3.
-
-### Tier 3: Fact & Configuration Testing
-
-Finite algebraic realizations allow exhaustive enumeration and property-based testing of configurations directly in Lean, testing general synthetic conjectures against concrete coordinate spaces to surface counterexamples and concrete structural distinctions early.
+Modeled on `lake exe CedarUnitTests` in `cedar-lean` and the unified `@[test_driver]` pattern in `phosphene/exact` and `phosphene/quantale`:
+* `lake exe RealizationsUnitTests` executes Tiers 2–4 (unit suites, `Plausible` properties & falsification, and Ledger-bound touchstones).
+* `lake exe RealizationsVerify` executes Tiers 1 & 5 (`Hygiene`, `ModuleGraph`, `Lint`, `AxiomAudit`, and `Challenge`/`Solution` contracts).
+* `lake test` *(Milestone 1)* unifies Tiers 1→5 in a single offline command with 1-to-1 CI parity.
 
 ---
 
@@ -236,20 +230,15 @@ Once Phase 3 is wired into CI, a pull request clears the verification gate only 
 
 ---
 
-## 8. Implementation Roadmap
+## 8. Test-First Implementation Roadmap
 
-### Phase 1: Core Environment, Realizations & Synthetic Theory *(Implemented)*
-* Initialized `realizations` with pinned `lean-toolchain` (`v4.36.0`) and `lakefile.toml`.
-* Implemented computable finite fields (`F2`, `F3`), homogeneous projective planes $\mathbb{P}^2(\mathbb{F}_q)$, and affine chart projections $\mathbb{A}^2$ ($z \neq 0$) in `Realizations/`.
-* Defined the synthetic incidence plane, duality interface, and Projective Hierarchy layers in `Theory/Incidence.lean`, `Theory/Duality.lean`, and `Theory/Hierarchy.lean`.
-* Wired `lake exe RealizationsUnitTests` with 5 executable touchstones over $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$.
+### Completed Foundations (PR #1 – PR #3)
+* Pinned Lean 4.36.0 (`lakefile.toml` with `warningAsError = true`), pure-`Init` core (`Theory/`, `Realizations/`, `Proofs/`), `≤ 100`-line micro-modules (`Realizations/FiniteFields/{Class,F2,F3}.lean`), and 5 executable touchstones in `lake exe RealizationsUnitTests`.
+* Established `Ledger/SCHEMA.md`, `scripts/verify_ledger.py` (with real Lean symbol resolution and CI parity), and initial fact cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`) at `formalized_test`.
+* Implemented kernel-enforced `Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`, `Verify/AxiomAudit.lean` (0 `sorryAx`, 0 `noncomputable` in `Realizations/`, `Verify.Solution` audited), and Option B `Verify/Challenge.lean` / `Solution.lean`.
 
-### Phase 2: Fact Ledger, Phosphene DFT Audits & Initial Bridge *(Implemented)*
-* Established `Ledger/SCHEMA.md`, `scripts/verify_ledger.py` (with real Lean symbol resolution and CI parity), and initial fact cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`) promoted to `formalized_test`.
-* Enforced pure-`Init` core isolation (`Theory/`, `Realizations/`, `Proofs/`), `≤ 100`-line micro-module caps (`Verify/Hygiene.lean`), kernel `ModuleGraph` import-DAG auditing (`Verify/ModuleGraph.lean`), strict axiom + `Realizations` computability auditing (`Verify/AxiomAudit.lean`), and `warningAsError = true`.
-* **Next in Phase 2b (Deductive Bridge):** Construct computable canonical projective carriers (`ProjPoint F`, `ProjLine F`) genuinely instantiating `Theory.Incidence.ProjectivePlane` for $\mathbb{P}^2(\mathbb{F}_2)$ and $\mathbb{P}^2(\mathbb{F}_3)$; prove general synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`); promote `CHAR-001`/`CHAR-002`/`DESCENT-001` from `formalized_test` to `proved`.
-
-### Phase 3: Generative Testing & Independent Multi-Kernel CI Gate *(Planned)*
-* Add `Plausible` randomized property testing and counterexample falsification suites in `UnitTests/`.
-* Integrate `lake comparator` (`landrun`), `lean4export`, `nanoda`, and `lean4lean` into GitHub Actions CI with strict axiom whitelisting.
-* Add `Theory/Configurations.lean` (Desargues, Pappus, Fano), `Realizations/EuclideanChart.lean`, and `Proofs/Coordinatization.lean`.
+### Next Milestones (Test-First Bottom-Up Pyramid — see [`docs/TESTING_DFT.md`](TESTING_DFT.md))
+* **Milestone 1 — Pyramid Base (Tiers 1–3):** Add fine-grained `UnitTests/Unit/{Fields,Projective,Affine}.lean`, `Realizations/FiniteFields/F5.lean`, `Plausible` (isolated to `UnitTests/`) for Seam 2 cross-checks (`Properties.lean`) and active counterexample discovery (`Falsification.lean`), `#guard_msgs`/`fail_if_success` `Snapshots.lean`, `Verify/Lint.lean`, and unified `lake test` (`@[test_driver]`).
+* **Milestone 2 — Computable Canonical Carrier & Soundness Bridge (Tiers 2 → 5):** Add `Realizations/Canonical.lean` (`ProjPoint F`, `ProjLine F`) with immediate Tier 2–3 test coverage, prove genuine `ProjectivePlane (ProjPoint F2/F3)` via `Proofs/FiniteReflection.lean`, add `Proofs/CounterModels.lean`, and upgrade `Verify/Challenge.lean`.
+* **Milestone 3 — Synthetic Duality, Playfair's Axiom & Ledger Promotion (Tiers 4 → 5):** Prove general synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`) and synthetic Playfair's axiom, add `Theory/Configurations.lean` (`FanoAxiom`), and promote `CHAR-001`, `CHAR-002`, and `DESCENT-001` from `formalized_test` → `proved`.
+* **Milestone 4 — Coordinatization Configurations & Multi-Kernel Replay Apex (Tier 5+):** Add `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and integrate `lake comparator` (`landrun`), `lean4export`, `nanoda`, and `lean4lean` in CI.
