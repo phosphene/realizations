@@ -115,4 +115,15 @@ def f3_plane_counts : IO Unit := do
     throw <| IO.userError s!"P²(𝔽₃) count mismatch: {pts.length} points, {lines.length} lines (expected 13 and 13)!"
   IO.println s!"  ✔ F3 Plane Structure: Exactly {pts.length} points and {lines.length} lines verified (13 points, 13 lines)"
 
+/--
+Exhaustive finite plane structure check for P²(𝔽₅):
+Asserts exactly 31 homogeneous points and 31 homogeneous lines (q² + q + 1 = 25 + 5 + 1 = 31).
+-/
+def f5_plane_counts : IO Unit := do
+  let pts := allPoints F5
+  let lines := allLines F5
+  if pts.length != 31 || lines.length != 31 then
+    throw <| IO.userError s!"P²(𝔽₅) count mismatch: {pts.length} points, {lines.length} lines (expected 31 and 31)!"
+  IO.println s!"  ✔ F5 Plane Structure: Exactly {pts.length} points and {lines.length} lines verified (31 points, 31 lines)"
+
 end UnitTests.GeometryCases

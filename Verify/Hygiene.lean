@@ -42,7 +42,7 @@ private def auditSourceTree (root : System.FilePath) (enforceLineCap : Bool) : I
 
 /-- Runs source hygiene and micro-module line-budget checks across the repository. -/
 def runAudit : IO Unit := do
-  for rootFile in #["Theory.lean", "Realizations.lean", "Proofs.lean", "UnitTests.lean", "Verify.lean"] do
+  for rootFile in #["Theory.lean", "Realizations.lean", "Proofs.lean", "UnitTests.lean", "Verify.lean", "TestDriver.lean"] do
     checkFileEncoding rootFile false
   auditSourceTree "Theory" true
   auditSourceTree "Realizations" true

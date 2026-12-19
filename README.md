@@ -84,10 +84,10 @@ Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitT
 |:---|:---|:---|
 | **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
 | **1a. Theory** | `Theory/` | Coordinate-free synthetic incidence structures (`Incidence.lean`), syntactic duality signature (`Duality.lean`), and projective hierarchy / affine descent (`Hierarchy.lean`). Pure definitions; zero algebraic coordinates. |
-| **1b. Realizations** | `Realizations/` | Computable finite fields (`FiniteFields/{Class,F2,F3}.lean`), homogeneous coordinate projective planes ($\mathbb{P}^2(\mathbb{F}_q)$ in `ProjectivePlane.lean`), and affine charts ($\mathbb{A}^2(\mathbb{F}_q)$ in `AffineChart.lean`). 100% computable in pure `Init`. |
-| **2. Unit Tests** | `UnitTests/` | Executable touchstone oracle (`GeometryCases.lean`, `Main.lean`) verifying finite combinatorial invariants and ledger witnesses (`CHAR-001`, `CHAR-002`, `DESCENT-001`) natively. |
+| **1b. Realizations** | `Realizations/` | Computable finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), homogeneous coordinate projective planes ($\mathbb{P}^2(\mathbb{F}_q)$ in `ProjectivePlane.lean`), and affine charts ($\mathbb{A}^2(\mathbb{F}_q)$ in `AffineChart.lean`). 100% computable in pure `Init`. |
+| **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine}.lean`, Tier 3 `Plausible` `Properties/{GeometryProps,Falsification}.lean`, and Tier 4 Ledger-bound `GeometryCases.lean`. |
 | **3. Proofs** | `Proofs/` | Deductive bridge connecting concrete realizations to synthetic structures (`F2Realization.lean`, `Duality.lean`) in pure `Init`. |
-| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap & UTF-8), `ModuleGraph.lean` (import DAG & pure-`Init` core purity), `AxiomAudit.lean` (zero `sorryAx` + hard `Realizations` computability), and frozen `Challenge.lean` / `Solution.lean` contracts (`Main.lean`). |
+| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap & UTF-8), `ModuleGraph.lean` (import DAG & pure-`Init` core purity), `Lint.lean` (Batteries linters), `AxiomAudit.lean` (zero `sorryAx` + hard `Realizations` computability), and frozen `Challenge.lean` / `Solution.lean` contracts (`Main.lean`). |
 
 ---
 
@@ -116,29 +116,25 @@ In adherence to the Phosphene Open-World Markdown standard, empirical geometric 
 ### Active CI Gates (`.github/workflows/ci.yml`)
 
 ```text
-Gate 1: lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify
+Gate 1: lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
    │     • Compiles under `warningAsError = true`, `autoImplicit = false`
    │
-Gate 2: Executable Touchstone Oracle (`lake exe RealizationsUnitTests`)
-   │     • P²(F2) cardinality (7 points, 7 lines) & P²(F3) cardinality (13 points, 13 lines)
-   │     • CHAR-001: Complete quadrangle diagonal points collinear in Char 2
-   │     • CHAR-002: Complete quadrangle diagonal points non-collinear in Char 3
-   │     • DESCENT-001: Parallel affine lines meet on ideal line H_∞ (z = 0)
+Gate 2: Unified 5-Tier Phosphene DFT Pyramid (`lake test`)
+   │     • Tier 1: Hygiene (`<= 100` lines), ModuleGraph (pure `Init` core & Layer 1 disjointness),
+   │       Batteries Lint (7 silent linters), `#guard_msgs` / `fail_if_success` Snapshots
+   │     • Tier 2: Fine-grained Unit & Exhaustive Oracles (`F2`, `F3`, `F5` fields, projective, affine)
+   │     • Tier 3: `Plausible` Seam 2 randomized properties (12 suites) & active falsification (5 suites)
+   │     • Tier 4: Ledger-bound geometric touchstones (`F2`/`F3`/`F5` counts, `CHAR-001`, `CHAR-002`, `DESCENT-001`)
+   │     • Tier 5: Kernel AxiomAudit (374 decls, 0 forbidden axioms, 0 `noncomputable` in Realizations)
+   │       & frozen `Challenge`/`Solution` contracts
    │
-Gate 3: Phosphene DFT Verification Gate (`lake exe RealizationsVerify`)
-   │     • Hygiene: UTF-8, zero control chars, strict `<= 100`-line cap across Theory/Realizations/Proofs
-   │     • ModuleGraph: Pure `Init` core (zero Batteries/Plausible/Aesop/Mathlib) & Layer 1 disjointness
-   │     • AxiomAudit: Whitelist [propext, Classical.choice, Quot.sound] across Theory, Realizations,
-   │       Proofs, and Verify.Solution; hard-fails on any `noncomputable` in Realizations
-   │     • Challenge/Solution: Public contracts bound directly to kernel-checked theorems
-   │
-Gate 4: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
+Gate 3: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
          • Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves
            `bindings.unit_test` / `bindings.theorem` to actual declarations in Lean source
 ```
 
 ### Planned Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
-* **Milestone 1 (Pyramid Base — Tiers 1–3):** Fine-grained primitive unit suites (`UnitTests/Unit/`), `F5` ($\mathbb{P}^2(\mathbb{F}_5)$), `Plausible` Seam 2 cross-checking & active counterexample falsification (isolated to `UnitTests/`), `#guard_msgs`/`fail_if_success` snapshots, `Verify/Lint.lean`, and unified `lake test` (`@[test_driver]`).
+* **Milestone 1 (Pyramid Base — Tiers 1–3):** *Implemented* (`F5`, Tier 1 `Lint` & `Snapshots`, Tier 2 `Unit/*`, Tier 3 `Plausible` `Properties/*` & `Falsification`, unified `lake test`).
 * **Milestone 2 (Canonical Soundness Bridge — Tiers 2 → 5):** Computable canonical projective carrier (`Realizations/Canonical.lean`: `ProjPoint F`, `ProjLine F`) with Tier 2–3 test coverage, genuine `ProjectivePlane (ProjPoint F2/F3)` instances via finite reflection, and formal `CounterModels.lean`.
 * **Milestone 3 (Synthetic Theorems & Ledger Promotion — Tiers 4 → 5):** Purely synthetic duality (`ProjectivePlane P L → ProjectivePlane L P`), synthetic Playfair's axiom, `Theory/Configurations.lean` (`FanoAxiom`), and promoting `CHAR-001`, `CHAR-002`, `DESCENT-001` from `formalized_test` → `proved`.
 * **Milestone 4 (Coordinatization & Multi-Kernel Replay Apex — Tier 5+):** `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
@@ -159,15 +155,16 @@ git clone https://github.com/phosphene/realizations.git
 cd realizations
 
 # 2. Build all libraries and verification executables
-lake build Realizations Theory Proofs Verify UnitTests
+lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
 
-# 3. Run executable unit testing touchstones
-lake exe RealizationsUnitTests
+# 3. Run the unified 5-tier Phosphene DFT pyramid (Tiers 1–5)
+lake test
 
-# 4. Run in-tree axiom audit & challenge verification gate
-lake exe RealizationsVerify
+# 4. Or run standalone executables individually
+lake exe RealizationsUnitTests   # Tiers 2–4
+lake exe RealizationsVerify      # Tiers 1 & 5
 
-# 5. Run fact ledger schema validator (requires phosphene-* Python packages)
+# 5. Run fact ledger schema & Lean binding validator
 python3 scripts/verify_ledger.py
 ```
 

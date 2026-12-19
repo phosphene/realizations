@@ -1,0 +1,42 @@
+import UnitTests.Snapshots
+import UnitTests.Unit.Fields
+import UnitTests.Unit.Projective
+import UnitTests.Unit.Affine
+import UnitTests.Properties.GeometryProps
+import UnitTests.Properties.Falsification
+import UnitTests.GeometryCases
+
+/-!
+# UnitTests.Runner (Tiers 2, 3, 4 Orchestrator)
+
+Shared library runner invoked by both `lake exe RealizationsUnitTests` (`UnitTests.Main`)
+and the unified 5-tier `lake test` driver (`TestDriver`).
+-/
+
+namespace UnitTests
+
+/-- Runs Tiers 2, 3, and 4 of the Phosphene DFT Test Pyramid. -/
+def runAll : IO Unit := do
+  IO.println "=== Realizations UnitTests Runner (Tiers 2–4) ==="
+  IO.println "Tier 2 — Fine-Grained Unit & Exhaustive Oracles..."
+  UnitTests.Unit.Fields.runFieldUnitTests
+  UnitTests.Unit.Projective.runProjectiveUnitTests
+  UnitTests.Unit.Affine.runAffineUnitTests
+  IO.println ""
+  IO.println "Tier 3a — Plausible Randomized Seam 2 Properties..."
+  UnitTests.Properties.runGeometryPropertyTests
+  IO.println ""
+  IO.println "Tier 3b — Plausible Active Counterexample Falsification..."
+  UnitTests.Properties.runFalsificationTests
+  IO.println ""
+  IO.println "Tier 4 — Ledger-Bound Geometric Touchstones..."
+  UnitTests.GeometryCases.fano_plane_counts
+  UnitTests.GeometryCases.f3_plane_counts
+  UnitTests.GeometryCases.f5_plane_counts
+  UnitTests.GeometryCases.fano_diagonal_collinearity
+  UnitTests.GeometryCases.f3_diagonal_non_collinearity
+  UnitTests.GeometryCases.affine_descent_parallelism_fano
+  IO.println ""
+  IO.println "All Tier 2–4 unit, property, falsification, and touchstone suites passed cleanly."
+
+end UnitTests

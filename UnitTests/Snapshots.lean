@@ -1,0 +1,54 @@
+import Realizations
+
+/-!
+# UnitTests.Snapshots (Tier 1 — Compile-Time `#guard_msgs` & Negative Elaboration Guards)
+
+Locks exact `#eval` representations via `#guard_msgs` and verifies expected kernel proof
+rejections via `fail_if_success` (preventing silent semantic drift or vacuous checks).
+-/
+
+namespace UnitTests.Snapshots
+
+open Realizations
+open Realizations.ProjectivePlane
+open Realizations.AffineChart
+
+/-- info: some { x := Realizations.F3.one, y := Realizations.F3.two, z := Realizations.F3.zero } -/
+#guard_msgs in
+#eval normalize (⟨2, 1, 0⟩ : Point3 F3)
+
+/-- info: none -/
+#guard_msgs in
+#eval normalize (⟨0, 0, 0⟩ : Point3 F5)
+
+/-- info: some { X := { val := 2 }, Y := { val := 4 } } -/
+#guard_msgs in
+#eval toAffine (⟨4, 3, 2⟩ : Point3 F5)
+
+/-- info: none -/
+#guard_msgs in
+#eval toAffine (⟨1, 0, 0⟩ : Point3 F2)
+
+/-- info: true -/
+#guard_msgs in
+#eval isParallel (⟨0, 1, 0⟩ : Line3 F2) (⟨0, 1, 1⟩ : Line3 F2)
+
+-- Negative elaboration guard 1: kernel `decide` rejects non-collinearity of Fano diagonals (CHAR-001)
+example : True := by
+  fail_if_success
+    (have : collinearBool (⟨1, 1, 0⟩ : Point3 F2) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = false := by decide)
+  trivial
+
+-- Negative elaboration guard 2: kernel `decide` rejects collinearity of F3 diagonals (CHAR-002)
+example : True := by
+  fail_if_success
+    (have : collinearBool (⟨2, 2, 0⟩ : Point3 F3) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = true := by decide)
+  trivial
+
+-- Negative elaboration guard 3: kernel `decide` rejects descending ideal point [1:0:0] to A²
+example : True := by
+  fail_if_success
+    (have : (toAffine (⟨1, 0, 0⟩ : Point3 F2)).isSome = true := by decide)
+  trivial
+
+end UnitTests.Snapshots
