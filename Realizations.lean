@@ -1,9 +1,9 @@
+import Realizations.FiniteFields
+import Realizations.ProjectivePlane
+import Realizations.AffineChart
+
 /-!
 # Realizations
 
-Root module for the `realizations` Lean 4 core environment.
-Synthetic incidence theory, executable algebraic realizations, and verification gates.
+Root module aggregating the executable algebraic realizations of projective geometry.
 -/
-
--- Module imports will be wired as components are staged
-def hello : String := "realizations: Lean 4 algebraic projective geometry environment"

@@ -11,6 +11,10 @@ relaxedAutoImplicit = false
 name = "Realizations"
 srcDir = "."
 
+[[lean_exe]]
+name = "RealizationsUnitTests"
+root = "UnitTests.Main"
+
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
