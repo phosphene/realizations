@@ -6,6 +6,7 @@ import Realizations
 Concrete computational touchstones exercising finite algebraic realizations.
 Implements the verification touchstone targets for Ledger fact cards:
 - `fano_diagonal_collinearity`: Verifies CHAR-001 in P²(𝔽₂)
+- `f3_diagonal_non_collinearity`: Verifies CHAR-002 in P²(𝔽₃)
 - `affine_descent_parallelism_fano`: Verifies DESCENT-001 in A²(𝔽₂)
 -/
 
@@ -48,6 +49,34 @@ def fano_diagonal_collinearity : IO Unit := do
   IO.println "  ✔ CHAR-001: Diagonal points P=[1:1:0], Q=[1:0:1], R=[0:1:1] are collinear on line [1:1:1]"
 
 /--
+Touchstone for CHAR-002:
+In P²(𝔽₃), the three diagonal points of the standard complete quadrangle
+A=[1:0:0], B=[0:1:0], C=[0:0:1], D=[1:1:1] are NOT collinear (Fano's axiom holds).
+-/
+def f3_diagonal_non_collinearity : IO Unit := do
+  let A : Point3 F3 := ⟨1, 0, 0⟩
+  let B : Point3 F3 := ⟨0, 1, 0⟩
+  let C : Point3 F3 := ⟨0, 0, 1⟩
+  let D : Point3 F3 := ⟨1, 1, 1⟩
+
+  let sideAB := join A B
+  let sideCD := join C D
+  let sideAC := join A C
+  let sideBD := join B D
+  let sideAD := join A D
+  let sideBC := join B C
+
+  let P := meet sideAB sideCD
+  let Q := meet sideAC sideBD
+  let R := meet sideAD sideBC
+
+  let collinear := collinearBool P Q R
+
+  if collinear then
+    throw <| IO.userError "CHAR-002 verification failed: diagonal points were collinear in P²(𝔽₃)!"
+  IO.println "  ✔ CHAR-002: Diagonal points P=[2:2:0], Q=[1:0:1], R=[0:1:1] are NOT collinear in P²(𝔽₃) (Fano holds)"
+
+/--
 Touchstone for DESCENT-001:
 In P²(𝔽₂), distinguishing H_∞ : z = 0 yields an affine plane A²(𝔽₂) where lines
 l1=[0:1:0] (y=0) and l2=[0:1:1] (y+z=0) are parallel and meet at the ideal point [1:0:0] on H_∞.
@@ -74,5 +103,16 @@ def fano_plane_counts : IO Unit := do
   if pts.length != 7 || lines.length != 7 then
     throw <| IO.userError s!"P²(𝔽₂) count mismatch: {pts.length} points, {lines.length} lines (expected 7 and 7)!"
   IO.println s!"  ✔ Fano Plane Structure: Exactly {pts.length} points and {lines.length} lines verified"
+
+/--
+Exhaustive finite plane structure check for P²(𝔽₃):
+Asserts exactly 13 homogeneous points and 13 homogeneous lines (q² + q + 1 = 9 + 3 + 1 = 13).
+-/
+def f3_plane_counts : IO Unit := do
+  let pts := allPoints F3
+  let lines := allLines F3
+  if pts.length != 13 || lines.length != 13 then
+    throw <| IO.userError s!"P²(𝔽₃) count mismatch: {pts.length} points, {lines.length} lines (expected 13 and 13)!"
+  IO.println s!"  ✔ F3 Plane Structure: Exactly {pts.length} points and {lines.length} lines verified (13 points, 13 lines)"
 
 end UnitTests.GeometryCases
