@@ -55,15 +55,25 @@ private def checkCanonicalAndSpec (F : Type) [ComputableField F] (expectFano : B
   (D.idealPoints.length == q + 1) &&
   (D.affineLines.length == q * q + q)
 
--- Compile-time Tier 2 `#guard` oracles (`F2` refutes Fano; `F3` satisfies Fano)
+/-- Exhaustive check: all 168 ordered complete quadrangles in `P²(F2)` refute Fano's axiom. -/
+private def checkAllF2QuadsRefuteFano : Bool :=
+  let S := mkRealizationSpec F2
+  let quads := S.pts.flatMap fun a => S.pts.flatMap fun b =>
+    S.pts.flatMap fun c => S.pts.map fun d => (a, b, c, d)
+  let valid := quads.filter fun (a, b, c, d) => S.checkFrame a b c d
+  (valid.length == 168) && valid.all (fun (a, b, c, d) => !S.checkFanoQuad a b c d)
+
+-- Compile-time Tier 2 `#guard` oracles (`F2` refutes Fano on all 168 quadrangles; `F3` satisfies Fano)
 #guard checkCanonicalAndSpec F2 false = true
 #guard checkCanonicalAndSpec F3 true = true
+#guard checkAllF2QuadsRefuteFano = true
 
 /-- Runtime Tier 2 unit suite covering `Spec/` and `Realizations.Canonical` across `F2`, `F3`, `F5`. -/
 def runSpecAndCanonicalTests : IO Unit := do
   assertTrue "Spec + Canonical over F2 (ProjectivePlane, dual, Fano = false)" (checkCanonicalAndSpec F2 false)
+  assertTrue "All 168 ordered quadrangles in P²(F2) refute Fano" checkAllF2QuadsRefuteFano
   assertTrue "Spec + Canonical over F3 (ProjectivePlane, dual, Fano = true)" (checkCanonicalAndSpec F3 true)
   assertTrue "Spec + Canonical over F5 (ProjectivePlane, dual, Fano = true)" (checkCanonicalAndSpec F5 true)
-  IO.println "  ✔ Tier 2 Unit (Spec & Canonical): FiniteIncidence, dual, checkProjectivePlane, checkFanoQuad & canonical ops passed (F2, F3, F5)"
+  IO.println "  ✔ Tier 2 Unit (Spec & Canonical): FiniteIncidence, dual, 168 F2 quadrangles, checkProjectivePlane & checkFanoQuad passed (F2, F3, F5)"
 
 end UnitTests.Unit.SpecAndCanonical

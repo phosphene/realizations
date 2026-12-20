@@ -117,10 +117,9 @@ Development builds the pyramid **from the base upward**:
 * Added proof-free `Realizations/Canonical.lean` (`isCanonicalPoint`, `isCanonicalLine`, `canonicalJoin`, `canonicalMeet`, `dualPoint`, `dualLine`), upgraded `UnitTests/Properties/GeometryProps.lean` to direct AWS Cedar differential testing (`Realizations == Spec`), and added `UnitTests/Unit/SpecAndCanonical.lean`.
 * Built `Proofs/Canonical.lean` (extrinsic subtypes), `Proofs/SpecSoundness.lean` (`Spec → Theory` reflection bridge), certified `ProjectivePlane` instances for `F2` and `F3` (`Proofs/F2ProjectivePlane.lean`, `Proofs/F3ProjectivePlane.lean`), `Proofs/CounterModels.lean`, and anti-vacuity contracts in `Verify/Challenge.lean` / `Verify/Solution.lean`.
 
-### Milestone 3 — Purely Synthetic Duality, Playfair's Axiom & Ledger Promotion (Tiers 4 → 5)
-* Prove general synthetic duality in `Proofs/Duality.lean`: `dualProjectivePlane : [ProjectivePlane Point Line] → ProjectivePlane Line Point` purely from the 3 incidence axioms (zero coordinates).
-* Prove synthetic Playfair's axiom in `Proofs/AffineDescent.lean` over `Theory.Hierarchy.AffineDescent`.
-* Add `Theory/Configurations.lean` (`FanoAxiom` as an additive open-world predicate), prove `¬ FanoAxiom (ProjPoint F2) (ProjLine F2)` and `FanoAxiom (ProjPoint F3) (ProjLine F3)` plus the Fano affine parallel-class partition, and promote `CHAR-001`, `CHAR-002`, and `DESCENT-001` from `formalized_test` → `proved`.
+### Milestone 3 — Purely Synthetic Duality, Playfair's Axiom, Two-Sided Fano Independence & Ledger Promotion (Tiers 4 → 5) *(Implemented)*
+* Proved general synthetic duality (`Proofs/Duality.lean`: `dualProjectivePlane : [ProjectivePlane Point Line] → ProjectivePlane Line Point`) and synthetic Playfair's axiom (`Proofs/AffineDescent.lean`) purely from the 3 incidence axioms (zero coordinates, zero `Classical.choice`).
+* Added `Theory/Configurations.lean` (`FanoAxiom`), proved `¬ FanoAxiom (ProjPoint F2) (ProjLine F2)` (`CHAR-001`) and universal `FanoAxiom (ProjPoint F3) (ProjLine F3)` (`CHAR-002`) via projective Cramer & multilinear `det3`, proved `Proofs/F2AffineDescent.lean` (`DESCENT-001`), added the orphan-module barrel audit in `Verify/Hygiene.lean`, upgraded `Verify/Challenge.lean` to 8 frozen contracts, and promoted all 3 Ledger cards from `formalized_test` → `proved`.
 
 ### Milestone 4 — Coordinatization Configurations & Multi-Kernel Replay Apex (Tier 5+)
 * Expand `Theory/Configurations.lean` with `DesarguesAxiom` and `PappusAxiom`; seed Ledger cards `COORD-001` and `IDEAL-001`.
