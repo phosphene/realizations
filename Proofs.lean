@@ -1,3 +1,4 @@
+import Proofs.Algebra
 import Proofs.SpecSoundness
 import Proofs.Canonical
 import Proofs.F2ProjectivePlane
