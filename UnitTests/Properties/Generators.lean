@@ -40,9 +40,12 @@ instance : Arbitrary F3 where
   arbitrary := pickFromList F3.all
 
 instance : Shrinkable F5 where
-  shrink a :=
-    if a.val.val == 0 then []
-    else [0, F5.ofNat (a.val.val / 2)]
+  shrink
+    | .zero  => []
+    | .one   => [.zero]
+    | .two   => [.zero, .one]
+    | .three => [.zero, .one, .two]
+    | .four  => [.zero, .one, .two, .three]
 
 instance : Arbitrary F5 where
   arbitrary := pickFromList F5.all

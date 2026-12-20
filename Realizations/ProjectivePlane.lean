@@ -72,11 +72,13 @@ def normalize (p : Point3 F) : Option (Point3 F) :=
   else
     none
 
-/-- Exhaustive list of all canonical homogeneous points in P²(F). -/
+/-- Exhaustive duplicate-free list of all `q² + q + 1` canonical homogeneous points in P²(F)
+    via the Bruhat/Schubert cell decomposition `[0:0:1] ⊔ [0:1:z] ⊔ [1:y:z]`. -/
 def allPoints (F : Type) [ComputableField F] : List (Point3 F) :=
   let elts := ComputableField.all (F := F)
-  let raw := elts.flatMap fun x => elts.flatMap fun y => elts.map fun z => Point3.mk x y z
-  raw.filterMap normalize |>.eraseDups
+  Point3.mk 0 0 1 ::
+    (elts.map fun z => Point3.mk 0 1 z) ++
+    (elts.flatMap fun y => elts.map fun z => Point3.mk 1 y z)
 
 /-- Exhaustive list of all canonical homogeneous lines in P²(F). -/
 def allLines (F : Type) [ComputableField F] : List (Line3 F) :=

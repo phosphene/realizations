@@ -4,6 +4,7 @@ import Proofs.F2ProjectivePlane
 import Proofs.F3ProjectivePlane
 import Proofs.CounterModels
 import Proofs.Duality
+import Proofs.DesarguesDual
 import Proofs.AffineDescent
 import Proofs.F2AffineDescent
 import Proofs.F3Field
@@ -12,3 +13,5 @@ import Proofs.F3Collinear
 import Proofs.F3Cramer
 import Proofs.F3Fano
 import Proofs.Characteristics
+import Proofs.Coordinatization
+import Proofs.IdealConic

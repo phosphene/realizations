@@ -50,9 +50,10 @@ instance : Div F2 := ⟨fun a b => F2.mul a (F2.inv b)⟩
 def all : List F2 := [zero, one]
 
 instance : ComputableField F2 where
-  inv  := F2.inv
-  all  := F2.all
-  char := 2
+  decEq := inferInstance
+  inv   := F2.inv
+  all   := F2.all
+  char  := 2
 
 /-- Executable field law checker for 𝔽₂ (delegated to polymorphic reflection oracle). -/
 def checkLaws : Bool := ComputableField.checkLaws F2

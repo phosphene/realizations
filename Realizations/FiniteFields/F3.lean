@@ -62,9 +62,10 @@ instance : Div F3 := ⟨fun a b => F3.mul a (F3.inv b)⟩
 def all : List F3 := [zero, one, two]
 
 instance : ComputableField F3 where
-  inv  := F3.inv
-  all  := F3.all
-  char := 3
+  decEq := inferInstance
+  inv   := F3.inv
+  all   := F3.all
+  char  := 3
 
 /-- Executable field law checker for 𝔽₃ (delegated to polymorphic reflection oracle). -/
 def checkLaws : Bool := ComputableField.checkLaws F3

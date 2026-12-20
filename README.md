@@ -82,13 +82,13 @@ Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitT
 
 | Layer | Directory | Current Files & Scope |
 |:---|:---|:---|
-| **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards (`CHAR-001`, `CHAR-002`, `DESCENT-001`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
-| **1a. Theory** | `Theory/` | Coordinate-free synthetic axioms (`Incidence.lean`, `Duality.lean`, `Hierarchy.lean`, `Configurations.lean`). Pure `Init` `Prop` laws; zero coordinates, zero `Spec`. |
-| **1b. Spec** | `Spec/` | **Sovereign top-level executable reference spec** (AWS Cedar `Cedar/Spec/` counterpart): coordinate-free `FiniteIncidence`, `FiniteAffineDescent`, `join`/`meet`/`collinear`/`parallel`, and `checkProjectivePlane` (`Incidence.lean`, `Hierarchy.lean`, `Checks.lean`). Pure `Init`, 0 proofs, `0 noncomputable`. |
-| **1c. Realizations** | `Realizations/` | Fast algebraic coordinate implementations: finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), `ProjectivePlane.lean`, proof-free `Canonical.lean`, and `AffineChart.lean`. Pure `Init`, 0 proofs, `0 noncomputable`. |
-| **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine,SpecAndCanonical}.lean`, Tier 3 `Plausible` Cedar differential checks (`Realizations == Spec`) & active falsification, and Tier 4 Ledger-bound `GeometryCases.lean`. |
-| **3. Proofs** | `Proofs/` | Deductive bridge (`Cedar/Thm/` counterpart) in pure `Init`: purely synthetic `Duality.lean` & `AffineDescent.lean`, `SpecSoundness.lean` (`Spec → Theory`), certified `F2ProjectivePlane.lean` & `F3ProjectivePlane.lean`, `CounterModels.lean`, `F2AffineDescent.lean`, and two-sided Fano independence (`F3Field`/`F3Det3`/`F3Collinear`/`F3Cramer`/`F3Fano`/`Characteristics.lean`). |
-| **4. Verification** | `Verify/` | Phosphene DFT native audit suite: `Hygiene.lean` (`≤ 100`-line cap & orphan-module barrel audit), `ModuleGraph.lean` (three-way Layer 1 disjointness & pure-`Init` core), `Lint.lean` (Batteries linters), `AxiomAudit.lean` (zero `sorryAx` + hard `Spec` & `Realizations` computability), and 8 frozen `Challenge.lean` / `Solution.lean` contracts. |
+| **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards across all 4 categories (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `COORD-001`, `IDEAL-001`, all `status: proved`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
+| **1a. Theory** | `Theory/` | Coordinate-free synthetic axioms (`Incidence.lean`, `Duality.lean`, `Hierarchy.lean`, `Configurations.lean`, `Desargues.lean`, `Pappus.lean`). Pure `Init` `Prop` laws; zero coordinates, zero `Spec`. |
+| **1b. Spec** | `Spec/` | **Sovereign top-level executable reference spec** (AWS Cedar `Cedar/Spec/` counterpart): coordinate-free `FiniteIncidence`, `FiniteAffineDescent`, `join`/`meet`/`collinear`/`parallel`, `checkProjectivePlane`, and `Configurations.lean` (`checkDesargues`, `checkPappus`, `classifyConicLine`, `conicLineCounts`). Pure `Init`, 0 proofs, `0 noncomputable`. |
+| **1c. Realizations** | `Realizations/` | Fast algebraic coordinate implementations: pure-enum finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), `ProjectivePlane.lean`, proof-free `Canonical.lean`, `AffineChart.lean`, and `Conic.lean` (unit conic & $\mathbb{F}_5$ circular points at infinity). Pure `Init`, 0 proofs, `0 noncomputable`. |
+| **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine,SpecAndCanonical,Configurations}.lean`, Tier 3 `Plausible` Cedar differential checks (`Realizations == Spec`), zero-discard Desargues/Pappus properties & active falsification, and Tier 4 Ledger-bound `GeometryCases.lean` (8 touchstones). |
+| **3. Proofs** | `Proofs/` | Deductive bridge (`Cedar/Thm/` counterpart) in pure `Init`: purely synthetic `Duality.lean`, `DesarguesDual.lean`, & `AffineDescent.lean`, `SpecSoundness.lean`, certified `F2ProjectivePlane.lean` & `F3ProjectivePlane.lean`, `CounterModels.lean`, `F2AffineDescent.lean`, two-sided Fano independence (`F3Field`..`F3Fano`, `Characteristics.lean`), `Coordinatization.lean` (`COORD-001`), and `IdealConic.lean` (`IDEAL-001`). |
+| **4. Verification** | `Verify/` | Phosphene DFT native audit suite & 6-kernel apex: `Hygiene.lean` (`≤ 100`-line cap & orphan-module barrel audit), `ModuleGraph.lean`, `Lint.lean`, `AxiomAudit.lean`, `Comparator.lean` (contract type/safety parity), 11 frozen `Challenge.lean`/`Solution.lean` contracts, and `scripts/verify_multikernel.sh` (`leanexport` + `lake check --paranoid`). |
 
 ---
 
@@ -117,28 +117,34 @@ In adherence to the Phosphene Open-World Markdown standard, empirical geometric 
 ### Active CI Gates (`.github/workflows/ci.yml`)
 
 ```text
-Gate 1: lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
+Gate 1: lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
    │     • Compiles under `warningAsError = true`, `autoImplicit = false`
    │
 Gate 2: Unified 5-Tier Phosphene DFT Pyramid (`lake test`)
-   │     • Tier 1: Hygiene (`<= 100` lines), ModuleGraph (pure `Init` core & Layer 1 disjointness),
-   │       Batteries Lint (7 silent linters), `#guard_msgs` / `fail_if_success` Snapshots
-   │     • Tier 2: Fine-grained Unit & Exhaustive Oracles (`F2`, `F3`, `F5` fields, projective, affine)
-   │     • Tier 3: `Plausible` Seam 2 randomized properties (12 suites) & active falsification (5 suites)
-   │     • Tier 4: Ledger-bound geometric touchstones (`F2`/`F3`/`F5` counts, `CHAR-001`, `CHAR-002`, `DESCENT-001`)
-   │     • Tier 5: Kernel AxiomAudit (374 decls, 0 forbidden axioms, 0 `noncomputable` in Realizations)
-   │       & frozen `Challenge`/`Solution` contracts
+   │     • Tier 1: Hygiene (`<= 100` lines + orphan-module barrel check), ModuleGraph (3-way Layer 1
+   │       disjointness & pure-`Init` core), Batteries Lint, `#guard_msgs` / `fail_if_success` Snapshots
+   │     • Tier 2: Fine-grained Unit & Exhaustive Oracles (`F2`/`F3`/`F5` fields, projective, affine, Spec, configs)
+   │     • Tier 3: `Plausible` Cedar differential checks (`Realizations == Spec`), zero-discard Desargues/Pappus
+   │       properties (18 suites), and active counterexample falsification (7 suites)
+   │     • Tier 4: Ledger-bound geometric touchstones (8 suites covering all 4 Ledger categories)
+   │     • Tier 5: Kernel AxiomAudit (0 forbidden axioms, 0 `noncomputable` in Spec & Realizations),
+   │       `Verify/Comparator.lean` (9 `Prop` contract type/safety bindings), & 11 frozen contracts
    │
-Gate 3: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
-         • Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves
+Gate 3: Independent 6-Kernel Replay (`bash scripts/verify_multikernel.sh`)
+   │     • Exports transitive closure of all 11 `Verify.Solution` contracts via `leanexport`
+   │     • Replays NDJSON export inside `bwrap` sandbox via `lake check --from-export=... --paranoid`
+   │       across 6 kernels: Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`
+   │
+Gate 4: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
+         • Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves all 5 cards'
            `bindings.unit_test` / `bindings.theorem` to actual declarations in Lean source
 ```
 
-### Planned Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
+### Completed Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
 * **Milestone 1 (Pyramid Base — Tiers 1–3):** *Implemented* (`F5`, Tier 1 `Lint` & `Snapshots`, Tier 2 `Unit/*`, Tier 3 `Plausible` `Properties/*` & `Falsification`, unified `lake test`).
 * **Milestone 2 (Top-Level `Spec/` & Certified Soundness Bridge — Tiers 2 → 5):** *Implemented* (sovereign top-level `Spec/`, proof-free `Realizations/Canonical.lean`, `Realizations == Spec` differential tests, `Proofs/SpecSoundness.lean`, certified `ProjectivePlane` instances for $\mathbb{P}^2(\mathbb{F}_2)$ & $\mathbb{P}^2(\mathbb{F}_3)$, `Proofs/CounterModels.lean`, and anti-vacuity `Verify/Challenge.lean` contracts).
 * **Milestone 3 (Synthetic Theorems, Two-Sided Fano Independence & Ledger Promotion — Tiers 4 → 5):** *Implemented* (purely synthetic `dualProjectivePlane` & `playfair_unique_parallel`, `Theory/Configurations.lean`, universal `FanoAxiom` on $\mathbb{P}^2(\mathbb{F}_3)$ via projective Cramer & multilinear `det3`, orphan-module barrel audit, 8 frozen public contracts, and `CHAR-001`/`CHAR-002`/`DESCENT-001` promoted to `proved`).
-* **Milestone 4 (Coordinatization & Multi-Kernel Replay Apex — Tier 5+):** `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and sandboxed `lake comparator` (`landrun`) + `lean4export` replay across Lean C++ paranoid kernel, `nanoda` (Rust), and `lean4lean` (Lean 4) (see [`docs/SPECIFICATION.md §7`](docs/SPECIFICATION.md)).
+* **Milestone 4 (Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex — Tier 5+):** *Implemented* (`Theory/{Desargues,Pappus}.lean`, `Proofs/DesarguesDual.lean`, `Spec/Configurations.lean`, `Realizations/Conic.lean`, `COORD-001`/`IDEAL-001` promoted to `proved`, `Verify/Comparator.lean`, 11 frozen contracts, and 6-kernel independent replay via `scripts/verify_multikernel.sh` & CI Gate 3).
 
 ---
 
@@ -156,16 +162,20 @@ git clone https://github.com/phosphene/realizations.git
 cd realizations
 
 # 2. Build all libraries and verification executables
-lake build Realizations Theory Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
+lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
 
 # 3. Run the unified 5-tier Phosphene DFT pyramid (Tiers 1–5)
 lake test
 
-# 4. Or run standalone executables individually
+# 4. Run independent 6-kernel replay on all 11 frozen contracts
+bash scripts/verify_multikernel.sh              # Linux / CI (bwrap sandboxed)
+bash scripts/verify_multikernel.sh --no-sandbox # macOS local
+
+# 5. Or run standalone executables individually
 lake exe RealizationsUnitTests   # Tiers 2–4
 lake exe RealizationsVerify      # Tiers 1 & 5
 
-# 5. Run fact ledger schema & Lean binding validator
+# 6. Run fact ledger schema & Lean binding validator
 python3 scripts/verify_ledger.py
 ```
 
@@ -231,6 +241,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
   - **[ADR-005](docs/records/ADR-005-pure-init-core-and-dft-test-pyramid.md):** Pure-Init Core, Phosphene DFT Audits & 5-Tier Test Pyramid.
   - **[ADR-006](docs/records/ADR-006-top-level-spec-and-soundness-bridge.md):** Top-Level Sovereign `Spec/` Library & Certified Soundness Bridge.
   - **[ADR-007](docs/records/ADR-007-synthetic-theorems-fano-independence-and-ledger-promotion.md):** Purely Synthetic Duality & Playfair, Two-Sided Fano Independence & Ledger Promotion.
+  - **[ADR-008](docs/records/ADR-008-coordinatization-conics-and-multi-kernel-replay.md):** Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex.
 
 ---
 

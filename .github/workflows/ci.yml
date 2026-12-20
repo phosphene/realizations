@@ -1,4 +1,4 @@
-name: Realizations CI (Phosphene DFT Verification Gate)
+name: Realizations CI (Phosphene DFT & 6-Kernel Replay Gate)
 
 on:
   push:
@@ -48,12 +48,18 @@ jobs:
         run: |
           lake test
 
+      - name: Gate 3 — Independent 6-Kernel Replay (leanexport + lake check --paranoid)
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || sudo chmod u+s /usr/bin/bwrap
+          bash scripts/verify_multikernel.sh
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Gate 3 — Fact Ledger Schema & Lean Binding Verification
+      - name: Gate 4 — Fact Ledger Schema & Lean Binding Verification
         run: |
           pip install pydantic pyyaml
           python3 scripts/verify_ledger.py

@@ -211,22 +211,25 @@ Other natural ledger entries include:
 
 ## 7. Independent Multi-Kernel Verification Pipeline (`Verify/`)
 
-To protect the boundary between `Verify/Challenge.lean` (frozen public contract over `Theory/` and `Realizations/`) and `Verify/Solution.lean` (proof entrypoint discharging contracts via `Proofs/`), verification combines an **active in-tree gate** with a **planned multi-kernel replay gate** (complementary to Cedar VGD):
+To protect the boundary between `Verify/Challenge.lean` (frozen public contract over `Theory/`, `Spec/`, and `Realizations/`) and `Verify/Solution.lean` (proof entrypoint discharging contracts via `Proofs/`), verification enforces both an **in-tree Lean 4 gate** and an **active 6-kernel independent replay gate** in CI:
 
-### Active Today (In-Tree Lean 4 Gate)
-* **Axiom & Computability Audit (`Verify/AxiomAudit.lean`):** Introspects compiled `.olean` environments via `Lean.collectAxioms`, restricting dependencies strictly to the whitelist (`propext`, `Quot.sound`, `Classical.choice`) and rejecting `sorryAx` and unapproved axioms.
-* **Challenge/Solution Contract Runner (`lake exe RealizationsVerify`):** Compiles `Verify/Challenge.lean` against `Verify/Solution.lean` and executes the verification gate in CI.
+### Active In-Tree Gate (`lake test` / `lake exe RealizationsVerify`)
+* **Axiom & Computability Audit (`Verify/AxiomAudit.lean`):** Introspects compiled `.olean` environments via `Lean.collectAxioms`, restricting dependencies strictly to `[propext, Quot.sound, Classical.choice]`, rejecting `sorryAx`/`Lean.ofReduceBool`/`Lean.trustCompiler`, and hard-enforcing `0 noncomputable` across both `Spec/` and `Realizations/`.
+* **In-Tree Contract Comparator (`Verify/Comparator.lean`):** Verifies that every one of the 9 frozen `Prop` contracts in `Verify.Solution` is a kernel theorem (`thmInfo`, zero universe params) structurally matching its target `Verify.Challenge.*` contract type.
+* **Challenge/Solution Contract Runner:** Discharges all 11 frozen synthetic, soundness, independence, coordinatization, ideal-element, and executable touchstone contracts.
 
-### Planned Target (Phase 3 — Independent Multi-Kernel Replay)
-1. **Sandboxed Build (`lake` + `landrun`):** `lake comparator` compiles `Challenge` and `Solution` inside an isolated sandbox, preventing untrusted metaprogramming or build scripts from tampering with trusted specification files.
-2. **Contract & Axiom Comparator:** `comparator` verifies exact structural equality of declaration names, types, universe levels, and safety annotations between `Challenge` and `Solution`, strictly rejecting `sorry`, custom axioms, and `native_decide` (`Lean.ofReduceBool`).
-3. **Environment Export (`lean4export`):** Compiled `.olean` proof graphs are exported into a flat, language-neutral declaration format containing only raw kernel terms—completely bypassing the untrusted frontend, parser, and tactic engine.
-4. **Multi-Kernel Replay:** The exported environment is independently re-checked across multiple distinct kernel implementations:
-   * **Lean Official Kernel (C++, paranoid mode):** Replays exported terms without trusting the elaborator.
-   * **`nanoda` (Rust):** Clean-room external Rust checker providing cross-language defense against C++ arithmetic or type-inference bugs.
-   * **`lean4lean` (Lean 4):** Self-hosted Lean kernel implementation adding a third independent codebase to the consensus pool.
+### Active 6-Kernel Independent Replay Gate (`scripts/verify_multikernel.sh` — CI Gate 3)
+1. **Transitive Closure Export (`leanexport`):** Exports the exact transitive dependency closure of all 11 frozen contracts in `Verify.Solution` into a flat, language-neutral NDJSON format (~2,200 declarations) bypassing the elaborator and tactic engine.
+2. **Sandboxed 6-Kernel Consensus (`lake check --from-export=... --paranoid`):** Replays the NDJSON export inside a `bubblewrap` (`bwrap`) sandbox on Linux CI (`--no-sandbox` on local macOS) across all 6 kernels bundled with Lean `v4.36.0`:
+   * **Lean Official Kernel (`leanchecker`, C++)**
+   * **Lean Paranoid Kernel (`leanchecker-paranoid`, C++)**
+   * **`lean4lean` (Lean 4 self-hosted independent kernel)**
+   * **`nanoda` (Rust independent kernel)**
+   * **`con-leche` (verified independent kernel, `--verified`)**
+   * **`con-ron` (verified independent kernel, `--verified`)**
+3. **Direct `.olean` Replay:** Runs `lake env leanchecker -v Verify.Solution` as an additional end-to-end check.
 
-Once Phase 3 is wired into CI, a pull request clears the verification gate only when all configured checkers accept the exported proof graph without divergence.
+A pull request clears CI Gate 3 only when all 6 independent checkers accept the exported proof graph with zero unwhitelisted axioms.
 
 ---
 
@@ -241,4 +244,4 @@ Once Phase 3 is wired into CI, a pull request clears the verification gate only 
 * **Milestone 1 — Pyramid Base (Tiers 1–3):** *Implemented* (`F5`, Tier 1 `Lint` & `Snapshots`, Tier 2 `Unit/*`, Tier 3 `Plausible` `Properties/*` & `Falsification`, unified `lake test`).
 * **Milestone 2 — Top-Level `Spec/` & Certified Soundness Bridge (Tiers 2 → 5):** *Implemented* (sovereign top-level `Spec/`, proof-free `Realizations/Canonical.lean`, `Realizations == Spec` differential tests, `Proofs/SpecSoundness.lean`, certified `ProjectivePlane` instances for `F2`/`F3`, `Proofs/CounterModels.lean`, and anti-vacuity contracts in `Verify/Challenge.lean`).
 * **Milestone 3 — Synthetic Duality, Playfair's Axiom, Fano Independence & Ledger Promotion (Tiers 4 → 5):** *Implemented* (purely synthetic `dualProjectivePlane` & `playfair_unique_parallel`, `Theory/Configurations.lean`, universal `FanoAxiom` on $\mathbb{P}^2(\mathbb{F}_3)$ via projective Cramer & `det3`, orphan-module audit, 8 frozen contracts, and `CHAR-001`/`CHAR-002`/`DESCENT-001` promoted to `proved`).
-* **Milestone 4 — Coordinatization Configurations & Multi-Kernel Replay Apex (Tier 5+):** Add `DesarguesAxiom`, `PappusAxiom`, `COORD-001`/`IDEAL-001`, and integrate `lake comparator` (`landrun`), `lean4export`, `nanoda`, and `lean4lean` in CI.
+* **Milestone 4 — Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex (Tier 5+):** *Implemented* (`Theory/{Desargues,Pappus}.lean`, `Proofs/DesarguesDual.lean`, `Spec/Configurations.lean`, `Realizations/Conic.lean`, `COORD-001` & `IDEAL-001` promoted to `proved`, `Verify/Comparator.lean`, 11 frozen contracts, and 6-kernel independent replay via `scripts/verify_multikernel.sh` & CI Gate 3).

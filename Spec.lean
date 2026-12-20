@@ -1,6 +1,7 @@
 import Spec.Incidence
 import Spec.Hierarchy
 import Spec.Checks
+import Spec.Configurations
 
 /-!
 # Spec

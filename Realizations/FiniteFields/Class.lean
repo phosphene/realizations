@@ -12,10 +12,10 @@ namespace Realizations
 
 /-- Minimal bundled interface for finite computational fields used in coordinate realizations. -/
 class ComputableField (F : Type) extends
-    Inhabited F, Repr F,
+    Inhabited F,
     Zero F, One F, Add F, Mul F, Neg F, Sub F, Div F where
   /-- Decidable equality on the finite field carrier. -/
-  decEq : DecidableEq F := by infer_instance
+  decEq : DecidableEq F
   /-- Total multiplicative inverse (convention: `inv 0 = 0`). -/
   inv : F → F
   /-- Finite list of all carrier elements for exhaustive reflection / PBT. -/

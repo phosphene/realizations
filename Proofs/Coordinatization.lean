@@ -1,0 +1,70 @@
+import Theory.Pappus
+import Proofs.F3ProjectivePlane
+
+/-!
+# Proofs.Coordinatization (Layer 3 — Certified `COORD-001` Pappus Witness in ℙ²(𝔽₃))
+
+Proves a concrete certified Pappus hexagon configuration in `ProjPoint F3` (carrier lines
+`y = 0` and `x = 0`, three cross-intersections `P=[1:1:1]`, `Q=[1:1:2]`, `R=[1:1:0]`
+collinear on the Pappus axis `x + 2y = 0`), formally promoting Ledger card `COORD-001` to `proved`.
+-/
+
+namespace Proofs.Coordinatization
+
+open Realizations
+open Theory.Incidence
+open Theory.Pappus
+open Proofs.Canonical
+open Proofs.F3ProjectivePlane
+
+private def lY0 : ProjLine F3 := ⟨⟨0, 1, 0⟩, by decide⟩
+private def lX0 : ProjLine F3 := ⟨⟨1, 0, 0⟩, by decide⟩
+
+private def pA1 : ProjPoint F3 := ⟨⟨1, 0, 0⟩, by decide⟩
+private def pA2 : ProjPoint F3 := ⟨⟨1, 0, 1⟩, by decide⟩
+private def pA3 : ProjPoint F3 := ⟨⟨1, 0, 2⟩, by decide⟩
+
+private def pB1 : ProjPoint F3 := ⟨⟨0, 1, 0⟩, by decide⟩
+private def pB2 : ProjPoint F3 := ⟨⟨0, 1, 1⟩, by decide⟩
+private def pB3 : ProjPoint F3 := ⟨⟨0, 1, 2⟩, by decide⟩
+
+private def pP  : ProjPoint F3 := ⟨⟨1, 1, 1⟩, by decide⟩
+private def pQ  : ProjPoint F3 := ⟨⟨1, 1, 2⟩, by decide⟩
+private def pR  : ProjPoint F3 := ⟨⟨1, 1, 0⟩, by decide⟩
+
+private def lA1B2 : ProjLine F3 := ⟨⟨0, 1, 2⟩, by decide⟩
+private def lA2B1 : ProjLine F3 := ⟨⟨1, 0, 2⟩, by decide⟩
+private def lA1B3 : ProjLine F3 := ⟨⟨0, 1, 1⟩, by decide⟩
+private def lA3B1 : ProjLine F3 := ⟨⟨1, 0, 1⟩, by decide⟩
+private def lA2B3 : ProjLine F3 := ⟨⟨1, 2, 2⟩, by decide⟩
+private def lA3B2 : ProjLine F3 := ⟨⟨1, 2, 1⟩, by decide⟩
+private def lAxis : ProjLine F3 := ⟨⟨1, 2, 0⟩, by decide⟩
+
+private theorem inc3 {p : ProjPoint F3} {l : ProjLine F3} (h : f3Spec.inc p l = true) :
+    instProjectivePlaneF3.incident p l := h
+
+private theorem notInc3 {p : ProjPoint F3} {l : ProjLine F3} (h : f3Spec.inc p l = false) :
+    ¬ instProjectivePlaneF3.incident p l := fun hTrue => Bool.false_ne_true (h.symm.trans hTrue)
+
+/-- **Ledger Promotion Theorem (`COORD-001`):**
+    Certified Pappus hexagon in ℙ²(𝔽₃) whose three cross-meets `[1:1:1]`, `[1:1:2]`,
+    and `[1:1:0]` are collinear on the Pappus line `x + 2y = 0` (`[1:2:0]`). -/
+theorem pappus_f3_witness :
+    @IsPappusConfig (ProjPoint F3) (ProjLine F3) _ lY0 lX0 pA1 pA2 pA3 pB1 pB2 pB3 ∧
+    @IsPappusCrossTriple (ProjPoint F3) (ProjLine F3) _ pA1 pA2 pA3 pB1 pB2 pB3 pP pQ pR ∧
+    @collinear (ProjPoint F3) (ProjLine F3) _ pP pQ pR := by
+  refine ⟨?_, ?_, ⟨lAxis, inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩⟩
+  · exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+      inc3 (by decide), inc3 (by decide), inc3 (by decide),
+      notInc3 (by decide), notInc3 (by decide), notInc3 (by decide),
+      inc3 (by decide), inc3 (by decide), inc3 (by decide),
+      notInc3 (by decide), notInc3 (by decide), notInc3 (by decide)⟩
+  · exact
+      ⟨⟨lA1B2, lA2B1, by decide, inc3 (by decide), inc3 (by decide), inc3 (by decide),
+        inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩,
+       ⟨lA1B3, lA3B1, by decide, inc3 (by decide), inc3 (by decide), inc3 (by decide),
+        inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩,
+       ⟨lA2B3, lA3B2, by decide, inc3 (by decide), inc3 (by decide), inc3 (by decide),
+        inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩⟩
+
+end Proofs.Coordinatization

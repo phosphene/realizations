@@ -2,6 +2,7 @@ import Realizations.FiniteFields
 import Realizations.ProjectivePlane
 import Realizations.Canonical
 import Realizations.AffineChart
+import Realizations.Conic
 
 /-!
 # Realizations
