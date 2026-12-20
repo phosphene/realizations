@@ -14,8 +14,8 @@ open Realizations Realizations.ProjectivePlane Theory.Incidence
 open Proofs.Canonical Proofs.F3Field Proofs.F3ProjectivePlane Proofs.F3Det3 Proofs.F3Collinear
 
 /-- Projective Cramer identity in 𝔽₃³: proved constructively via `instProjectivePlaneF3.unique_meet`. -/
-theorem cramer_f3 {a b c d : ProjPoint F3} (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
-    (hABC : ¬ @collinear (ProjPoint F3) (ProjLine F3) _ a b c) :
+theorem cramer_f3 {a b c d : HomogeneousPoint F3} (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
+    (hABC : ¬ @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ a b c) :
     let Δ := det3 a.val b.val c.val
     let α := det3 d.val b.val c.val
     let β := det3 a.val d.val c.val
@@ -29,7 +29,7 @@ theorem cramer_f3 {a b c d : ProjPoint F3} (hab : a ≠ b) (hbc : b ≠ c) (hca 
     · exact h
     · exfalso
       rcases exists_canonical_of_ne_zero h with ⟨V, s, hs, hVs⟩
-      have hSub : ∀ u w : Point3 F3, det3 u w v = Δ * det3 u w d.val -
+      have hSub : ∀ u w : PointCoordinates F3, det3 u w v = Δ * det3 u w d.val -
           (α * det3 u w a.val + (β * det3 u w b.val + γ * det3 u w c.val)) := fun u w => by
         unfold v rhs det3
         rw [dot3_sub3, dot3_smul3, dot3_add3, dot3_add3, dot3_smul3, dot3_smul3, dot3_smul3]
@@ -43,16 +43,16 @@ theorem cramer_f3 {a b c d : ProjPoint F3} (hab : a ≠ b) (hbc : b ≠ c) (hca 
       have hABv : det3 a.val b.val v = 0 := by
         rw [hSub, det3_self13, det3_self23, f3_mul_zero, f3_mul_zero, f3_zero_add, f3_zero_add,
             f3_mul_comm Δ γ, f3_sub_self]
-      have hZeroOfScale : ∀ u w : Point3 F3, det3 u w v = 0 → det3 u w V.val = 0 := fun u w hz =>
+      have hZeroOfScale : ∀ u w : PointCoordinates F3, det3 u w v = 0 → det3 u w V.val = 0 := fun u w hz =>
         (f3_mul_eq_zero (by rwa [hVs, det3_smul3_3] at hz)).resolve_left hs
-      have hVBC : @collinear (ProjPoint F3) (ProjLine F3) _ b c V := by
-        by_cases hc : @collinear (ProjPoint F3) (ProjLine F3) _ b c V; · exact hc
+      have hVBC : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ b c V := by
+        by_cases hc : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ b c V; · exact hc
         · exact absurd (hZeroOfScale b.val c.val hBCv) (det3_ne_zero_of_not_collinear hbc hc)
-      have hVCA : @collinear (ProjPoint F3) (ProjLine F3) _ c a V := by
-        by_cases hc : @collinear (ProjPoint F3) (ProjLine F3) _ c a V; · exact hc
+      have hVCA : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ c a V := by
+        by_cases hc : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ c a V; · exact hc
         · exact absurd (hZeroOfScale c.val a.val hCAv) (det3_ne_zero_of_not_collinear hca hc)
-      have hVAB : @collinear (ProjPoint F3) (ProjLine F3) _ a b V := by
-        by_cases hc : @collinear (ProjPoint F3) (ProjLine F3) _ a b V; · exact hc
+      have hVAB : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ a b V := by
+        by_cases hc : @collinear (HomogeneousPoint F3) (HomogeneousLine F3) _ a b V; · exact hc
         · exact absurd (hZeroOfScale a.val b.val hABv) (det3_ne_zero_of_not_collinear hab hc)
       rcases hVBC with ⟨l1, h1b, h1c, h1V⟩; rcases hVCA with ⟨l2, h2c, h2a, h2V⟩
       have hl12 : l1 ≠ l2 := fun heq => hABC ⟨l1, heq ▸ h2a, h1b, h1c⟩
@@ -61,13 +61,13 @@ theorem cramer_f3 {a b c d : ProjPoint F3} (hab : a ≠ b) (hbc : b ≠ c) (hca 
       exact hABC (hVC ▸ hVAB)
   have eqOfSub : ∀ x y : F3, x - y = 0 → x = y := fun x y h => by
     cases x <;> cases y <;> first | rfl | cases h
-  have ptExt : ∀ p q : Point3 F3, p.x = q.x → p.y = q.y → p.z = q.z → p = q := by
+  have ptExt : ∀ p q : PointCoordinates F3, p.x = q.x → p.y = q.y → p.z = q.z → p = q := by
     rintro ⟨_, _, _⟩ ⟨_, _, _⟩ rfl rfl rfl; rfl
-  exact ptExt _ _ (eqOfSub _ _ (congrArg Point3.x hv0))
-    (eqOfSub _ _ (congrArg Point3.y hv0)) (eqOfSub _ _ (congrArg Point3.z hv0))
+  exact ptExt _ _ (eqOfSub _ _ (congrArg PointCoordinates.x hv0))
+    (eqOfSub _ _ (congrArg PointCoordinates.y hv0)) (eqOfSub _ _ (congrArg PointCoordinates.z hv0))
 
 /-- Multilinear determinant of the three closed-form diagonal points in 𝔽₃ (`-2 ≡ 1 mod 3`). -/
-theorem det3_diagonals_f3 (α β γ : F3) (A B C : Point3 F3) :
+theorem det3_diagonals_f3 (α β γ : F3) (A B C : PointCoordinates F3) :
     det3 (add3 (smul3 α A) (smul3 β B)) (add3 (smul3 α A) (smul3 γ C)) (add3 (smul3 β B) (smul3 γ C)) =
     α * β * γ * det3 A B C := by
   simp only [det3_add3_1, det3_add3_2, det3_add3_3, det3_smul3_1, det3_smul3_2, det3_smul3_3,

@@ -28,10 +28,10 @@ In P²(𝔽₂), the three diagonal points of the standard complete quadrangle
 A=[1:0:0], B=[0:1:0], C=[0:0:1], D=[1:1:1] are collinear on the line x + y + z = 0.
 -/
 def fano_diagonal_collinearity : IO Unit := do
-  let A : Point3 F2 := ⟨1, 0, 0⟩
-  let B : Point3 F2 := ⟨0, 1, 0⟩
-  let C : Point3 F2 := ⟨0, 0, 1⟩
-  let D : Point3 F2 := ⟨1, 1, 1⟩
+  let A : PointCoordinates F2 := ⟨1, 0, 0⟩
+  let B : PointCoordinates F2 := ⟨0, 1, 0⟩
+  let C : PointCoordinates F2 := ⟨0, 0, 1⟩
+  let D : PointCoordinates F2 := ⟨1, 1, 1⟩
 
   let sideAB := join A B
   let sideCD := join C D
@@ -44,7 +44,7 @@ def fano_diagonal_collinearity : IO Unit := do
   let Q := meet sideAC sideBD
   let R := meet sideAD sideBC
 
-  let diagLine : Line3 F2 := ⟨1, 1, 1⟩
+  let diagLine : LineCoordinates F2 := ⟨1, 1, 1⟩
   let P_on_diag := incidentBool P diagLine
   let Q_on_diag := incidentBool Q diagLine
   let R_on_diag := incidentBool R diagLine
@@ -60,10 +60,10 @@ In P²(𝔽₃), the three diagonal points of the standard complete quadrangle
 A=[1:0:0], B=[0:1:0], C=[0:0:1], D=[1:1:1] are NOT collinear (Fano's axiom holds).
 -/
 def f3_diagonal_non_collinearity : IO Unit := do
-  let A : Point3 F3 := ⟨1, 0, 0⟩
-  let B : Point3 F3 := ⟨0, 1, 0⟩
-  let C : Point3 F3 := ⟨0, 0, 1⟩
-  let D : Point3 F3 := ⟨1, 1, 1⟩
+  let A : PointCoordinates F3 := ⟨1, 0, 0⟩
+  let B : PointCoordinates F3 := ⟨0, 1, 0⟩
+  let C : PointCoordinates F3 := ⟨0, 0, 1⟩
+  let D : PointCoordinates F3 := ⟨1, 1, 1⟩
 
   let sideAB := join A B
   let sideCD := join C D
@@ -88,8 +88,8 @@ In P²(𝔽₂), distinguishing H_∞ : z = 0 yields an affine plane A²(𝔽₂
 l1=[0:1:0] (y=0) and l2=[0:1:1] (y+z=0) are parallel and meet at the ideal point [1:0:0] on H_∞.
 -/
 def affine_descent_parallelism_fano : IO Unit := do
-  let l1 : Line3 F2 := ⟨0, 1, 0⟩  -- y = 0
-  let l2 : Line3 F2 := ⟨0, 1, 1⟩  -- y + z = 0 (Y = 1 in affine)
+  let l1 : LineCoordinates F2 := ⟨0, 1, 0⟩  -- y = 0
+  let l2 : LineCoordinates F2 := ⟨0, 1, 1⟩  -- y + z = 0 (Y = 1 in affine)
   let parallel := isParallel l1 l2
   let m := meet l1 l2
 
@@ -138,7 +138,7 @@ In P²(𝔽₃), the Pappus hexagon on carrier lines y=0 and x=0 yields three co
 cross-intersections P=[1:1:1], Q=[1:1:2], R=[1:1:0] on axis x + 2y = 0.
 -/
 def pappus_f3_witness : IO Unit := do
-  let S : FiniteIncidence (Point3 F3) (Line3 F3) := ⟨allPoints F3, allLines F3, incidentBool⟩
+  let S : FiniteIncidence (PointCoordinates F3) (LineCoordinates F3) := ⟨allPoints F3, allLines F3, incidentBool⟩
   let ok := S.checkPappus ⟨0, 1, 0⟩ ⟨1, 0, 0⟩
     ⟨1, 0, 0⟩ ⟨1, 0, 1⟩ ⟨1, 0, 2⟩
     ⟨0, 1, 0⟩ ⟨0, 1, 1⟩ ⟨0, 1, 2⟩
@@ -152,7 +152,7 @@ In P²(𝔽₅), unit conic x² + y² - z² = 0 contains 6 points including idea
 I=[1:2:0], J=[1:3:0] on H_∞, partitioning all 31 lines into 6 tangents, 15 secants, 10 exterior.
 -/
 def conic_ideal_trichotomy_f5 : IO Unit := do
-  let S : FiniteIncidence (Point3 F5) (Line3 F5) := ⟨allPoints F5, allLines F5, incidentBool⟩
+  let S : FiniteIncidence (PointCoordinates F5) (LineCoordinates F5) := ⟨allPoints F5, allLines F5, incidentBool⟩
   let sec := S.classifyConicLine unitConicBool (lineAtInfinity (F := F5)) == .secant
   let tan := S.classifyConicLine unitConicBool ⟨1, 0, 4⟩ == .tangent
   let ext := S.classifyConicLine unitConicBool ⟨0, 1, 2⟩ == .exterior

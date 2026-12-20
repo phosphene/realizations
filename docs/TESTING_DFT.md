@@ -27,7 +27,7 @@ Following the Phosphene DFT doctrine (`phosphene/exact`, `phosphene/quantale`, `
 1. **Design *for* Testability (Intrinsic Structure):** Every carrier, operation, and theorem signature is engineered so its claims can be evaluated, falsified, and audited in sub-second time:
    * Pure `Init` core (`Theory/`, `Realizations/`, `Proofs/`) with zero external dependencies and `≤ 100`-line micro-modules.
    * 100% computable Layer 1 carriers (`0 noncomputable`) deriving `DecidableEq`, `Repr`, `Inhabited`.
-   * Computable canonical subtypes (`ProjPoint F`, `ProjLine F`) rather than runtime-blocking quotients (`Quotient`) or opaque `Classical.choose` witnesses.
+   * Computable canonical subtypes (`HomogeneousPoint F`, `HomogeneousLine F`) rather than runtime-blocking quotients (`Quotient`) or opaque `Classical.choose` witnesses.
 2. **The 5-Tier Test Pyramid (Layered Verification):** Verification scales from a wide, sub-second base of static audits and primitive unit tests, through randomized property testing and active falsification, to Ledger-bound touchstones, formal kernel proofs, and independent multi-kernel replay at the apex.
 
 ---
@@ -119,7 +119,7 @@ Development builds the pyramid **from the base upward**:
 
 ### Milestone 3 — Purely Synthetic Duality, Playfair's Axiom, Two-Sided Fano Independence & Ledger Promotion (Tiers 4 → 5) *(Implemented)*
 * Proved general synthetic duality (`Proofs/Duality.lean`: `dualProjectivePlane : [ProjectivePlane Point Line] → ProjectivePlane Line Point`) and synthetic Playfair's axiom (`Proofs/AffineDescent.lean`) purely from the 3 incidence axioms (zero coordinates, zero `Classical.choice`).
-* Added `Theory/Configurations.lean` (`FanoAxiom`), proved `¬ FanoAxiom (ProjPoint F2) (ProjLine F2)` (`CHAR-001`) and universal `FanoAxiom (ProjPoint F3) (ProjLine F3)` (`CHAR-002`) via projective Cramer & multilinear `det3`, proved `Proofs/F2AffineDescent.lean` (`DESCENT-001`), added the orphan-module barrel audit in `Verify/Hygiene.lean`, upgraded `Verify/Challenge.lean` to 8 frozen contracts, and promoted all 3 Ledger cards from `formalized_test` → `proved`.
+* Added `Theory/Configurations.lean` (`FanoAxiom`), proved `¬ FanoAxiom (HomogeneousPoint F2) (HomogeneousLine F2)` (`CHAR-001`) and universal `FanoAxiom (HomogeneousPoint F3) (HomogeneousLine F3)` (`CHAR-002`) via projective Cramer & multilinear `det3`, proved `Proofs/F2AffineDescent.lean` (`DESCENT-001`), added the orphan-module barrel audit in `Verify/Hygiene.lean`, upgraded `Verify/Challenge.lean` to 8 frozen contracts, and promoted all 3 Ledger cards from `formalized_test` → `proved`.
 
 ### Milestone 4 — Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex (Tier 5+) *(Implemented)*
 * Added open-world `Theory/{Desargues,Pappus}.lean`, purely synthetic `Proofs/DesarguesDual.lean`, sovereign `Spec/Configurations.lean`, `Realizations/Conic.lean` (unit conic & $\mathbb{F}_5$ circular points at infinity), and Tier 2/3/4 tests including zero-discard `Plausible` Pappus/Desargues generators and exterior-line falsification.

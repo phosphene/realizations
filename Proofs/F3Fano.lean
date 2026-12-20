@@ -4,7 +4,7 @@ import Proofs.F3Cramer
 /-!
 # Proofs.F3Fano (Layer 3 — Universal `FanoAxiom` Proof for ℙ²(𝔽₃))
 
-Proves `FanoAxiom (ProjPoint F3) (ProjLine F3)` constructively (Option B: universal over ALL
+Proves `FanoAxiom (HomogeneousPoint F3) (HomogeneousLine F3)` constructively (Option B: universal over ALL
 complete quadrangles in ℙ²(𝔽₃), zero `Classical.choice`, zero 13⁴ brute force) using
 `Proofs.F3Cramer.cramer_f3` and `Proofs.F3Cramer.det3_diagonals_f3`.
 -/
@@ -15,11 +15,11 @@ open Realizations Realizations.ProjectivePlane Theory.Incidence Theory.Configura
 open Proofs.Canonical Proofs.F3Field Proofs.F3ProjectivePlane Proofs.F3Det3
 open Proofs.F3Collinear Proofs.F3Cramer
 
-private theorem dot3_eq_zero_of_inc {p : ProjPoint F3} {l : ProjLine F3}
+private theorem dot3_eq_zero_of_inc {p : HomogeneousPoint F3} {l : HomogeneousLine F3}
     (h : instProjectivePlaneF3.incident p l) : dot3 p.val l.val = 0 :=
   beq_iff_eq.mp h
 
-private theorem scale_diag_of_meet {V' : Point3 F3} {X : ProjPoint F3} {l₁ l₂ : ProjLine F3}
+private theorem scale_diag_of_meet {V' : PointCoordinates F3} {X : HomogeneousPoint F3} {l₁ l₂ : HomogeneousLine F3}
     (hVne : V' ≠ ⟨0, 0, 0⟩) (hlne : l₁ ≠ l₂)
     (hVl1 : dot3 V' l₁.val = 0) (hVl2 : dot3 V' l₂.val = 0)
     (hXl1 : instProjectivePlaneF3.incident X l₁) (hXl2 : instProjectivePlaneF3.incident X l₂) :
@@ -32,7 +32,7 @@ private theorem scale_diag_of_meet {V' : Point3 F3} {X : ProjPoint F3} {l₁ l�
   rcases instProjectivePlaneF3.unique_meet l₁ l₂ hlne with ⟨_, _, hUniq⟩
   exact ⟨s, hs, ((hUniq V ⟨hV1, hV2⟩).trans (hUniq X ⟨hXl1, hXl2⟩).symm) ▸ hVs⟩
 
-private theorem dot3_comb_zero {α β : F3} {u v : ProjPoint F3} {l : ProjLine F3}
+private theorem dot3_comb_zero {α β : F3} {u v : HomogeneousPoint F3} {l : HomogeneousLine F3}
     (hu : instProjectivePlaneF3.incident u l) (hv : instProjectivePlaneF3.incident v l) :
     dot3 (add3 (smul3 α u.val) (smul3 β v.val)) l.val = 0 := by
   rw [dot3_add3, dot3_smul3, dot3_smul3, dot3_eq_zero_of_inc hu, dot3_eq_zero_of_inc hv,
@@ -40,7 +40,7 @@ private theorem dot3_comb_zero {α β : F3} {u v : ProjPoint F3} {l : ProjLine F
 
 /-- **Universal Fano's Axiom for ℙ²(𝔽₃) (`CHAR-002` Option B):**
     Every complete quadrangle in ℙ²(𝔽₃) has non-collinear diagonal points. -/
-theorem fano_axiom_true_f3 : FanoAxiom (ProjPoint F3) (ProjLine F3) := by
+theorem fano_axiom_true_f3 : FanoAxiom (HomogeneousPoint F3) (HomogeneousLine F3) := by
   intro a b c d p q r hQuad hDiag hCol
   rcases hQuad with ⟨hab, hac, had, hbc, hbd, hcd, hABC, hABD, hACD, hBCD⟩
   rcases hDiag with ⟨⟨ab, cd, habcd, ha1, hb1, hc1, hd1, hp1, hp2⟩,

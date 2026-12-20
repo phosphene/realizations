@@ -24,27 +24,27 @@ private def assertTrue (label : String) (cond : Bool) : IO Unit := do
 
 /-- Build a `Spec.FiniteIncidence` directly from `Realizations`'s canonical lists. -/
 def mkRealizationSpec (F : Type) [ComputableField F] :
-    FiniteIncidence (Point3 F) (Line3 F) where
+    FiniteIncidence (PointCoordinates F) (LineCoordinates F) where
   pts := allPoints F
   lns := allLines F
   inc := incidentBool
 
 /-- Build a `Spec.FiniteAffineDescent` using `H_∞ : [0:0:1]`. -/
 def mkRealizationAffineSpec (F : Type) [ComputableField F] :
-    FiniteAffineDescent (Point3 F) (Line3 F) where
+    FiniteAffineDescent (PointCoordinates F) (LineCoordinates F) where
   plane     := mkRealizationSpec F
   idealLine := lineAtInfinity (F := F)
 
 private def checkCanonicalAndSpec (F : Type) [ComputableField F] (expectFano : Bool) : Bool :=
   let S := mkRealizationSpec F
   let D := mkRealizationAffineSpec F
-  let a : Point3 F := ⟨1, 0, 0⟩
-  let b : Point3 F := ⟨0, 1, 0⟩
-  let c : Point3 F := ⟨0, 0, 1⟩
-  let d : Point3 F := ⟨1, 1, 1⟩
+  let a : PointCoordinates F := ⟨1, 0, 0⟩
+  let b : PointCoordinates F := ⟨0, 1, 0⟩
+  let c : PointCoordinates F := ⟨0, 0, 1⟩
+  let d : PointCoordinates F := ⟨1, 1, 1⟩
   let q := ComputableField.char (F := F)
-  (!isCanonicalPoint (⟨0, 0, 0⟩ : Point3 F)) &&
-  (!isCanonicalLine (⟨0, 0, 0⟩ : Line3 F)) &&
+  (!isCanonicalPoint (⟨0, 0, 0⟩ : PointCoordinates F)) &&
+  (!isCanonicalLine (⟨0, 0, 0⟩ : LineCoordinates F)) &&
   S.pts.all (fun p => isCanonicalPoint p && (dualLine (dualPoint p) == p) && (canonicalJoin p p).isNone) &&
   S.lns.all (fun l => isCanonicalLine l && (dualPoint (dualLine l) == l) && (canonicalMeet l l).isNone) &&
   S.pts.all (fun p => S.lns.all (fun l => incidentBool p l == S.dual.inc l p)) &&

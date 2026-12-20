@@ -49,14 +49,14 @@ private def pickDistinct2 {α : Type} [DecidableEq α] [Inhabited α] (xs : List
 
 /-- Procedurally generated valid Pappus configuration (0 discarded samples). -/
 structure SamplePappus (F : Type) where
-  l  : Line3 F
-  m  : Line3 F
-  a1 : Point3 F
-  a2 : Point3 F
-  a3 : Point3 F
-  b1 : Point3 F
-  b2 : Point3 F
-  b3 : Point3 F
+  l  : LineCoordinates F
+  m  : LineCoordinates F
+  a1 : PointCoordinates F
+  a2 : PointCoordinates F
+  a3 : PointCoordinates F
+  b1 : PointCoordinates F
+  b2 : PointCoordinates F
+  b3 : PointCoordinates F
   deriving DecidableEq, Repr
 
 instance {F : Type} [ComputableField F] : Shrinkable (SamplePappus F) where
@@ -74,13 +74,13 @@ instance {F : Type} [ComputableField F] : Arbitrary (SamplePappus F) where
 
 /-- Procedurally generated valid point-perspective Desargues configuration (0 discarded samples). -/
 structure SampleDesargues (F : Type) where
-  a1 : Point3 F
-  b1 : Point3 F
-  c1 : Point3 F
-  a2 : Point3 F
-  b2 : Point3 F
-  c2 : Point3 F
-  o  : Point3 F
+  a1 : PointCoordinates F
+  b1 : PointCoordinates F
+  c1 : PointCoordinates F
+  a2 : PointCoordinates F
+  b2 : PointCoordinates F
+  c2 : PointCoordinates F
+  o  : PointCoordinates F
   deriving DecidableEq, Repr
 
 instance {F : Type} [ComputableField F] : Shrinkable (SampleDesargues F) where

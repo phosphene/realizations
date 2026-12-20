@@ -6,7 +6,7 @@ import Realizations
 
 Provides procedural generators and shrinkers for:
 - Finite fields `F2`, `F3`, `F5`
-- Raw coordinate records `Point3 F`, `Line3 F`, `AffinePoint F`
+- Raw coordinate records `PointCoordinates F`, `LineCoordinates F`, `AffinePoint F`
 - Valid projective / affine samplers (`SamplePoint F`, `SampleLine F`, `SampleAffineLine F`)
   that sample uniformly over `allPoints`, `allLines`, and non-ideal affine lines.
 -/
@@ -50,22 +50,22 @@ instance : Shrinkable F5 where
 instance : Arbitrary F5 where
   arbitrary := pickFromList F5.all
 
-instance {F : Type} [Shrinkable F] : Shrinkable (Point3 F) where
+instance {F : Type} [Shrinkable F] : Shrinkable (PointCoordinates F) where
   shrink p :=
     (Shrinkable.shrink p.x).map (fun x => { p with x := x }) ++
     (Shrinkable.shrink p.y).map (fun y => { p with y := y }) ++
     (Shrinkable.shrink p.z).map (fun z => { p with z := z })
 
-instance {F : Type} [Arbitrary F] : Arbitrary (Point3 F) where
+instance {F : Type} [Arbitrary F] : Arbitrary (PointCoordinates F) where
   arbitrary := return ⟨← Arbitrary.arbitrary, ← Arbitrary.arbitrary, ← Arbitrary.arbitrary⟩
 
-instance {F : Type} [Shrinkable F] : Shrinkable (Line3 F) where
+instance {F : Type} [Shrinkable F] : Shrinkable (LineCoordinates F) where
   shrink l :=
     (Shrinkable.shrink l.a).map (fun a => { l with a := a }) ++
     (Shrinkable.shrink l.b).map (fun b => { l with b := b }) ++
     (Shrinkable.shrink l.c).map (fun c => { l with c := c })
 
-instance {F : Type} [Arbitrary F] : Arbitrary (Line3 F) where
+instance {F : Type} [Arbitrary F] : Arbitrary (LineCoordinates F) where
   arbitrary := return ⟨← Arbitrary.arbitrary, ← Arbitrary.arbitrary, ← Arbitrary.arbitrary⟩
 
 instance {F : Type} [Shrinkable F] : Shrinkable (AffinePoint F) where
@@ -78,7 +78,7 @@ instance {F : Type} [Arbitrary F] : Arbitrary (AffinePoint F) where
 
 /-- Wrapper sampling uniformly from canonical points in `allPoints F`. -/
 structure SamplePoint (F : Type) where
-  val : Point3 F
+  val : PointCoordinates F
   deriving DecidableEq, Repr
 
 instance {F : Type} [ComputableField F] : Shrinkable (SamplePoint F) where
@@ -91,7 +91,7 @@ instance {F : Type} [ComputableField F] : Arbitrary (SamplePoint F) where
 
 /-- Wrapper sampling uniformly from canonical lines in `allLines F`. -/
 structure SampleLine (F : Type) where
-  val : Line3 F
+  val : LineCoordinates F
   deriving DecidableEq, Repr
 
 instance {F : Type} [ComputableField F] : Shrinkable (SampleLine F) where
@@ -104,7 +104,7 @@ instance {F : Type} [ComputableField F] : Arbitrary (SampleLine F) where
 
 /-- Wrapper sampling uniformly from ordinary affine lines (`l ≠ H_∞`). -/
 structure SampleAffineLine (F : Type) where
-  val : Line3 F
+  val : LineCoordinates F
   deriving DecidableEq, Repr
 
 instance {F : Type} [ComputableField F] : Shrinkable (SampleAffineLine F) where

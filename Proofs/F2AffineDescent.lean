@@ -5,7 +5,7 @@ import Proofs.AffineDescent
 /-!
 # Proofs.F2AffineDescent (Layer 3 — Certified `DESCENT-001` Witness in ℙ²(𝔽₂))
 
-Instantiates `Theory.Hierarchy.AffineDescent` on the certified Fano plane `ProjPoint F2`
+Instantiates `Theory.Hierarchy.AffineDescent` on the certified Fano plane `HomogeneousPoint F2`
 with distinguished line at infinity `H_∞ = [0:0:1]`, applies synthetic Playfair's axiom
 and `parallel_disjoint_or_eq`, and formally promotes Ledger card `DESCENT-001` to `proved`.
 -/
@@ -19,10 +19,10 @@ open Proofs.Canonical
 open Proofs.F2ProjectivePlane
 
 /-- Line at infinity `H_∞ = [0:0:1]` (`z = 0`) in ℙ²(𝔽₂). -/
-def f2IdealLine : ProjLine F2 := ⟨⟨0, 0, 1⟩, by decide⟩
+def f2IdealLine : HomogeneousLine F2 := ⟨⟨0, 0, 1⟩, by decide⟩
 
 /-- Certified affine descent `A²(𝔽₂) = ℙ²(𝔽₂) \ H_∞`. -/
-def f2AffineDescent : AffineDescent (ProjPoint F2) (ProjLine F2) :=
+def f2AffineDescent : AffineDescent (HomogeneousPoint F2) (HomogeneousLine F2) :=
   { idealLine := f2IdealLine }
 
 /-- Ordinary affine line `l₁ = [0:1:0]` (`y = 0`). -/
@@ -34,7 +34,7 @@ def f2AffL2 : f2AffineDescent.AffineLine :=
   ⟨⟨⟨0, 1, 1⟩, by decide⟩, by decide⟩
 
 /-- Ideal point `I₁ = [1:0:0]` on `H_∞` (horizontal direction). -/
-def f2IdealI1 : ProjPoint F2 := ⟨⟨1, 0, 0⟩, by decide⟩
+def f2IdealI1 : HomogeneousPoint F2 := ⟨⟨1, 0, 0⟩, by decide⟩
 
 /-- **Ledger Promotion Theorem (`DESCENT-001`):**
     In `A²(𝔽₂)`, lines `y = 0` (`[0:1:0]`) and `y + z = 0` (`[0:1:1]`) are distinct,

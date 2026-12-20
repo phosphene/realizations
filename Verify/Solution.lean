@@ -40,8 +40,8 @@ theorem f3ProjectivePlaneSolution : F3ProjectivePlaneContract :=
   ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,
    Proofs.F3ProjectivePlane.f3_bilinear_incidence⟩
 
-theorem rawPoint3ObstructionSolution : RawPoint3ObstructionContract :=
-  Proofs.CounterModels.rawPoint3F2_not_projectivePlane
+theorem rawPointCoordinatesObstructionSolution : RawPointCoordinatesObstructionContract :=
+  Proofs.CounterModels.rawPointCoordinatesF2_not_projectivePlane
 
 theorem fanoIndependenceSolution : FanoIndependenceContract :=
   ⟨Proofs.F2ProjectivePlane.instProjectivePlaneF2,

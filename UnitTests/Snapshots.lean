@@ -16,50 +16,50 @@ open Realizations.AffineChart
 
 /-- info: some { x := Realizations.F3.one, y := Realizations.F3.two, z := Realizations.F3.zero } -/
 #guard_msgs in
-#eval normalize (⟨2, 1, 0⟩ : Point3 F3)
+#eval normalize (⟨2, 1, 0⟩ : PointCoordinates F3)
 
 /-- info: none -/
 #guard_msgs in
-#eval normalize (⟨0, 0, 0⟩ : Point3 F5)
+#eval normalize (⟨0, 0, 0⟩ : PointCoordinates F5)
 
 /-- info: some { X := Realizations.F5.two, Y := Realizations.F5.four } -/
 #guard_msgs in
-#eval toAffine (⟨4, 3, 2⟩ : Point3 F5)
+#eval toAffine (⟨4, 3, 2⟩ : PointCoordinates F5)
 
 /-- info: none -/
 #guard_msgs in
-#eval toAffine (⟨1, 0, 0⟩ : Point3 F2)
+#eval toAffine (⟨1, 0, 0⟩ : PointCoordinates F2)
 
 /-- info: true -/
 #guard_msgs in
-#eval isParallel (⟨0, 1, 0⟩ : Line3 F2) (⟨0, 1, 1⟩ : Line3 F2)
+#eval isParallel (⟨0, 1, 0⟩ : LineCoordinates F2) (⟨0, 1, 1⟩ : LineCoordinates F2)
 
 -- Negative elaboration guard 1: kernel `decide` rejects non-collinearity of Fano diagonals (CHAR-001)
 example : True := by
   fail_if_success
-    (have : collinearBool (⟨1, 1, 0⟩ : Point3 F2) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = false := by decide)
+    (have : collinearBool (⟨1, 1, 0⟩ : PointCoordinates F2) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = false := by decide)
   trivial
 
 -- Negative elaboration guard 2: kernel `decide` rejects collinearity of F3 diagonals (CHAR-002)
 example : True := by
   fail_if_success
-    (have : collinearBool (⟨2, 2, 0⟩ : Point3 F3) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = true := by decide)
+    (have : collinearBool (⟨2, 2, 0⟩ : PointCoordinates F3) ⟨1, 0, 1⟩ ⟨0, 1, 1⟩ = true := by decide)
   trivial
 
 -- Negative elaboration guard 3: kernel `decide` rejects descending ideal point [1:0:0] to A²
 example : True := by
   fail_if_success
-    (have : (toAffine (⟨1, 0, 0⟩ : Point3 F2)).isSome = true := by decide)
+    (have : (toAffine (⟨1, 0, 0⟩ : PointCoordinates F2)).isSome = true := by decide)
   trivial
 
 /-- info: some { a := Realizations.F3.zero, b := Realizations.F3.zero, c := Realizations.F3.one } -/
 #guard_msgs in
-#eval canonicalJoin (⟨1, 0, 0⟩ : Point3 F3) ⟨0, 1, 0⟩
+#eval canonicalJoin (⟨1, 0, 0⟩ : PointCoordinates F3) ⟨0, 1, 0⟩
 
 -- Negative elaboration guard 4: kernel `decide` rejects zero triple as canonical point
 example : True := by
   fail_if_success
-    (have : isCanonicalPoint (⟨0, 0, 0⟩ : Point3 F2) = true := by decide)
+    (have : isCanonicalPoint (⟨0, 0, 0⟩ : PointCoordinates F2) = true := by decide)
   trivial
 
 /-- info: false -/

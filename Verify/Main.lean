@@ -31,7 +31,7 @@ def main : IO Unit := do
   checkPropContract "Contract 3 (Synthetic Desargues Duality Involution)" Verify.Solution.dualDesarguesSolution
   checkPropContract "Contract 4 (ℙ²(𝔽₂) Bilinear ProjectivePlane Soundness)" Verify.Solution.f2ProjectivePlaneSolution
   checkPropContract "Contract 5 (ℙ²(𝔽₃) Bilinear ProjectivePlane Soundness)" Verify.Solution.f3ProjectivePlaneSolution
-  checkPropContract "Contract 6 (Raw Point3 F2 Sharpness Obstruction)" Verify.Solution.rawPoint3ObstructionSolution
+  checkPropContract "Contract 6 (Raw PointCoordinates F2 Sharpness Obstruction)" Verify.Solution.rawPointCoordinatesObstructionSolution
   checkPropContract "Contract 7 (Two-Sided Syntactic Independence of Fano)" Verify.Solution.fanoIndependenceSolution
   checkPropContract "Contract 8 (COORD-001 Pappus Hexagon Witness in ℙ²(𝔽₃))" Verify.Solution.pappusF3WitnessSolution
   checkPropContract "Contract 9 (IDEAL-001 Conic Circular Points & 6/15/10 Trichotomy)" Verify.Solution.conicIdealTrichotomySolution

@@ -31,7 +31,7 @@ lake env leanexport Verify.Solution -- \
   Verify.Solution.dualDesarguesSolution \
   Verify.Solution.f2ProjectivePlaneSolution \
   Verify.Solution.f3ProjectivePlaneSolution \
-  Verify.Solution.rawPoint3ObstructionSolution \
+  Verify.Solution.rawPointCoordinatesObstructionSolution \
   Verify.Solution.fanoIndependenceSolution \
   Verify.Solution.pappusF3WitnessSolution \
   Verify.Solution.conicIdealTrichotomySolution \

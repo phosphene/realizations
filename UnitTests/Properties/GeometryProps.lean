@@ -23,7 +23,7 @@ open Realizations.ProjectivePlane
 open Realizations.AffineChart
 open UnitTests.Unit.SpecAndCanonical
 
-private def scalePt {F : Type} [ComputableField F] (s : F) (p : Point3 F) : Point3 F :=
+private def scalePt {F : Type} [ComputableField F] (s : F) (p : PointCoordinates F) : PointCoordinates F :=
   ⟨s * p.x, s * p.y, s * p.z⟩
 
 /-- Runs all Tier 3 `Plausible` differential cross-checks (`Realizations == Spec`) across `F3` & `F5`. -/
@@ -34,7 +34,7 @@ def runGeometryPropertyTests : IO Unit := do
 
   -- 1. Scaling invariance of bilinear incidence over F5
   assertPlausible "F5 incidence scaling invariance"
-    (∀ (s : F5) (p : Point3 F5) (l : Line3 F5),
+    (∀ (s : F5) (p : PointCoordinates F5) (l : LineCoordinates F5),
       s ≠ 0 → incidentBool (scalePt s p) l = incidentBool p l)
 
   -- 2. Cedar Differential Seam: `Realizations.canonicalJoin == Spec.join` (unconditional!)
@@ -68,10 +68,10 @@ def runGeometryPropertyTests : IO Unit := do
 
   -- 6. Incidence & duality invariants over F5
   assertPlausible "P²(F5) join incident with both inputs"
-    (∀ (p q : Point3 F5),
+    (∀ (p q : PointCoordinates F5),
       incidentBool p (join p q) = true ∧ incidentBool q (join p q) = true)
   assertPlausible "P²(F5) meet incident with both inputs"
-    (∀ (l m : Line3 F5),
+    (∀ (l m : LineCoordinates F5),
       incidentBool (meet l m) l = true ∧ incidentBool (meet l m) m = true)
   assertPlausible "P²(F5) coordinate duality preserves Spec incidence"
     (∀ (p : SamplePoint F5) (l : SampleLine F5),

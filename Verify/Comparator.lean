@@ -20,7 +20,7 @@ private def expectedContracts : List (Name × Name) :=
     (`Verify.Solution.dualDesarguesSolution,         `Verify.Challenge.DualDesarguesInvolutiveContract),
     (`Verify.Solution.f2ProjectivePlaneSolution,     `Verify.Challenge.F2ProjectivePlaneContract),
     (`Verify.Solution.f3ProjectivePlaneSolution,     `Verify.Challenge.F3ProjectivePlaneContract),
-    (`Verify.Solution.rawPoint3ObstructionSolution,  `Verify.Challenge.RawPoint3ObstructionContract),
+    (`Verify.Solution.rawPointCoordinatesObstructionSolution,  `Verify.Challenge.RawPointCoordinatesObstructionContract),
     (`Verify.Solution.fanoIndependenceSolution,      `Verify.Challenge.FanoIndependenceContract),
     (`Verify.Solution.pappusF3WitnessSolution,       `Verify.Challenge.PappusF3WitnessContract),
     (`Verify.Solution.conicIdealTrichotomySolution,  `Verify.Challenge.ConicIdealTrichotomyContract) ]

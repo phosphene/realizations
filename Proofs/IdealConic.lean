@@ -22,16 +22,16 @@ open Realizations.AffineChart
 open Realizations.Conic
 
 /-- Sovereign `Spec.FiniteIncidence` realization of ℙ²(𝔽₅). -/
-def f5PlaneSpec : FiniteIncidence (Point3 F5) (Line3 F5) where
+def f5PlaneSpec : FiniteIncidence (PointCoordinates F5) (LineCoordinates F5) where
   pts := allPoints F5
   lns := allLines F5
   inc := incidentBool
 
 /-- Tangent line `x - z = 0` (`[1:0:4]`) at ordinary conic point `[1:0:1]`. -/
-def f5TangentLine : Line3 F5 := ⟨1, 0, 4⟩
+def f5TangentLine : LineCoordinates F5 := ⟨1, 0, 4⟩
 
 /-- Exterior line `y + 2z = 0` (`[0:1:2]`) having zero 𝔽₅-rational meets with `x² + y² = z²`. -/
-def f5ExteriorLine : Line3 F5 := ⟨0, 1, 2⟩
+def f5ExteriorLine : LineCoordinates F5 := ⟨0, 1, 2⟩
 
 /-- **Ledger Promotion Theorem (`IDEAL-001`):**
     Certifies the circular points `[1:2:0]` & `[1:3:0]` on `H_∞` and the exact

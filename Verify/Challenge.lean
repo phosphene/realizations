@@ -32,12 +32,12 @@ open Theory.Desargues
 open Theory.Pappus
 
 /-- Extrinsic canonical point subtype stated directly from `Realizations.Canonical`. -/
-abbrev CanonicalPoint (F : Type) [ComputableField F] : Type :=
-  { p : Point3 F // isCanonicalPoint p = true }
+abbrev HomogeneousPoint (F : Type) [ComputableField F] : Type :=
+  { p : PointCoordinates F // isCanonicalPoint p = true }
 
 /-- Extrinsic canonical line subtype stated directly from `Realizations.Canonical`. -/
-abbrev CanonicalLine (F : Type) [ComputableField F] : Type :=
-  { l : Line3 F // isCanonicalLine l = true }
+abbrev HomogeneousLine (F : Type) [ComputableField F] : Type :=
+  { l : LineCoordinates F // isCanonicalLine l = true }
 
 /-! ## Purely Synthetic Contracts (`Theory/` Only) -/
 
@@ -64,24 +64,24 @@ def DualDesarguesInvolutiveContract : Prop :=
 
 /-- Contract 4: ℙ²(𝔽₂) forms a `ProjectivePlane` under exact bilinear incidence. -/
 def F2ProjectivePlaneContract : Prop :=
-  ∃ pp : ProjectivePlane (CanonicalPoint F2) (CanonicalLine F2),
+  ∃ pp : ProjectivePlane (HomogeneousPoint F2) (HomogeneousLine F2),
     ∀ p l, pp.incident p l ↔ incidentBool p.val l.val = true
 
 /-- Contract 5: ℙ²(𝔽₃) forms a `ProjectivePlane` under exact bilinear incidence. -/
 def F3ProjectivePlaneContract : Prop :=
-  ∃ pp : ProjectivePlane (CanonicalPoint F3) (CanonicalLine F3),
+  ∃ pp : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3),
     ∀ p l, pp.incident p l ↔ incidentBool p.val l.val = true
 
-/-- Contract 6 (Sharpness): Raw unnormalized `Point3 F2` cannot satisfy `ProjectivePlane`. -/
-def RawPoint3ObstructionContract : Prop :=
-  ¬ ∃ pp : ProjectivePlane (Point3 F2) (Line3 F2),
+/-- Contract 6 (Sharpness): Raw unnormalized `PointCoordinates F2` cannot satisfy `ProjectivePlane`. -/
+def RawPointCoordinatesObstructionContract : Prop :=
+  ¬ ∃ pp : ProjectivePlane (PointCoordinates F2) (LineCoordinates F2),
     ∀ p l, pp.incident p l ↔ incidentBool p l = true
 
 /-- Contract 7 (Two-Sided Syntactic Independence): Fano's axiom fails in ℙ²(𝔽₂) and holds
     universally in ℙ²(𝔽₃) under exact bilinear incidence. -/
 def FanoIndependenceContract : Prop :=
-  ∃ (pp2 : ProjectivePlane (CanonicalPoint F2) (CanonicalLine F2))
-    (pp3 : ProjectivePlane (CanonicalPoint F3) (CanonicalLine F3)),
+  ∃ (pp2 : ProjectivePlane (HomogeneousPoint F2) (HomogeneousLine F2))
+    (pp3 : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3)),
     (∀ p l, pp2.incident p l ↔ incidentBool p.val l.val = true) ∧
     (∀ p l, pp3.incident p l ↔ incidentBool p.val l.val = true) ∧
     ¬ @FanoAxiom _ _ pp2.toIncidenceStructure ∧
@@ -89,9 +89,9 @@ def FanoIndependenceContract : Prop :=
 
 /-- Contract 8 (`COORD-001`): Certified Pappus hexagon witness exists in ℙ²(𝔽₃). -/
 def PappusF3WitnessContract : Prop :=
-  ∃ (pp3 : ProjectivePlane (CanonicalPoint F3) (CanonicalLine F3)),
+  ∃ (pp3 : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3)),
     (∀ p l, pp3.incident p l ↔ incidentBool p.val l.val = true) ∧
-    ∃ (l m : CanonicalLine F3) (a₁ a₂ a₃ b₁ b₂ b₃ p q r : CanonicalPoint F3),
+    ∃ (l m : HomogeneousLine F3) (a₁ a₂ a₃ b₁ b₂ b₃ p q r : HomogeneousPoint F3),
       @IsPappusConfig _ _ pp3.toIncidenceStructure l m a₁ a₂ a₃ b₁ b₂ b₃ ∧
       @IsPappusCrossTriple _ _ pp3.toIncidenceStructure a₁ a₂ a₃ b₁ b₂ b₃ p q r ∧
       @collinear _ _ pp3.toIncidenceStructure p q r
@@ -99,7 +99,7 @@ def PappusF3WitnessContract : Prop :=
 /-- Contract 9 (`IDEAL-001`): Unit conic `x² + y² - z² = 0` in ℙ²(𝔽₅) has two ideal circular
     points `[1:2:0]`, `[1:3:0]` on `H_∞` and partitions all 31 lines into 6/15/10. -/
 def ConicIdealTrichotomyContract : Prop :=
-  let S : Spec.FiniteIncidence (Point3 F5) (Line3 F5) := ⟨allPoints F5, allLines F5, incidentBool⟩
+  let S : Spec.FiniteIncidence (PointCoordinates F5) (LineCoordinates F5) := ⟨allPoints F5, allLines F5, incidentBool⟩
   circularPointPosF5 ≠ circularPointNegF5 ∧
   unitConicBool circularPointPosF5 = true ∧
   unitConicBool circularPointNegF5 = true ∧
@@ -117,6 +117,6 @@ def fanoCardinalityChallenge : Bool :=
 
 /-- Contract 11: In ℙ²(𝔽₂), `[0:1:0]` and `[0:1:1]` are parallel in the affine chart `H_∞ : z = 0`. -/
 def affineParallelismChallenge : Bool :=
-  AffineChart.isParallel (⟨0, 1, 0⟩ : Line3 F2) (⟨0, 1, 1⟩ : Line3 F2)
+  AffineChart.isParallel (⟨0, 1, 0⟩ : LineCoordinates F2) (⟨0, 1, 1⟩ : LineCoordinates F2)
 
 end Verify.Challenge
