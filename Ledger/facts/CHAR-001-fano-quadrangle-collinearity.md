@@ -4,10 +4,10 @@ id: CHAR-001
 category: characteristic
 title: "Characteristic 2 Complete Quadrangle Diagonal Collinearity"
 target_model: "Realizations.ProjectivePlane (FiniteFields.F2)"
-status: formalized_test
+status: proved
 bindings:
   unit_test: "UnitTests.GeometryCases.fano_diagonal_collinearity"
-  theorem: null
+  theorem: "Proofs.Characteristics.fano_axiom_false_f2"
 references:
   semple_kneebone: "Chapter II, Section 1, p. 41; Chapter IV, Section 5, p. 92"
 tags:
@@ -90,5 +90,5 @@ Hence $P, Q, R$ are incident with line $[1:1:1]$, refuting Fano's axiom in chara
 
 * **Model:** `Realizations.ProjectivePlane (FiniteFields.F2)`
 * **Active Unit Test:** `UnitTests.GeometryCases.fano_diagonal_collinearity` (verified in `RealizationsUnitTests`).
-* **Status:** `formalized_test`
-* **Planned Theorem:** `Proofs.Coordinatization.fano_diagonal_collinear_char2`.
+* **Status:** `proved`
+* **Verified Theorem:** `Proofs.Characteristics.fano_axiom_false_f2` (kernel-audited, zero `sorryAx`).

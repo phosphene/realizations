@@ -4,10 +4,10 @@ id: DESCENT-001
 category: hierarchy_descent
 title: "Projective to Affine Descent via Distinguished Line at Infinity"
 target_model: "Realizations.AffineChart (FiniteFields.F2)"
-status: formalized_test
+status: proved
 bindings:
   unit_test: "UnitTests.GeometryCases.affine_descent_parallelism_fano"
-  theorem: null
+  theorem: "Proofs.F2AffineDescent.f2_affine_parallel_witness"
 references:
   semple_kneebone: "Chapter I, Section 2, pp. 6-11; Chapter II, Section 2, p. 45"
 tags:
@@ -81,5 +81,5 @@ Every affine line has exactly one parallel partner. No two parallel lines meet i
 
 * **Model:** `Realizations.AffineChart (FiniteFields.F2)`
 * **Active Unit Test:** `UnitTests.GeometryCases.affine_descent_parallelism_fano` (verified in `RealizationsUnitTests`).
-* **Status:** `formalized_test`
-* **Planned Theorem:** `Proofs.HierarchyDescent.affine_plane_from_projective_line`.
+* **Status:** `proved`
+* **Verified Theorem:** `Proofs.F2AffineDescent.f2_affine_parallel_witness` (applying synthetic `Proofs.AffineDescent.parallel_disjoint_or_eq`, kernel-audited, zero `sorryAx`).

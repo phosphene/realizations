@@ -4,10 +4,10 @@ id: CHAR-002
 category: characteristic
 title: "Characteristic 3 Complete Quadrangle Diagonal Non-Collinearity"
 target_model: "Realizations.ProjectivePlane (FiniteFields.F3)"
-status: formalized_test
+status: proved
 bindings:
   unit_test: "UnitTests.GeometryCases.f3_diagonal_non_collinearity"
-  theorem: null
+  theorem: "Proofs.Characteristics.fano_axiom_true_f3"
 references:
   semple_kneebone: "Chapter II, Section 1, p. 41; Chapter IV, Section 5, p. 92"
 tags:
@@ -83,5 +83,5 @@ This proves that $\mathbb{P}^2(\mathbb{F}_3)$ satisfies Fano's axiom, contrastin
 
 * **Model:** `Realizations.ProjectivePlane (FiniteFields.F3)`
 * **Active Unit Test:** `UnitTests.GeometryCases.f3_diagonal_non_collinearity` (verified in `RealizationsUnitTests`).
-* **Status:** `formalized_test`
-* **Planned Theorem:** `Proofs.Coordinatization.fano_diagonal_non_collinear_char3`.
+* **Status:** `proved`
+* **Verified Theorem:** `Proofs.Characteristics.fano_axiom_true_f3` (universal over all quadrangles in ℙ²(𝔽₃), kernel-audited, zero `sorryAx`).

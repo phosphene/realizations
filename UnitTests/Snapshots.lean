@@ -1,3 +1,4 @@
+import Spec
 import Realizations
 
 /-!
@@ -60,5 +61,15 @@ example : True := by
   fail_if_success
     (have : isCanonicalPoint (⟨0, 0, 0⟩ : Point3 F2) = true := by decide)
   trivial
+
+/-- info: false -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F2) (allLines F2) incidentBool).checkFanoQuad
+  ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ⟨0, 0, 1⟩ ⟨1, 1, 1⟩
+
+/-- info: true -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F3) (allLines F3) incidentBool).checkFanoQuad
+  ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ⟨0, 0, 1⟩ ⟨1, 1, 1⟩
 
 end UnitTests.Snapshots

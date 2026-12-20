@@ -79,4 +79,14 @@ def runGeometryPropertyTests : IO Unit := do
   assertPlausible "A²(F5) toAffine ∘ toProjective = some"
     (∀ (a : AffinePoint F5), toAffine (toProjective a) = some a)
 
+  -- 7. Randomized Fano verification over odd-characteristic planes P²(F3) and P²(F5)
+  assertPlausible "P²(F3) Fano's axiom holds on random complete quadrangles"
+    (∀ (a b c d : SamplePoint F3),
+      specF3.checkFrame a.val b.val c.val d.val = true →
+      specF3.checkFanoQuad a.val b.val c.val d.val = true)
+  assertPlausible "P²(F5) Fano's axiom holds on random complete quadrangles"
+    (∀ (a b c d : SamplePoint F5),
+      specF5.checkFrame a.val b.val c.val d.val = true →
+      specF5.checkFanoQuad a.val b.val c.val d.val = true)
+
 end UnitTests.Properties
