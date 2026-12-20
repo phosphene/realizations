@@ -40,10 +40,12 @@ private def lA2B3 : HomogeneousLine F3 := ⟨⟨1, 2, 2⟩, by decide⟩
 private def lA3B2 : HomogeneousLine F3 := ⟨⟨1, 2, 1⟩, by decide⟩
 private def lAxis : HomogeneousLine F3 := ⟨⟨1, 2, 0⟩, by decide⟩
 
-private theorem inc3 {p : HomogeneousPoint F3} {l : HomogeneousLine F3} (h : f3Spec.inc p l = true) :
+private theorem inc3 {p : HomogeneousPoint F3} {l : HomogeneousLine F3}
+    (h : ProjectivePlane.incidentBool p.val l.val = true) :
     instProjectivePlaneF3.incident p l := h
 
-private theorem notInc3 {p : HomogeneousPoint F3} {l : HomogeneousLine F3} (h : f3Spec.inc p l = false) :
+private theorem notInc3 {p : HomogeneousPoint F3} {l : HomogeneousLine F3}
+    (h : ProjectivePlane.incidentBool p.val l.val = false) :
     ¬ instProjectivePlaneF3.incident p l := fun hTrue => Bool.false_ne_true (h.symm.trans hTrue)
 
 /-- **Ledger Promotion Theorem (`COORD-001`):**

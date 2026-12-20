@@ -26,8 +26,8 @@ private theorem existsUnique_of_filter_len_one {α : Type} {xs : List α} {f : �
     have hyMem : y ∈ xs.filter f := List.mem_filter.mpr ⟨hAll y, hy⟩
     rw [hEq] at hyMem
     exact List.mem_singleton.mp hyMem
-  | [] => simp [hEq] at hLen
-  | _ :: _ :: _ => simp [hEq] at hLen
+  | [] => rw [hEq] at hLen; cases hLen
+  | _ :: _ :: _ => rw [hEq] at hLen; cases hLen
 
 private theorem not_collinear_of_check {P L : Type} (S : FiniteIncidence P L)
     (hLns : ∀ l : L, l ∈ S.lns) {a b c : P}
@@ -60,22 +60,18 @@ def toProjectivePlane {P L : Type} [DecidableEq P] [DecidableEq L]
       non_degenerate_quadrangle := ?_ }
   · have h1 := List.all_eq_true.mp hJoin a (hPts a)
     have h2 := List.all_eq_true.mp h1 b (hPts b)
-    have hne : (a == b) = false := beq_false_of_ne hab
-    rw [hne] at h2
-    simp only [Bool.false_eq_true, ↓reduceIte, beq_iff_eq] at h2
-    have hEU := existsUnique_of_filter_len_one hLns h2
+    rw [beq_false_of_ne hab] at h2
+    have hEU := existsUnique_of_filter_len_one hLns (Nat.eq_of_beq_eq_true h2)
     rcases hEU with ⟨l₀, hl₀, hUniq⟩
     simp only [Bool.and_eq_true] at hl₀
-    exact ⟨l₀, hl₀, fun y hy => hUniq y (by simp [hy.1, hy.2])⟩
+    exact ⟨l₀, hl₀, fun y hy => hUniq y (Bool.and_eq_true _ _ |>.mpr hy)⟩
   · have h1 := List.all_eq_true.mp hMeet l (hLns l)
     have h2 := List.all_eq_true.mp h1 m (hLns m)
-    have hne : (l == m) = false := beq_false_of_ne hlm
-    rw [hne] at h2
-    simp only [Bool.false_eq_true, ↓reduceIte, beq_iff_eq] at h2
-    have hEU := existsUnique_of_filter_len_one hPts h2
+    rw [beq_false_of_ne hlm] at h2
+    have hEU := existsUnique_of_filter_len_one hPts (Nat.eq_of_beq_eq_true h2)
     rcases hEU with ⟨p₀, hp₀, hUniq⟩
     simp only [Bool.and_eq_true] at hp₀
-    exact ⟨p₀, hp₀, fun y hy => hUniq y (by simp [hy.1, hy.2])⟩
+    exact ⟨p₀, hp₀, fun y hy => hUniq y (Bool.and_eq_true _ _ |>.mpr hy)⟩
   · unfold FiniteIncidence.checkFrame at hFrame
     simp only [Bool.and_eq_true, bne_iff_ne, Bool.not_eq_true'] at hFrame
     rcases hFrame with ⟨⟨⟨⟨⟨⟨⟨⟨⟨h12, h13⟩, h14⟩, h23⟩, h24⟩, h34⟩, hc123⟩, hc124⟩, hc134⟩, hc234⟩

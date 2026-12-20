@@ -21,6 +21,14 @@ abbrev HomogeneousPoint (F : Type) [ComputableField F] : Type :=
 abbrev HomogeneousLine (F : Type) [ComputableField F] : Type :=
   { l : LineCoordinates F // isCanonicalLine l = true }
 
+/-- Exact canonical duality correlation `HomogeneousPoint F → HomogeneousLine F`. -/
+def dualHomogeneousPoint {F : Type} [ComputableField F] (p : HomogeneousPoint F) : HomogeneousLine F :=
+  ⟨dualPoint p.val, p.property⟩
+
+/-- Exact canonical duality correlation `HomogeneousLine F → HomogeneousPoint F`. -/
+def dualHomogeneousLine {F : Type} [ComputableField F] (l : HomogeneousLine F) : HomogeneousPoint F :=
+  ⟨dualLine l.val, l.property⟩
+
 /-- Bridges a canonical coordinate universe `(pts, lns)` into a sovereign `Spec.FiniteIncidence`. -/
 def mkProjSpec {F : Type} [ComputableField F]
     (pts : List (HomogeneousPoint F)) (lns : List (HomogeneousLine F)) :
