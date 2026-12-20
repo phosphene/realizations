@@ -22,7 +22,7 @@ open Realizations.AffineChart
 #guard_msgs in
 #eval normalize (⟨0, 0, 0⟩ : Point3 F5)
 
-/-- info: some { X := { val := 2 }, Y := { val := 4 } } -/
+/-- info: some { X := Realizations.F5.two, Y := Realizations.F5.four } -/
 #guard_msgs in
 #eval toAffine (⟨4, 3, 2⟩ : Point3 F5)
 
@@ -71,5 +71,25 @@ example : True := by
 #guard_msgs in
 #eval (Spec.FiniteIncidence.mk (allPoints F3) (allLines F3) incidentBool).checkFanoQuad
   ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ⟨0, 0, 1⟩ ⟨1, 1, 1⟩
+
+/-- info: true -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F3) (allLines F3) incidentBool).checkPappus
+  ⟨0, 1, 0⟩ ⟨1, 0, 0⟩ ⟨1, 0, 0⟩ ⟨1, 0, 1⟩ ⟨1, 0, 2⟩ ⟨0, 1, 0⟩ ⟨0, 1, 1⟩ ⟨0, 1, 2⟩
+
+/-- info: Spec.FiniteIncidence.ConicLineKind.secant -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F5) (allLines F5) incidentBool).classifyConicLine
+  Conic.unitConicBool (lineAtInfinity (F := F5))
+
+/-- info: Spec.FiniteIncidence.ConicLineKind.tangent -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F5) (allLines F5) incidentBool).classifyConicLine
+  Conic.unitConicBool ⟨1, 0, 4⟩
+
+/-- info: Spec.FiniteIncidence.ConicLineKind.exterior -/
+#guard_msgs in
+#eval (Spec.FiniteIncidence.mk (allPoints F5) (allLines F5) incidentBool).classifyConicLine
+  Conic.unitConicBool ⟨0, 1, 2⟩
 
 end UnitTests.Snapshots

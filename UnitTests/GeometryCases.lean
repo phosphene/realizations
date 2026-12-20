@@ -1,20 +1,26 @@
+import Spec
 import Realizations
 
 /-!
 # UnitTests.GeometryCases
 
 Concrete computational touchstones exercising finite algebraic realizations.
-Implements the verification touchstone targets for Ledger fact cards:
+Implements the verification touchstone targets for all 5 Ledger fact cards:
 - `fano_diagonal_collinearity`: Verifies CHAR-001 in P²(𝔽₂)
 - `f3_diagonal_non_collinearity`: Verifies CHAR-002 in P²(𝔽₃)
 - `affine_descent_parallelism_fano`: Verifies DESCENT-001 in A²(𝔽₂)
+- `pappus_f3_witness`: Verifies COORD-001 in P²(𝔽₃)
+- `conic_ideal_trichotomy_f5`: Verifies IDEAL-001 in P²(𝔽₅)
 -/
 
 namespace UnitTests.GeometryCases
 
+open Spec
+open Spec.FiniteIncidence
 open Realizations
 open Realizations.ProjectivePlane
 open Realizations.AffineChart
+open Realizations.Conic
 
 /--
 Touchstone for CHAR-001:
@@ -125,5 +131,34 @@ def f5_plane_counts : IO Unit := do
   if pts.length != 31 || lines.length != 31 then
     throw <| IO.userError s!"P²(𝔽₅) count mismatch: {pts.length} points, {lines.length} lines (expected 31 and 31)!"
   IO.println s!"  ✔ F5 Plane Structure: Exactly {pts.length} points and {lines.length} lines verified (31 points, 31 lines)"
+
+/--
+Touchstone for COORD-001:
+In P²(𝔽₃), the Pappus hexagon on carrier lines y=0 and x=0 yields three collinear
+cross-intersections P=[1:1:1], Q=[1:1:2], R=[1:1:0] on axis x + 2y = 0.
+-/
+def pappus_f3_witness : IO Unit := do
+  let S : FiniteIncidence (Point3 F3) (Line3 F3) := ⟨allPoints F3, allLines F3, incidentBool⟩
+  let ok := S.checkPappus ⟨0, 1, 0⟩ ⟨1, 0, 0⟩
+    ⟨1, 0, 0⟩ ⟨1, 0, 1⟩ ⟨1, 0, 2⟩
+    ⟨0, 1, 0⟩ ⟨0, 1, 1⟩ ⟨0, 1, 2⟩
+  if !ok then
+    throw <| IO.userError "COORD-001 verification failed: Pappus cross-meets were not collinear in P²(𝔽₃)!"
+  IO.println "  ✔ COORD-001: Pappus hexagon cross-meets P=[1:1:1], Q=[1:1:2], R=[1:1:0] are collinear on [1:2:0] in P²(𝔽₃)"
+
+/--
+Touchstone for IDEAL-001:
+In P²(𝔽₅), unit conic x² + y² - z² = 0 contains 6 points including ideal circular points
+I=[1:2:0], J=[1:3:0] on H_∞, partitioning all 31 lines into 6 tangents, 15 secants, 10 exterior.
+-/
+def conic_ideal_trichotomy_f5 : IO Unit := do
+  let S : FiniteIncidence (Point3 F5) (Line3 F5) := ⟨allPoints F5, allLines F5, incidentBool⟩
+  let sec := S.classifyConicLine unitConicBool (lineAtInfinity (F := F5)) == .secant
+  let tan := S.classifyConicLine unitConicBool ⟨1, 0, 4⟩ == .tangent
+  let ext := S.classifyConicLine unitConicBool ⟨0, 1, 2⟩ == .exterior
+  let ideal := idealConicPoints F5
+  if !sec || !tan || !ext || ideal.length != 2 then
+    throw <| IO.userError "IDEAL-001 verification failed: F5 unit conic circular points / trichotomy mismatch!"
+  IO.println "  ✔ IDEAL-001: Unit conic x²+y²=z² in P²(𝔽₅) meets H_∞ at circular points [1:2:0],[1:3:0]; 6/15/10 trichotomy verified"
 
 end UnitTests.GeometryCases

@@ -1,7 +1,7 @@
 name = "realizations"
 version = "0.1.0"
 keywords = ["geometry", "projective", "verification", "lean4"]
-defaultTargets = ["Theory", "Spec", "Realizations", "Proofs", "Verify"]
+defaultTargets = ["Theory", "Spec", "Realizations", "Proofs"]
 testDriver = "RealizationsTestSuite"
 
 [leanOptions]

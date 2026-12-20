@@ -1,16 +1,19 @@
 import Verify.Challenge
 import Proofs.Duality
+import Proofs.DesarguesDual
 import Proofs.AffineDescent
 import Proofs.F2ProjectivePlane
 import Proofs.F3ProjectivePlane
 import Proofs.CounterModels
 import Proofs.Characteristics
+import Proofs.Coordinatization
+import Proofs.IdealConic
 
 /-!
 # Verify.Solution
 
 Reference proof entrypoint discharging every frozen synthetic, soundness, independence,
-and touchstone contract in `Verify.Challenge` using Layer 3 theorems from `Proofs/`.
+coordinatization, ideal-element, and touchstone contract in `Verify.Challenge`.
 -/
 
 namespace Verify.Solution
@@ -25,6 +28,9 @@ theorem syntheticDualitySolution : SyntheticDualityContract :=
 theorem syntheticPlayfairSolution : SyntheticPlayfairContract :=
   fun _ _ _ d l p hNot =>
     Proofs.AffineDescent.playfair_unique_parallel d l p hNot
+
+theorem dualDesarguesSolution : DualDesarguesInvolutiveContract :=
+  fun Point Line _ => Proofs.DesarguesDual.dualDesargues_involutive Point Line
 
 theorem f2ProjectivePlaneSolution : F2ProjectivePlaneContract :=
   ⟨Proofs.F2ProjectivePlane.instProjectivePlaneF2,
@@ -44,6 +50,20 @@ theorem fanoIndependenceSolution : FanoIndependenceContract :=
    Proofs.F3ProjectivePlane.f3_bilinear_incidence,
    Proofs.Characteristics.fano_axiom_false_f2,
    Proofs.Characteristics.fano_axiom_true_f3⟩
+
+theorem pappusF3WitnessSolution : PappusF3WitnessContract :=
+  ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,
+   Proofs.F3ProjectivePlane.f3_bilinear_incidence,
+   ⟨⟨0, 1, 0⟩, by decide⟩, ⟨⟨1, 0, 0⟩, by decide⟩,
+   ⟨⟨1, 0, 0⟩, by decide⟩, ⟨⟨1, 0, 1⟩, by decide⟩, ⟨⟨1, 0, 2⟩, by decide⟩,
+   ⟨⟨0, 1, 0⟩, by decide⟩, ⟨⟨0, 1, 1⟩, by decide⟩, ⟨⟨0, 1, 2⟩, by decide⟩,
+   ⟨⟨1, 1, 1⟩, by decide⟩, ⟨⟨1, 1, 2⟩, by decide⟩, ⟨⟨1, 1, 0⟩, by decide⟩,
+   Proofs.Coordinatization.pappus_f3_witness⟩
+
+theorem conicIdealTrichotomySolution : ConicIdealTrichotomyContract := by
+  rcases Proofs.IdealConic.conic_ideal_trichotomy_f5 with
+    ⟨h1, h2, h3, h4, h5, h6, _, _, h9, h10⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, h9, h10⟩
 
 theorem fanoCardinalitySolution : fanoCardinalityChallenge = true := by
   decide
