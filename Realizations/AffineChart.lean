@@ -1,4 +1,8 @@
-import Realizations.ProjectivePlane
+module
+
+public import Realizations.ProjectivePlane
+
+@[expose] public section
 
 /-!
 # Realizations.AffineChart

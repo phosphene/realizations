@@ -1,6 +1,14 @@
-import Theory.Incidence
-import Theory.Duality
-import Theory.Hierarchy
-import Theory.Configurations
-import Theory.Desargues
-import Theory.Pappus
+module
+
+public import Theory.Incidence
+public import Theory.Duality
+public import Theory.Hierarchy
+public import Theory.Configurations
+public import Theory.Desargues
+public import Theory.Pappus
+
+/-!
+# Theory
+
+Root barrel aggregating the coordinate-free synthetic incidence modules (pure `Init`).
+-/

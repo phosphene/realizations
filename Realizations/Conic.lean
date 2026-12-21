@@ -1,6 +1,10 @@
-import Realizations.FiniteFields.F5
-import Realizations.ProjectivePlane
-import Realizations.AffineChart
+module
+
+public import Realizations.FiniteFields.F5
+public import Realizations.ProjectivePlane
+public import Realizations.AffineChart
+
+@[expose] public section
 
 /-!
 # Realizations.Conic (Layer 1c — Proof-Free Homogeneous Unit Conic & Circular Points)

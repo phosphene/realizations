@@ -34,16 +34,24 @@ tags:
 * Avoid quotient types (`Quot` / `Quotient`) in Layer 1 operational code—quotients obstruct runtime execution and native `DecidableEq`.
 * Prefer simple unindexed records (`PointCoordinates F`, `LineCoordinates F`) for raw coordinate arithmetic, paired with a **computable canonical subtype** (e.g., `{ p : PointCoordinates F // normalize p = some p }`) when bridging to synthetic `Theory/` classes (`ProjectivePlane`) where equality must coincide with projective equivalence.
 
-### 1.4 The 2D Modularity Law (`≤ 100` Lines × Shallow DAG × Zero Internal Barrels)
-Constraining file length alone (a 1D cap) invites vertical daisy-chaining: long serial import chains that inflate transitive context and serialize rebuilds. Core libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) therefore obey a **2D Modularity Invariant**, mechanically enforced on every `lake test` run:
-* **Local Context Bound (`Verify/Hygiene.lean`):** Every `.lean` file in `Theory/`, `Spec/`, `Realizations/`, and `Proofs/` is capped at **`≤ 100` lines** and must be reachable from its library root barrel (zero orphan modules).
+### 1.4 The 2D Modularity Law & Lean 4 `module` Separation
+Constraining file length alone invites vertical daisy-chaining, while an overly rigid line guillotine forces mid-proof slicing and cramped single-line tactics. Core libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) therefore obey a **2D Modularity Invariant** paired with Lean 4's `module` system, mechanically enforced on every `lake test` run:
+* **Cohesive Module Sizing (`Verify/Hygiene.lean`):** Target `~100` lines per conceptual unit with a hard ceiling of **`≤ 160` lines** so tight proofs breathe cleanly without monolithic sprawl. Every file must be reachable from its library root barrel (zero orphan modules).
 * **Zero Internal Barrel Imports (`Verify/ModuleGraph.lean`):** No leaf core module may import a root barrel (`Theory`, `Spec`, `Realizations`, `Proofs`) or a subdirectory barrel (e.g., `Realizations.FiniteFields`, `Proofs.Algebra`, `Proofs.Projective`). Only root barrels aggregate subdirectory barrels.
-* **Per-Library Import DAG Depth Ceilings (`Verify/ModuleGraph.lean`):** Longest directed core import chains are strictly bounded to enforce wide, horizontal fan-out:
-  * `Theory`: total depth `≤ 1`
-  * `Spec`: total depth `≤ 1`
-  * `Realizations`: total depth `≤ 3`
-  * `Proofs`: total depth `≤ 10`, intra-`Proofs` depth `≤ 9`
-* **Naming Discipline:** Never compress domain names to fit under 100 lines—preserve full natural-language / Semple & Kneebone terminology (`PointCoordinates`, `HomogeneousPoint`, `incidencePairing`, `exteriorBracket`) and decompose horizontally into cohesive sibling modules instead.
+* **Lean 4 `module` Public/Private Separation:** Core libraries use Lean 4's `module` keyword (`public import` strictly for exported signature types; private `import` for proof helpers so proof bodies stay in `.olean.private` without polluting downstream `simp` sets or triggering rebuild cascades).
+* **Per-Library Import DAG Depth Ceilings (`Verify/ModuleGraph.lean`):** Longest directed core import chains are bounded in **both** total and public interface graphs:
+  * `Theory`: total `≤ 1`, public `≤ 1`
+  * `Spec`: total `≤ 1`, public `≤ 1`
+  * `Realizations`: total `≤ 3`, public `≤ 3`
+  * `Proofs`: total `≤ 10` (intra `≤ 9`), **public interface `≤ 5`**
+* **Naming Discipline:** Never compress domain names to fit a line cap—preserve full natural-language / Semple & Kneebone terminology (`PointCoordinates`, `HomogeneousPoint`, `incidencePairing`, `exteriorBracket`).
+
+### 1.5 Four Legibility Laws (Pre-Flight Audit Compass)
+Every module and design proposal is audited against four laws before coding begins:
+1. **The Cold-Read Law (Static-Page Test):** An informed reader must be able to follow a file's mathematical move from its text and direct imports alone, without stepping through Infoview or hunting down transitive barrels.
+2. **The Plain-Data Law (Extrinsic Invariant Test):** Keep executable data structures and geometric carriers (`PointCoordinates`, `LineCoordinates`, `IncidenceStructure`) flat, simply typed, and proof-free; state relational invariants (`IsProjectivePlane`, `LawfulField`) extrinsically.
+3. **The Zero-Magic Law (Locality & Hygiene Test):** Reserve `class` strictly for globally coherent algebraic carriers (`ComputableField`, `LawfulField`) and Lean built-ins (`DecidableEq`, `Repr`, `Inhabited`); represent geometric structures (`IncidenceStructure`, `AffineDescent`) as explicit bundled `structure` values with zero invisible global instances (`autoImplicit = false`, private proof imports).
+4. **The Returnability-Before-Generality Law (Kneebone Test):** Introduce a general axiom, abstraction, or new realization only when a concrete geometric boundary demands it—keeping `Spec/` deliberately thin and Lean declarations as the single source of truth over Markdown inventories.
 
 ---
 
@@ -77,7 +85,7 @@ This enables:
 ## 3. Formatting, Naming & Linting
 
 * **Imports Lead the File:** Module imports strictly lead the file before any module docstring or declaration (no unused imports—in particular, no `import Batteries` in `Theory/`, `Realizations/`, or `Proofs/`).
-* **Typeclass Bundling:** Prefer `extends` or bundled operational classes over repeating long lists of unbundled typeclass parameters across every downstream signature.
+* **Structure Over Class:** Represent geometric objects as explicit bundled `structure` values (`IncidenceStructure`, `AffineDescent`) with extrinsic `Prop` axiom certificates (`IsProjectivePlane`), reserving `class` strictly for globally coherent algebraic carriers (`ComputableField`, `LawfulField`) and Lean built-ins.
 * **CamelCase for Types:** `PointCoordinates`, `LineCoordinates`, `F2`, `ComputableField`, `ProjectivePlane`.
 * **camelCase for Terms & Functions:** `incidentBool`, `join`, `meet`, `isParallel`.
 * **Namespacing:** All codebase definitions reside under `Realizations.`, `Theory.`, `UnitTests.`, `Proofs.`, or `Verify.`.

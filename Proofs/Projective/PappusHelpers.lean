@@ -1,4 +1,9 @@
-import Proofs.Projective.Exterior
+module
+
+public import Proofs.Projective.Exterior
+import Proofs.Algebra.FieldLemmas
+
+public section
 
 /-!
 # Proofs.Projective.PappusHelpers (Layer 3 — Projective Basis Identities for Pappus)

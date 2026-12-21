@@ -1,14 +1,25 @@
-import Theory.Desargues
+module
+
+public import Theory.Desargues
+public import Proofs.Algebra.LawfulField
+public import Proofs.Canonical
+import Proofs.Algebra.FieldLemmas
+import Proofs.Projective.Pairing
+import Proofs.Projective.Exterior
+import Proofs.Projective.Plane
 import Proofs.Projective.MeetScaling
 import Proofs.Projective.LineBasis
 import Proofs.Projective.DesarguesHelpers
 import Proofs.Projective.DesarguesDegenerate
 
+public section
+
 /-!
 # Proofs.Projective.Desargues (Layer 3 — Universal Constructive Desargues's Theorem)
 
-Proves `desargues_of_field : DesarguesAxiom (HomogeneousPoint F) (HomogeneousLine F)`
-constructively (`0 Classical.choice`) for EVERY `[LawfulField F]`.
+Proves `desargues_of_field : DesarguesAxiom (homogeneousIncidence F)` constructively
+(`0 Classical.choice`) for EVERY `[LawfulField F]`. All algebraic helpers live behind
+private `import`s (public DAG depth = 3).
 -/
 
 namespace Proofs.Projective
@@ -19,22 +30,23 @@ open Proofs.Algebra Proofs.Algebra.LawfulField Proofs.Canonical
 variable {F : Type} [ComputableField F] [LawfulField F]
 
 /-- **Universal Constructive Desargues's Theorem** over EVERY `[LawfulField F]`. -/
-theorem desargues_of_field : DesarguesAxiom (HomogeneousPoint F) (HomogeneousLine F) := by
+theorem desargues_of_field : DesarguesAxiom (homogeneousIncidence F) := by
   intro a₁ b₁ c₁ a₂ b₂ c₂ o hPersp
+  have hP := homogeneousIncidence_isProjectivePlane (F := F)
   rcases hPersp with ⟨⟨hab₁, hac₁, hbc₁, _⟩, ⟨hab₂, hac₂, hbc₂, _⟩, ha, hb, hc,
     la, lb, lc, hlab, hlac, hlbc, hola, ha1la, ha2la, holb, hb1lb, hb2lb, holc, hc1lc, hc2lc⟩
-  rcases instProjectivePlane.unique_join a₁ b₁ hab₁ with ⟨ab₁, ⟨ha1ab, hb1ab⟩, _⟩
-  rcases instProjectivePlane.unique_join a₂ b₂ hab₂ with ⟨ab₂, ⟨ha2ab, hb2ab⟩, _⟩
-  rcases instProjectivePlane.unique_join b₁ c₁ hbc₁ with ⟨bc₁, ⟨hb1bc, hc1bc⟩, _⟩
-  rcases instProjectivePlane.unique_join b₂ c₂ hbc₂ with ⟨bc₂, ⟨hb2bc, hc2bc⟩, _⟩
-  rcases instProjectivePlane.unique_join c₁ a₁ hac₁.symm with ⟨ca₁, ⟨hc1ca, ha1ca⟩, _⟩
-  rcases instProjectivePlane.unique_join c₂ a₂ hac₂.symm with ⟨ca₂, ⟨hc2ca, ha2ca⟩, _⟩
+  rcases hP.unique_join a₁ b₁ hab₁ with ⟨ab₁, ⟨ha1ab, hb1ab⟩, _⟩
+  rcases hP.unique_join a₂ b₂ hab₂ with ⟨ab₂, ⟨ha2ab, hb2ab⟩, _⟩
+  rcases hP.unique_join b₁ c₁ hbc₁ with ⟨bc₁, ⟨hb1bc, hc1bc⟩, _⟩
+  rcases hP.unique_join b₂ c₂ hbc₂ with ⟨bc₂, ⟨hb2bc, hc2bc⟩, _⟩
+  rcases hP.unique_join c₁ a₁ hac₁.symm with ⟨ca₁, ⟨hc1ca, ha1ca⟩, _⟩
+  rcases hP.unique_join c₂ a₂ hac₂.symm with ⟨ca₂, ⟨hc2ca, ha2ca⟩, _⟩
   have habNe : ab₁ ≠ ab₂ := side_lines_ne ha hb hlab ha1la ha2la hb1lb hb2lb ha1ab hb1ab ha2ab hb2ab
   have hbcNe : bc₁ ≠ bc₂ := side_lines_ne hb hc hlbc hb1lb hb2lb hc1lc hc2lc hb1bc hc1bc hb2bc hc2bc
   have hcaNe : ca₁ ≠ ca₂ := side_lines_ne hc ha hlac.symm hc1lc hc2lc ha1la ha2la hc1ca ha1ca hc2ca ha2ca
-  rcases instProjectivePlane.unique_meet ab₁ ab₂ habNe with ⟨p, ⟨hp1, hp2⟩, _⟩
-  rcases instProjectivePlane.unique_meet bc₁ bc₂ hbcNe with ⟨q, ⟨hq1, hq2⟩, _⟩
-  rcases instProjectivePlane.unique_meet ca₁ ca₂ hcaNe with ⟨r, ⟨hr1, hr2⟩, _⟩
+  rcases hP.unique_meet ab₁ ab₂ habNe with ⟨p, ⟨hp1, hp2⟩, _⟩
+  rcases hP.unique_meet bc₁ bc₂ hbcNe with ⟨q, ⟨hq1, hq2⟩, _⟩
+  rcases hP.unique_meet ca₁ ca₂ hcaNe with ⟨r, ⟨hr1, hr2⟩, _⟩
   refine ⟨p, q, r, ⟨ab₁, ab₂, habNe, ha1ab, hb1ab, ha2ab, hb2ab, hp1, hp2⟩,
     ⟨bc₁, bc₂, hbcNe, hb1bc, hc1bc, hb2bc, hc2bc, hq1, hq2⟩,
     ⟨ca₁, ca₂, hcaNe, hc1ca, ha1ca, hc2ca, ha2ca, hr1, hr2⟩, ?_⟩
@@ -47,19 +59,23 @@ theorem desargues_of_field : DesarguesAxiom (HomogeneousPoint F) (HomogeneousLin
   else if hob1 : o = b₁ then
     have h := collinear_of_center_eq_first hob1 hbc₁ hab₁ hbcNe habNe holc hc1lc hc2lc hola ha1la ha2la
       hb1bc hc1bc hc2bc hq1 hq2 hr2 ha1ab hb1ab ha2ab hp1 hp2 hc2ca ha2ca
-    rcases h with ⟨l, hql, hrl, hpl⟩; exact ⟨l, hpl, hql, hrl⟩
+    rcases h with ⟨l, hql, hrl, hpl⟩
+    exact ⟨l, hpl, hql, hrl⟩
   else if hob2 : o = b₂ then
     have h := collinear_of_center_eq_first hob2 hbc₂ hab₂ hbcNe.symm habNe.symm holc hc2lc hc1lc hola ha2la ha1la
       hb2bc hc2bc hc1bc hq2 hq1 hr1 ha2ab hb2ab ha1ab hp2 hp1 hc1ca ha1ca
-    rcases h with ⟨l, hql, hrl, hpl⟩; exact ⟨l, hpl, hql, hrl⟩
+    rcases h with ⟨l, hql, hrl, hpl⟩
+    exact ⟨l, hpl, hql, hrl⟩
   else if hoc1 : o = c₁ then
     have h := collinear_of_center_eq_first hoc1 hac₁.symm hbc₁ hcaNe hbcNe hola ha1la ha2la holb hb1lb hb2lb
       hc1ca ha1ca ha2ca hr1 hr2 hp2 hb1bc hc1bc hb2bc hq1 hq2 ha2ab hb2ab
-    rcases h with ⟨l, hrl, hpl, hql⟩; exact ⟨l, hpl, hql, hrl⟩
+    rcases h with ⟨l, hrl, hpl, hql⟩
+    exact ⟨l, hpl, hql, hrl⟩
   else if hoc2 : o = c₂ then
     have h := collinear_of_center_eq_first hoc2 hac₂.symm hbc₂ hcaNe.symm hbcNe.symm hola ha2la ha1la holb hb2lb hb1lb
       hc2ca ha2ca ha1ca hr2 hr1 hp1 hb2bc hc2bc hb1bc hq2 hq1 ha1ab hb1ab
-    rcases h with ⟨l, hrl, hpl, hql⟩; exact ⟨l, hpl, hql, hrl⟩
+    rcases h with ⟨l, hrl, hpl, hql⟩
+    exact ⟨l, hpl, hql, hrl⟩
   else
     rcases ray_diff_of_distinct_rays hoa1 hoa2 ha hob1 hlab hola ha1la ha2la holb hb1lb with ⟨α₁, α₂, hα₁, hα₂, hA⟩
     rcases ray_diff_of_distinct_rays hob1 hob2 hb hoc1 hlbc holb hb1lb hb2lb holc hc1lc with ⟨β₁, β₂, hβ₁, hβ₂, hB⟩

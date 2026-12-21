@@ -1,7 +1,9 @@
-import Spec.Incidence
-import Spec.Hierarchy
-import Spec.Checks
-import Spec.Configurations
+module
+
+public import Spec.Incidence
+public import Spec.Hierarchy
+public import Spec.Checks
+public import Spec.Configurations
 
 /-!
 # Spec

@@ -1,5 +1,10 @@
-import Realizations.Canonical
+module
+
+public import Realizations.Canonical
+public import Proofs.Algebra.LawfulField
 import Proofs.Algebra.FieldLemmas
+
+@[expose] public section
 
 /-!
 # Proofs.Projective.Pairing (Layer 3 — Representative Algebra & Natural Duality Pairing)

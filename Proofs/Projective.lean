@@ -1,25 +1,28 @@
-import Proofs.Projective.Pairing
-import Proofs.Projective.Exterior
-import Proofs.Projective.Contraction
-import Proofs.Projective.CanonicalProps
-import Proofs.Projective.Syzygy
-import Proofs.Projective.Collinear
-import Proofs.Projective.Plane
-import Proofs.Projective.MeetScaling
-import Proofs.Projective.FanoDiagonals
-import Proofs.Projective.FanoCharTwo
-import Proofs.Projective.FanoChar
-import Proofs.Projective.LineBasis
-import Proofs.Projective.DesarguesHelpers
-import Proofs.Projective.DesarguesDegenerate
-import Proofs.Projective.Desargues
-import Proofs.Projective.PappusHelpers
-import Proofs.Projective.Pappus
+module
+
+public import Proofs.Projective.Pairing
+public import Proofs.Projective.Exterior
+public import Proofs.Projective.Contraction
+public import Proofs.Projective.CanonicalProps
+public import Proofs.Projective.Syzygy
+public import Proofs.Projective.Collinear
+public import Proofs.Projective.Plane
+public import Proofs.Projective.MeetScaling
+public import Proofs.Projective.FanoDiagonals
+public import Proofs.Projective.FanoCharTwo
+public import Proofs.Projective.FanoChar
+public import Proofs.Projective.LineBasis
+public import Proofs.Projective.DesarguesHelpers
+public import Proofs.Projective.DesarguesDegenerate
+public import Proofs.Projective.Desargues
+public import Proofs.Projective.PappusHelpers
+public import Proofs.Projective.Pappus
 
 /-!
 # Proofs.Projective
 
 Root barrel aggregating the purely constructive (`0 Classical.choice`) parametric projective
 plane theory over any `LawfulField F`: representative duality pairing, alternating exterior
-bracket, Grassmann contraction & syzygy, parametric `ProjectivePlane`, and two-sided Fano.
+bracket, Grassmann contraction & syzygy, parametric `IsProjectivePlane`, two-sided Fano,
+and universal Desargues & Pappus.
 -/

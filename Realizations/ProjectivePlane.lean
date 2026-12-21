@@ -1,4 +1,8 @@
-import Realizations.FiniteFields.Class
+module
+
+public import Realizations.FiniteFields.Class
+
+@[expose] public section
 
 /-!
 # Realizations.ProjectivePlane

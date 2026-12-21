@@ -1,8 +1,10 @@
-import Realizations.FiniteFields
-import Realizations.ProjectivePlane
-import Realizations.Canonical
-import Realizations.AffineChart
-import Realizations.Conic
+module
+
+public import Realizations.FiniteFields
+public import Realizations.ProjectivePlane
+public import Realizations.Canonical
+public import Realizations.AffineChart
+public import Realizations.Conic
 
 /-!
 # Realizations

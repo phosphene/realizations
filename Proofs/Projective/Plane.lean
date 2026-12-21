@@ -1,11 +1,21 @@
+module
+
+public import Theory.Incidence
+public import Proofs.Algebra.LawfulField
+public import Proofs.Canonical
+import Proofs.Algebra.FieldLemmas
+import Proofs.Projective.Pairing
+import Proofs.Projective.Exterior
 import Proofs.Projective.Collinear
 
+public section
+
 /-!
-# Proofs.Projective.Plane (Layer 3 — Parametric Constructive `ProjectivePlane`)
+# Proofs.Projective.Plane (Layer 3 — Parametric Constructive `IsProjectivePlane`)
 
 Proves ONCE constructively (`0 Classical.choice`) for EVERY `[LawfulField F]` that
-`(HomogeneousPoint F, HomogeneousLine F)` with exact bilinear `incidentBool` forms a
-`Theory.Incidence.ProjectivePlane`, plus `exteriorBracket_ne_zero_of_not_collinear`.
+`homogeneousIncidence F` forms a `Theory.Incidence.IsProjectivePlane`. All Grassmann
+machinery (`Pairing`, `Exterior`, `Collinear`) stays behind private `import`s.
 -/
 
 namespace Proofs.Projective
@@ -19,9 +29,9 @@ open Proofs.Canonical
 
 variable {F : Type} [ComputableField F] [LawfulField F]
 
-/-- **Parametric Certified `ProjectivePlane`** over any constructive `[LawfulField F]`. -/
-instance instProjectivePlane : ProjectivePlane (HomogeneousPoint F) (HomogeneousLine F) where
-  incident p l := incidentBool p.val l.val = true
+/-- **Parametric Certified `IsProjectivePlane`** over any constructive `[LawfulField F]`. -/
+theorem homogeneousIncidence_isProjectivePlane :
+    IsProjectivePlane (homogeneousIncidence F) where
   unique_join := unique_join_field
   unique_meet l m hlm := by
     rcases unique_join_field (dualHomogeneousLine l) (dualHomogeneousLine m)
@@ -40,15 +50,15 @@ instance instProjectivePlane : ProjectivePlane (HomogeneousPoint F) (Homogeneous
     let p3 : HomogeneousPoint F := ⟨⟨0, 0, 1⟩, by simp [isCanonicalPoint]⟩
     let p4 : HomogeneousPoint F := ⟨⟨1, 1, 1⟩, by simp [isCanonicalPoint]⟩
     have h10 : (1 : F) ≠ 0 := LawfulField.one_ne_zero
-    have hne : ∀ (a b : HomogeneousPoint F), a.val.x ≠ b.val.x ∨ a.val.y ≠ b.val.y ∨ a.val.z ≠ b.val.z → a ≠ b :=
-      fun a b h heq => by
+    have hne : ∀ (a b : HomogeneousPoint F),
+        a.val.x ≠ b.val.x ∨ a.val.y ≠ b.val.y ∨ a.val.z ≠ b.val.z → a ≠ b :=
+      fun _ _ h heq => by
         rcases h with hx | hy | hz
         · exact hx (congrArg (·.val.x) heq)
         · exact hy (congrArg (·.val.y) heq)
         · exact hz (congrArg (·.val.z) heq)
     have hnc : ∀ (a b c : HomogeneousPoint F), exteriorBracket a.val b.val c.val ≠ 0 →
-        ¬ @collinear (HomogeneousPoint F) (HomogeneousLine F)
-          ⟨fun p l => incidentBool p.val l.val = true⟩ a b c :=
+        ¬ (homogeneousIncidence F).collinear a b c :=
       fun _ _ _ hDet ⟨_, ha, hb, hc⟩ => hDet (exteriorBracket_eq_zero_of_incident ha hb hc)
     refine ⟨p1, p2, p3, p4,
       hne p1 p2 (Or.inl h10), hne p1 p3 (Or.inl h10), hne p1 p4 (Or.inr (Or.inl h10.symm)),
@@ -57,23 +67,5 @@ instance instProjectivePlane : ProjectivePlane (HomogeneousPoint F) (Homogeneous
       hnc p1 p2 p4 (by dsimp only [p1, p2, p4, exteriorBracket, incidencePairing, join]; simp [h10]),
       hnc p1 p3 p4 (by dsimp only [p1, p3, p4, exteriorBracket, incidencePairing, join]; simp [neg_ne_zero h10]),
       hnc p2 p3 p4 (by dsimp only [p2, p3, p4, exteriorBracket, incidencePairing, join]; simp [h10])⟩
-
-theorem exteriorBracket_ne_zero_of_not_collinear {a b c : HomogeneousPoint F} (hab : a ≠ b)
-    (hNot : ¬ @collinear (HomogeneousPoint F) (HomogeneousLine F) _ a b c) :
-    exteriorBracket a.val b.val c.val ≠ 0 := fun hZero => by
-  have hjne : dualLine (join a.val b.val) ≠ ⟨0, 0, 0⟩ := fun h =>
-    join_ne_zero_of_ne hab (LineCoordinates.ext (congrArg PointCoordinates.x h)
-      (congrArg PointCoordinates.y h) (congrArg PointCoordinates.z h))
-  rcases exists_canonical_of_ne_zero hjne with ⟨lp, s, hs, hEq⟩
-  let l : HomogeneousLine F := dualHomogeneousPoint lp
-  have hToInc : ∀ p : PointCoordinates F, incidencePairing p (join a.val b.val) = 0 →
-      incidentBool p l.val = true := fun p hp => by
-    have hjEq : join a.val b.val = dualPoint (scalePoint lp.val s) :=
-      LineCoordinates.ext (congrArg PointCoordinates.x hEq)
-        (congrArg PointCoordinates.y hEq) (congrArg PointCoordinates.z hEq)
-    rw [hjEq, incidencePairing_scale_dual p lp.val s] at hp
-    exact (incidentBool_eq_true_iff p l.val).mpr ((mul_eq_zero hp).resolve_left hs)
-  exact hNot ⟨l, hToInc a.val (exteriorBracket_self13 a.val b.val),
-                 hToInc b.val (exteriorBracket_self23 b.val a.val), hToInc c.val hZero⟩
 
 end Proofs.Projective

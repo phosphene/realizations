@@ -1,14 +1,16 @@
-import Proofs.Algebra
-import Proofs.SpecSoundness
-import Proofs.Canonical
-import Proofs.Projective
-import Proofs.F2ProjectivePlane
-import Proofs.F3ProjectivePlane
-import Proofs.CounterModels
-import Proofs.Duality
-import Proofs.DesarguesDual
-import Proofs.AffineDescent
-import Proofs.F2AffineDescent
-import Proofs.Characteristics
-import Proofs.Coordinatization
-import Proofs.IdealConic
+module
+
+public import Proofs.Algebra
+public import Proofs.SpecSoundness
+public import Proofs.Canonical
+public import Proofs.Projective
+public import Proofs.F2ProjectivePlane
+public import Proofs.F3ProjectivePlane
+public import Proofs.CounterModels
+public import Proofs.Duality
+public import Proofs.DesarguesDual
+public import Proofs.AffineDescent
+public import Proofs.F2AffineDescent
+public import Proofs.Characteristics
+public import Proofs.Coordinatization
+public import Proofs.IdealConic

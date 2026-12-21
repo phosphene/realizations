@@ -43,6 +43,11 @@ root = "Verify.Main"
 supportInterpreter = true
 
 [[lean_exe]]
+name = "RealizationsMultiKernel"
+root = "Verify.MultiKernel"
+supportInterpreter = true
+
+[[lean_exe]]
 name = "RealizationsTestSuite"
 root = "TestDriver"
 supportInterpreter = true

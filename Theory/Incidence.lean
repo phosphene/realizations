@@ -1,63 +1,74 @@
+module
+
+@[expose] public section
+
 /-!
 # Minimal Synthetic Incidence Structure
 
-This module establishes the purely synthetic, coordinate-free foundation for
-projective plane geometry following G. T. Kneebone and J. G. Semple (*Algebraic Projective
-Geometry*, Oxford, 1952) and Jeremy Avigad (*Mathematical Logic and Computation*, 2022).
+Purely synthetic, coordinate-free foundation for projective plane geometry following
+J. G. Semple & G. T. Kneebone (*Algebraic Projective Geometry*, Oxford, 1952) and
+Jeremy Avigad (*Mathematical Logic and Computation*, 2022).
 
-## Architectural Invariants (Phosphene Lean 4 Standards)
+## Architectural Invariants
 1. **Zero Coordinates:** No field arithmetic, no vector coordinates, no finite field types.
-2. **Open-World Assumption (OWA):** Neither Fano's non-collinearity axiom nor Desargues's
-   closure axiom is assumed here. The model class `Mod(ProjectivePlane)` remains an
-   approximative envelope containing both characteristic 2 geometries (such as `P²(F₂)`,
-   touchstone `CHAR-001`) and Desarguesian/Pappian continuous geometries.
-3. **Pure Logic-Only Stack:** Relies strictly on Lean 4 core (`Init`), zero external deps.
+2. **Plain-Data Bundled Structure:** `IncidenceStructure` carries only `(Point, Line, incident)`
+   as an explicit first-class value (zero global typeclass registration), while
+   `IsProjectivePlane I : Prop` states the three foundational axioms extrinsically.
+3. **Open-World Assumption (OWA):** Fano, Desargues, and Pappus remain additive predicates.
 -/
 
 namespace Theory.Incidence
 
 universe u
 
-/-- Explicit uniqueness predicate in the core logic-only stack (`Init + Batteries`). -/
+/-- Explicit uniqueness predicate in pure Lean 4 `Init`. -/
 def ExistsUnique {α : Type u} (p : α → Prop) : Prop :=
   ∃ x : α, p x ∧ ∀ y : α, p y → y = x
 
-/-- An uninterpreted incidence structure consists of carrier types `Point` and `Line`
-with a primitive binary incidence relation `incident`. -/
-class IncidenceStructure (Point Line : Type) where
+/-- An uninterpreted incidence structure: carrier types `Point` and `Line` with a primitive
+    binary incidence relation `incident`, bundled as a first-class plain-data value. -/
+structure IncidenceStructure where
+  Point : Type
+  Line : Type
   incident : Point → Line → Prop
 
-export IncidenceStructure (incident)
+namespace IncidenceStructure
 
-/-- Three points are collinear if there exists a line incident with all three. -/
-def collinear {Point Line : Type} [IncidenceStructure Point Line] (p q r : Point) : Prop :=
-  ∃ l : Line, incident p l ∧ incident q l ∧ incident r l
+/-- Syntactic duality exchanges `Point` and `Line` and transposes incidence.
+    Double duality is definitional (`I.dual.dual = I` by `rfl`). -/
+def dual (I : IncidenceStructure) : IncidenceStructure where
+  Point := I.Line
+  Line := I.Point
+  incident l p := I.incident p l
 
-/-- Three lines are concurrent if there exists a point incident with all three. -/
-def concurrent {Point Line : Type} [IncidenceStructure Point Line] (l₁ l₂ l₃ : Line) : Prop :=
-  ∃ p : Point, incident p l₁ ∧ incident p l₂ ∧ incident p l₃
+/-- Three points are collinear iff there exists a line incident with all three. -/
+def collinear (I : IncidenceStructure) (p q r : I.Point) : Prop :=
+  ∃ l : I.Line, I.incident p l ∧ I.incident q l ∧ I.incident r l
 
-/-- A Projective Plane is an incidence structure satisfying the three foundational
-axioms of projective incidence (Semple & Kneebone §1.1).
+/-- Three lines are concurrent iff they are collinear in the dual incidence structure. -/
+def concurrent (I : IncidenceStructure) (l₁ l₂ l₃ : I.Line) : Prop :=
+  I.dual.collinear l₁ l₂ l₃
 
-Notice that this definition leaves Fano's harmonic quadrangle configuration unconstrained,
-admitting both Fano planes (where diagonal points are collinear) and non-Fano planes. -/
-class ProjectivePlane (Point Line : Type) extends IncidenceStructure Point Line where
-  /-- Axiom 1 (Unique Join): Any two distinct points are incident with exactly one line. -/
-  unique_join : ∀ (p₁ p₂ : Point), p₁ ≠ p₂ → ExistsUnique (fun l : Line => incident p₁ l ∧ incident p₂ l)
+end IncidenceStructure
 
-  /-- Axiom 2 (Unique Meet): Any two distinct lines are incident with exactly one point. -/
-  unique_meet : ∀ (l₁ l₂ : Line), l₁ ≠ l₂ → ExistsUnique (fun p : Point => incident p l₁ ∧ incident p l₂)
-
-  /-- Axiom 3 (Non-Degenerate Frame): There exist four points such that no three are collinear.
-      This rules out degenerate geometries (e.g., single lines or pencils of lines). -/
+/-- Extrinsic `Prop` certificate that an `IncidenceStructure` satisfies the three
+    foundational axioms of projective incidence (Semple & Kneebone §1.1), leaving
+    Fano's, Desargues's, and Pappus's axioms unconstrained (open-world). -/
+structure IsProjectivePlane (I : IncidenceStructure) : Prop where
+  /-- Axiom 1 (Unique Join): Any two distinct points determine a unique line. -/
+  unique_join : ∀ p₁ p₂ : I.Point, p₁ ≠ p₂ →
+    ExistsUnique (fun l : I.Line => I.incident p₁ l ∧ I.incident p₂ l)
+  /-- Axiom 2 (Unique Meet): Any two distinct lines determine a unique point. -/
+  unique_meet : ∀ l₁ l₂ : I.Line, l₁ ≠ l₂ →
+    ExistsUnique (fun p : I.Point => I.incident p l₁ ∧ I.incident p l₂)
+  /-- Axiom 3 (Non-Degenerate Frame): Four points exist with no three collinear. -/
   non_degenerate_quadrangle :
-    ∃ (p₁ p₂ p₃ p₄ : Point),
+    ∃ p₁ p₂ p₃ p₄ : I.Point,
       p₁ ≠ p₂ ∧ p₁ ≠ p₃ ∧ p₁ ≠ p₄ ∧
       p₂ ≠ p₃ ∧ p₂ ≠ p₄ ∧ p₃ ≠ p₄ ∧
-      ¬ @collinear Point Line toIncidenceStructure p₁ p₂ p₃ ∧
-      ¬ @collinear Point Line toIncidenceStructure p₁ p₂ p₄ ∧
-      ¬ @collinear Point Line toIncidenceStructure p₁ p₃ p₄ ∧
-      ¬ @collinear Point Line toIncidenceStructure p₂ p₃ p₄
+      ¬ I.collinear p₁ p₂ p₃ ∧
+      ¬ I.collinear p₁ p₂ p₄ ∧
+      ¬ I.collinear p₁ p₃ p₄ ∧
+      ¬ I.collinear p₂ p₃ p₄
 
 end Theory.Incidence

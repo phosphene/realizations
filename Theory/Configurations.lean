@@ -1,12 +1,15 @@
-import Theory.Incidence
+module
+
+public import Theory.Incidence
+
+@[expose] public section
 
 /-!
 # Theory.Configurations (Layer 1a — Open-World Configuration Axioms)
 
 Additive synthetic configuration predicates in pure Lean 4 `Init` (zero coordinates).
-Per `ADR-003`, configuration axioms such as Fano's axiom are NEVER baked into the base
-`ProjectivePlane` typeclass so that `Mod(ProjectivePlane)` remains open-world and admits
-both characteristic-2 (`P²(F2)`) and odd-characteristic (`P²(F3)`, `P²(F5)`) models.
+Kept strictly outside `IsProjectivePlane` so both characteristic-2 (`P²(F2)`) and
+odd-characteristic (`P²(F3)`, `P²(F5)`) models remain admissible.
 -/
 
 namespace Theory.Configurations
@@ -14,33 +17,30 @@ namespace Theory.Configurations
 open Theory.Incidence
 
 /-- Four points form a complete quadrangle iff they are pairwise distinct with no three collinear. -/
-def IsCompleteQuadrangle {Point Line : Type} [I : IncidenceStructure Point Line]
-    (a b c d : Point) : Prop :=
+def IsCompleteQuadrangle (I : IncidenceStructure) (a b c d : I.Point) : Prop :=
   a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
-  ¬ @collinear Point Line I a b c ∧ ¬ @collinear Point Line I a b d ∧
-  ¬ @collinear Point Line I a c d ∧ ¬ @collinear Point Line I b c d
+  ¬ I.collinear a b c ∧ ¬ I.collinear a b d ∧
+  ¬ I.collinear a c d ∧ ¬ I.collinear b c d
 
 /-- Relational characterization of the three diagonal points `(p, q, r)` of quadrangle `(a, b, c, d)`:
     `p = ab ∩ cd`, `q = ac ∩ bd`, `r = ad ∩ bc`, formulated constructively without `Classical.choose`. -/
-def IsDiagonalTriple {Point Line : Type} [IncidenceStructure Point Line]
-    (a b c d p q r : Point) : Prop :=
-  (∃ ab cd : Line, ab ≠ cd ∧
-    incident a ab ∧ incident b ab ∧ incident c cd ∧ incident d cd ∧
-    incident p ab ∧ incident p cd) ∧
-  (∃ ac bd : Line, ac ≠ bd ∧
-    incident a ac ∧ incident c ac ∧ incident b bd ∧ incident d bd ∧
-    incident q ac ∧ incident q bd) ∧
-  (∃ ad bc : Line, ad ≠ bc ∧
-    incident a ad ∧ incident d ad ∧ incident b bc ∧ incident c bc ∧
-    incident r ad ∧ incident r bc)
+def IsDiagonalTriple (I : IncidenceStructure) (a b c d p q r : I.Point) : Prop :=
+  (∃ ab cd : I.Line, ab ≠ cd ∧
+    I.incident a ab ∧ I.incident b ab ∧ I.incident c cd ∧ I.incident d cd ∧
+    I.incident p ab ∧ I.incident p cd) ∧
+  (∃ ac bd : I.Line, ac ≠ bd ∧
+    I.incident a ac ∧ I.incident c ac ∧ I.incident b bd ∧ I.incident d bd ∧
+    I.incident q ac ∧ I.incident q bd) ∧
+  (∃ ad bc : I.Line, ad ≠ bc ∧
+    I.incident a ad ∧ I.incident d ad ∧ I.incident b bc ∧ I.incident c bc ∧
+    I.incident r ad ∧ I.incident r bc)
 
 /-- **Fano's Axiom (Open-World Configuration Predicate):**
-    The three diagonal points of every complete quadrangle are non-collinear.
-    Refuted in `P²(F2)` (`CHAR-001`) and satisfied universally in `P²(F3)` (`CHAR-002`). -/
-def FanoAxiom (Point Line : Type) [I : IncidenceStructure Point Line] : Prop :=
-  ∀ a b c d p q r : Point,
-    @IsCompleteQuadrangle Point Line I a b c d →
-    @IsDiagonalTriple Point Line I a b c d p q r →
-    ¬ @collinear Point Line I p q r
+    The three diagonal points of every complete quadrangle are non-collinear. -/
+def FanoAxiom (I : IncidenceStructure) : Prop :=
+  ∀ a b c d p q r : I.Point,
+    IsCompleteQuadrangle I a b c d →
+    IsDiagonalTriple I a b c d p q r →
+    ¬ I.collinear p q r
 
 end Theory.Configurations

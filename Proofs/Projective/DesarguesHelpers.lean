@@ -1,12 +1,17 @@
+module
+
+public import Theory.Incidence
+public import Proofs.Projective.Exterior
+public import Proofs.Canonical
+import Proofs.Algebra.FieldLemmas
 import Proofs.Projective.Plane
+
+public section
 
 /-!
 # Proofs.Projective.DesarguesHelpers (Layer 3 — Side-Line & Vector-Sum Helpers for Desargues)
 
-Constructive (`0 Classical.choice`) helper lemmas for `Proofs.Projective.Desargues`:
-- `side_lines_ne`: corresponding side lines of perspective triangles are distinct.
-- `scale_diff_eq`: `o = a₁ - a₂ = b₁ - b₂ → a₁ - b₁ = a₂ - b₂`.
-- `bracket_sum_zero`: `p + q + r = 0 → exteriorBracket p q r = 0`.
+Constructive (`0 Classical.choice`) helper lemmas used privately by `Proofs.Projective.Desargues`.
 -/
 
 namespace Proofs.Projective
@@ -19,14 +24,15 @@ variable {F : Type} [ComputableField F] [LawfulField F]
 theorem side_lines_ne {a₁ b₁ a₂ b₂ : HomogeneousPoint F}
     {la lb l₁ l₂ : HomogeneousLine F}
     (ha : a₁ ≠ a₂) (hb : b₁ ≠ b₂) (hl : la ≠ lb)
-    (ha₁ : instProjectivePlane.incident a₁ la) (ha₂ : instProjectivePlane.incident a₂ la)
-    (hb₁ : instProjectivePlane.incident b₁ lb) (hb₂ : instProjectivePlane.incident b₂ lb)
-    (h1a : instProjectivePlane.incident a₁ l₁) (h1b : instProjectivePlane.incident b₁ l₁)
-    (h2a : instProjectivePlane.incident a₂ l₂) (h2b : instProjectivePlane.incident b₂ l₂) :
+    (ha₁ : (homogeneousIncidence F).incident a₁ la) (ha₂ : (homogeneousIncidence F).incident a₂ la)
+    (hb₁ : (homogeneousIncidence F).incident b₁ lb) (hb₂ : (homogeneousIncidence F).incident b₂ lb)
+    (h1a : (homogeneousIncidence F).incident a₁ l₁) (h1b : (homogeneousIncidence F).incident b₁ l₁)
+    (h2a : (homogeneousIncidence F).incident a₂ l₂) (h2b : (homogeneousIncidence F).incident b₂ l₂) :
     l₁ ≠ l₂ := fun heq => by
   subst heq
-  rcases instProjectivePlane.unique_join a₁ a₂ ha with ⟨_, _, hUa⟩
-  rcases instProjectivePlane.unique_join b₁ b₂ hb with ⟨_, _, hUb⟩
+  have hP := homogeneousIncidence_isProjectivePlane (F := F)
+  rcases hP.unique_join a₁ a₂ ha with ⟨_, _, hUa⟩
+  rcases hP.unique_join b₁ b₂ hb with ⟨_, _, hUb⟩
   exact hl (((hUa la ⟨ha₁, ha₂⟩).trans (hUa l₁ ⟨h1a, h2a⟩).symm).trans
             ((hUb l₁ ⟨h1b, h2b⟩).trans (hUb lb ⟨hb₁, hb₂⟩).symm))
 

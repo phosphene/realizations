@@ -48,7 +48,7 @@ Running independent kernels exposed two concrete kernel-reduction and closure-pu
 
 ### 4. Contract Comparator & 6-Kernel Independent Replay Apex (`Verify/Comparator.lean`, `scripts/verify_multikernel.sh`)
 - Added [`Verify/Comparator.lean`](../../Verify/Comparator.lean) inspecting the compiled `Environment` of `Verify.Solution` against `Verify.Challenge`: every one of the 9 frozen `Prop` contracts must be a kernel theorem (`thmInfo`, zero universe parameters) whose type is structurally equal to the corresponding frozen `Verify.Challenge.*` constant.
-- Added [`scripts/verify_multikernel.sh`](../../scripts/verify_multikernel.sh) and wired it as **Gate 3** of [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
+- Added `scripts/verify_multikernel.sh` (superseded by native Lean `Verify/MultiKernel.lean` in [ADR-010](ADR-010-bundled-incidence-structure-and-lean-module-system.md)) and wired it as **Gate 3** of [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
   1. Exports the exact transitive dependency closure of all 11 frozen contracts in `Verify.Solution` via `lake env leanexport` (~2,200 declarations, ~9.4 MB NDJSON).
   2. Replays that NDJSON export through **all 6 kernels bundled with Lean `v4.36.0`** via `lake check --from-export=... --paranoid` (inside `bubblewrap` sandbox on Linux CI; `--no-sandbox` flag for local macOS):
      - **Lean default kernel** (`leanchecker`, C++)

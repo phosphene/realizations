@@ -1,4 +1,8 @@
-import Realizations.FiniteFields.Class
+module
+
+public import Realizations.FiniteFields.Class
+
+@[expose] public section
 
 /-!
 # Proofs.Algebra.LawfulField (Layer 3 — Constructive Lawful Field Class & Reflection Bridge)

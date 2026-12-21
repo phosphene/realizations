@@ -1,4 +1,8 @@
-import Spec.Incidence
+module
+
+public import Spec.Incidence
+
+@[expose] public section
 
 /-!
 # Spec.Checks (Layer 1b — Sovereign Executable Axiom & Configuration Oracles)

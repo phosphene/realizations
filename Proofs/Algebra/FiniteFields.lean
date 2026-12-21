@@ -1,7 +1,11 @@
-import Realizations.FiniteFields.F2
-import Realizations.FiniteFields.F3
-import Realizations.FiniteFields.F5
-import Proofs.Algebra.FieldLemmas
+module
+
+public import Realizations.FiniteFields.F2
+public import Realizations.FiniteFields.F3
+public import Realizations.FiniteFields.F5
+public import Proofs.Algebra.LawfulField
+
+public section
 
 /-!
 # Proofs.Algebra.FiniteFields (Layer 3 — Certified Constructive `LawfulField` Instances)

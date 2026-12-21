@@ -1,4 +1,8 @@
-import Proofs.Algebra.LawfulField
+module
+
+public import Proofs.Algebra.LawfulField
+
+public section
 
 /-!
 # Proofs.Algebra.FieldLemmas (Layer 3 — Constructive Derived Field Lemmas & `@[simp]` Set)

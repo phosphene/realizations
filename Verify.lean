@@ -3,5 +3,7 @@ import Verify.ModuleGraph
 import Verify.Lint
 import Verify.AxiomAudit
 import Verify.Comparator
+import Verify.LedgerAudit
 import Verify.Challenge
 import Verify.Solution
+import Verify.MultiKernel

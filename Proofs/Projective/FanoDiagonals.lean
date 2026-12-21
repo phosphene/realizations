@@ -1,4 +1,9 @@
-import Proofs.Projective.Exterior
+module
+
+public import Proofs.Projective.Exterior
+import Proofs.Algebra.FieldLemmas
+
+public section
 
 /-!
 # Proofs.Projective.FanoDiagonals (Layer 3 — Diagonal Exterior Bracket Identity)

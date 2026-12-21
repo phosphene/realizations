@@ -1,5 +1,14 @@
-import Theory.Configurations
-import Proofs.Projective.Plane
+module
+
+public import Theory.Configurations
+public import Proofs.Algebra.LawfulField
+public import Proofs.Canonical
+import Proofs.Algebra.FieldLemmas
+import Proofs.Projective.Pairing
+import Proofs.Projective.Exterior
+import Proofs.Projective.Collinear
+
+public section
 
 /-!
 # Proofs.Projective.FanoCharTwo (Layer 3 — Characteristic-2 Failure of Fano's Axiom)
@@ -18,7 +27,7 @@ variable {F : Type} [ComputableField F] [LawfulField F]
 
 /-- **Characteristic-2 Fano Failure** over ANY `[LawfulField F]` with `1 + 1 = 0`. -/
 theorem not_fano_of_characteristic_two (hTwo : (1 + 1 : F) = 0) :
-    ¬ FanoAxiom (HomogeneousPoint F) (HomogeneousLine F) := by
+    ¬ FanoAxiom (homogeneousIncidence F) := by
   intro hFano
   let pA : HomogeneousPoint F := ⟨⟨1, 0, 0⟩, by simp [isCanonicalPoint]⟩
   let pB : HomogeneousPoint F := ⟨⟨0, 1, 0⟩, by simp [isCanonicalPoint]⟩
@@ -39,7 +48,7 @@ theorem not_fano_of_characteristic_two (hTwo : (1 + 1 : F) = 0) :
       incidencePairing p l = 0 → incidentBool p l = true := fun p l h =>
     (incidentBool_eq_true_iff p l).mpr h
   have hnc : ∀ (u v w : HomogeneousPoint F), exteriorBracket u.val v.val w.val ≠ 0 →
-      ¬ @collinear (HomogeneousPoint F) (HomogeneousLine F) _ u v w :=
+      ¬ (homogeneousIncidence F).collinear u v w :=
     fun _ _ _ hDet ⟨_, hu, hv, hw⟩ => hDet (exteriorBracket_eq_zero_of_incident hu hv hw)
   have hne : ∀ (u v : HomogeneousPoint F), u.val.x ≠ v.val.x ∨ u.val.y ≠ v.val.y ∨ u.val.z ≠ v.val.z → u ≠ v :=
     fun _ _ h heq => by

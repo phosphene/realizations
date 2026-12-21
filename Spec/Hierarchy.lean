@@ -1,4 +1,8 @@
-import Spec.Incidence
+module
+
+public import Spec.Incidence
+
+@[expose] public section
 
 /-!
 # Spec.Hierarchy (Layer 1b — Sovereign Executable Affine Descent Spec)

@@ -218,7 +218,7 @@ To protect the boundary between `Verify/Challenge.lean` (frozen public contract 
 * **In-Tree Contract Comparator (`Verify/Comparator.lean`):** Verifies that every one of the 9 frozen `Prop` contracts in `Verify.Solution` is a kernel theorem (`thmInfo`, zero universe params) structurally matching its target `Verify.Challenge.*` contract type.
 * **Challenge/Solution Contract Runner:** Discharges all 11 frozen synthetic, soundness, independence, coordinatization, ideal-element, and executable touchstone contracts.
 
-### Active 6-Kernel Independent Replay Gate (`scripts/verify_multikernel.sh` — CI Gate 3)
+### Active 6-Kernel Independent Replay Gate (`lake exe RealizationsMultiKernel` — CI Gate 3)
 1. **Transitive Closure Export (`leanexport`):** Exports the exact transitive dependency closure of all 11 frozen contracts in `Verify.Solution` into a flat, language-neutral NDJSON format (~2,200 declarations) bypassing the elaborator and tactic engine.
 2. **Sandboxed 6-Kernel Consensus (`lake check --from-export=... --paranoid`):** Replays the NDJSON export inside a `bubblewrap` (`bwrap`) sandbox on Linux CI (`--no-sandbox` on local macOS) across all 6 kernels bundled with Lean `v4.36.0`:
    * **Lean Official Kernel (`leanchecker`, C++)**
