@@ -24,15 +24,18 @@ fi
 EXPORT_FILE="$(mktemp "${TMPDIR:-/tmp}/realizations-solution.XXXXXX.ndjson")"
 trap 'rm -f "$EXPORT_FILE"' EXIT
 
-echo "=== Exporting transitive closure of all 11 frozen contracts in Verify.Solution ==="
+echo "=== Exporting transitive closure of all 14 frozen contracts in Verify.Solution ==="
 lake env leanexport Verify.Solution -- \
   Verify.Solution.syntheticDualitySolution \
   Verify.Solution.syntheticPlayfairSolution \
   Verify.Solution.dualDesarguesSolution \
   Verify.Solution.f2ProjectivePlaneSolution \
   Verify.Solution.f3ProjectivePlaneSolution \
-  Verify.Solution.rawPoint3ObstructionSolution \
+  Verify.Solution.f5ProjectivePlaneSolution \
+  Verify.Solution.rawPointCoordinatesObstructionSolution \
   Verify.Solution.fanoIndependenceSolution \
+  Verify.Solution.desarguesUniversalSolution \
+  Verify.Solution.pappusUniversalSolution \
   Verify.Solution.pappusF3WitnessSolution \
   Verify.Solution.conicIdealTrichotomySolution \
   Verify.Solution.fanoCardinalitySolution \

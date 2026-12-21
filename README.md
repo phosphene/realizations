@@ -12,12 +12,13 @@
 ![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0-blue.svg)
 ![Lake](https://img.shields.io/badge/Lake-v5.0.0-blue.svg)
 ![Dependencies](https://img.shields.io/badge/Core-Pure_Init_(Zero_Mathlib)-success.svg)
-![Axioms](https://img.shields.io/badge/Axioms-Kernel_Audited_(Zero_sorry)-brightgreen.svg)
+![Axioms](https://img.shields.io/badge/Axioms-Constructive_(0_Classical.choice,_0_sorry)-brightgreen.svg)
+![Multi-Kernel](https://img.shields.io/badge/Multi--Kernel-6_Independent_Kernels-blueviolet.svg)
 ![Architecture](https://img.shields.io/badge/Architecture-Verification--Guided_Development_(VGD)-orange.svg)
 
-**`phosphene/realizations`** is a standalone Lean 4 core environment for **verification-guided formal specification, executable mathematical realizations, and auditable deductive verification**.
+**`phosphene/realizations`** is a standalone Lean 4 core environment for **verification-guided formal specification, executable mathematical realizations, strictly constructive deductive proofs, and 6-kernel independent replay**.
 
-Operating under the **Open-World Assumption (OWA)**, the workspace decouples coordinate-free synthetic theories (projective incidence geometry, syntactic duality, and affine descent) from computable algebraic models (homogeneous projective planes $\mathbb{P}^2(\mathbb{F}_q)$ and affine charts $\mathbb{A}^2(\mathbb{F}_q)$), mediates them through an addressable **Geometric Fact Ledger**, and bridges them through formal proofs and kernel audits.
+Operating under the **Open-World Assumption (OWA)**, the workspace decouples coordinate-free synthetic theories (`Theory/`), a sovereign coordinate-free executable reference spec (`Spec/`), and computable algebraic realizations (`Realizations/` — `PointCoordinates` / `LineCoordinates` over finite fields $\mathbb{F}_2$, $\mathbb{F}_3$, $\mathbb{F}_5$), mediates them through an addressable **Geometric Fact Ledger** (`Ledger/`), and bridges them via strictly constructive proofs (`Proofs/`, **`0 Classical.choice`**) audited by 6 independent proof checkers (`Verify/`).
 
 ---
 
@@ -25,10 +26,11 @@ Operating under the **Open-World Assumption (OWA)**, the workspace decouples coo
 
 Formal mathematics often collapses geometry into coordinate algebra from line one, discarding its synthetic incidence-theoretic content. As Semple and Kneebone warned in 1952, this turns geometry into *"a dressing-room in which algebra is decked out in geometrical phraseology."*
 
-`phosphene/realizations` enforces an architectural separation between:
-1. **The Intrinsic Theory (`Theory/`):** Coordinate-free synthetic structures defined by primitive sorts, incidence relations, and minimal open-world axioms.
-2. **The Concrete Realization (`Realizations/`):** Computable, executable algebraic structures whose homogeneous coordinates serve as Descartes's *structure-reflecting label systems*.
-3. **The Empirical Ground (`Ledger/` & `UnitTests/`):** Concrete finite models ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$) and structured fact cards that test definitions and illuminate syntactic independence before general proof effort begins.
+`phosphene/realizations` enforces a strict architectural separation between:
+1. **The Intrinsic Theory (`Theory/`):** Coordinate-free synthetic structures defined by primitive sorts, incidence relations, and minimal open-world axioms (`ProjectivePlane`, `AffineDescent`, `FanoAxiom`, `DesarguesAxiom`, `PappusAxiom`).
+2. **The Sovereign Executable Spec (`Spec/`):** Top-level, coordinate-free, proof-free operational semantics (`FiniteIncidence`, `FiniteAffineDescent`, `checkProjectivePlane`, `checkDesargues`, `checkPappus`, `classifyConicLine`) — the exact AWS Cedar `Cedar/Spec/` counterpart.
+3. **The Concrete Realization (`Realizations/`):** Computable, proof-free algebraic coordinate models (`PointCoordinates`, `LineCoordinates`, pure-enum finite fields, Bruhat/Schubert `allPoints`, affine charts, and projective conics) serving as Descartes's *structure-reflecting label systems*.
+4. **The Empirical Ground (`Ledger/` & `UnitTests/`):** Concrete finite models ($\mathbb{P}^2(\mathbb{F}_2)$, $\mathbb{P}^2(\mathbb{F}_3)$, $\mathbb{P}^2(\mathbb{F}_5)$), differential `Plausible` tests (`Realizations == Spec`), active counterexample falsification, and versioned fact cards covering all 4 Ledger categories.
 
 ---
 
@@ -50,26 +52,26 @@ The architecture of `realizations` unifies four traditions:
 └───────────────────────────┘               ▼               └───────────────────────────┘
                       ┌───────────────────────────────────────────┐
                       │              LEAN 4 CORE                  │
-                      │ Pure Init Core (Zero Mathlib, Isolated    │
-                      │   Batteries/Plausible in Tests & Verify)  │
+                      │ Pure Init Core (0 Mathlib, 0 Classical,   │
+                      │   6-Kernel Independent Replay Apex)       │
                       └───────────────────────────────────────────┘
 ```
 
-1. **Syntactic Primacy (Jeremy Avigad):** Formal expressions and derivations are first-class finite data structures; semantic models are deployed instrumentally to establish consistency, syntactic independence, and definitional adequacy.
-2. **Returnability & Concrete Grounding (Semple & Kneebone):** Axiomatic theories must continuously return to concrete realizations to be exercised, checked, and appreciated.
-3. **Verification-Guided Development (AWS Cedar VGD, adapted to axiomatic theories):** Specifications are decoupled from proofs across two complementary seams: (a) model-soundness bridges proving concrete realizations satisfy synthetic axioms (`Proofs/`), and (b) executable touchstone oracles cross-checking algebraic algorithms against exhaustive incidence semantics (`UnitTests/`).
-4. **Minimal TCB & Strict Dependency Isolation:** Zero Mathlib dependency. Core layers (`Theory/`, `Realizations/`, `Proofs/`) target pure Lean 4 `Init`, with `Batteries` (and future `Plausible`) isolated strictly to `UnitTests/` and `Verify/`.
+1. **Syntactic Primacy (Jeremy Avigad):** Formal expressions and derivations are first-class finite data structures; semantic models establish consistency, two-sided syntactic independence, and definitional adequacy.
+2. **Returnability & Concrete Grounding (Semple & Kneebone):** Axiomatic theories continuously return to concrete realizations (`PointCoordinates` / `HomogeneousPoint`) to be exercised, checked, and appreciated.
+3. **Verification-Guided Development (AWS Cedar VGD, adapted to axiomatic theories):** Sovereign `Spec/` is decoupled from `Proofs/` across two complementary seams: (a) differential randomized testing (`Realizations == Spec` in `UnitTests/`), and (b) constructive soundness bridges (`Proofs/`) certifying that realizations satisfy synthetic axioms.
+4. **Minimal TCB, Strict Constructivity & 6-Kernel Consensus:** Zero Mathlib dependency. All 52 core modules (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) target pure Lean 4 `Init`, stay strictly `≤ 100` lines, use **`0 Classical.choice`** (`[propext, Quot.sound]` only), and isolate `Batteries`/`Plausible` strictly to `UnitTests/` and `Verify/`.
 
 ---
 
 ## Layered Architecture & Import DAG
 
-The repository enforces a unidirectional import DAG across five architectural layers (six repository components). Arrows indicate `depends on / imports`:
+The repository enforces a unidirectional import DAG across five architectural layers (seven repository components). Arrows indicate `depends on / imports`:
 
 ```text
 Layer 4:  [ Verify/ ] ──────────────► Theory/, Spec/, Realizations/, Proofs/, Lean, Batteries
                                            ▲      ▲           ▲
-Layer 3:  [ Proofs/ ] ─────────────────────┴──────┴───────────┤
+Layer 3:  [ Proofs/ ] ─────────────────────┴──────┴───────────┤  (Strictly Constructive: 0 Classical.choice)
                                                   │           │
 Layer 2:  [ UnitTests/ ] ─────────────────────────┴───────────┤  (Cedar Differential Seam: Realizations == Spec)
                                                               │
@@ -82,13 +84,13 @@ Layer 0:  [ Ledger/ ]   (CommonMark/YAML empirical corpus; audited against UnitT
 
 | Layer | Directory | Current Files & Scope |
 |:---|:---|:---|
-| **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards across all 4 categories (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `COORD-001`, `IDEAL-001`, all `status: proved`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
+| **0. Fact Ledger** | `Ledger/` | Addressable, versioned geometric truth cards across all 4 schema categories (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `COORD-001`, `IDEAL-001`, all `status: proved`), governed by [`Ledger/SCHEMA.md`](Ledger/SCHEMA.md). |
 | **1a. Theory** | `Theory/` | Coordinate-free synthetic axioms (`Incidence.lean`, `Duality.lean`, `Hierarchy.lean`, `Configurations.lean`, `Desargues.lean`, `Pappus.lean`). Pure `Init` `Prop` laws; zero coordinates, zero `Spec`. |
 | **1b. Spec** | `Spec/` | **Sovereign top-level executable reference spec** (AWS Cedar `Cedar/Spec/` counterpart): coordinate-free `FiniteIncidence`, `FiniteAffineDescent`, `join`/`meet`/`collinear`/`parallel`, `checkProjectivePlane`, and `Configurations.lean` (`checkDesargues`, `checkPappus`, `classifyConicLine`, `conicLineCounts`). Pure `Init`, 0 proofs, `0 noncomputable`. |
-| **1c. Realizations** | `Realizations/` | Fast algebraic coordinate implementations: pure-enum finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), `ProjectivePlane.lean`, proof-free `Canonical.lean`, `AffineChart.lean`, and `Conic.lean` (unit conic & $\mathbb{F}_5$ circular points at infinity). Pure `Init`, 0 proofs, `0 noncomputable`. |
+| **1c. Realizations** | `Realizations/` | Fast algebraic coordinate frame presentations: pure-enum finite fields (`FiniteFields/{Class,F2,F3,F5}.lean`), `PointCoordinates`/`LineCoordinates` & Bruhat/Schubert `allPoints` (`ProjectivePlane.lean`), proof-free `Canonical.lean`, `AffineChart.lean`, and `Conic.lean` (unit conic & $\mathbb{F}_5$ circular points at infinity). Pure `Init`, 0 proofs, `0 noncomputable`. |
 | **2. Unit Tests** | `UnitTests/` | 5-tier DFT executable suites: Tier 1 compile-time `Snapshots.lean`, Tier 2 `Unit/{Fields,Projective,Affine,SpecAndCanonical,Configurations}.lean`, Tier 3 `Plausible` Cedar differential checks (`Realizations == Spec`), zero-discard Desargues/Pappus properties & active falsification, and Tier 4 Ledger-bound `GeometryCases.lean` (8 touchstones). |
-| **3. Proofs** | `Proofs/` | Deductive bridge (`Cedar/Thm/` counterpart) in pure `Init`: purely synthetic `Duality.lean`, `DesarguesDual.lean`, & `AffineDescent.lean`, `SpecSoundness.lean`, certified `F2ProjectivePlane.lean` & `F3ProjectivePlane.lean`, `CounterModels.lean`, `F2AffineDescent.lean`, two-sided Fano independence (`F3Field`..`F3Fano`, `Characteristics.lean`), `Coordinatization.lean` (`COORD-001`), and `IdealConic.lean` (`IDEAL-001`). |
-| **4. Verification** | `Verify/` | Phosphene DFT native audit suite & 6-kernel apex: `Hygiene.lean` (`≤ 100`-line cap & orphan-module barrel audit), `ModuleGraph.lean`, `Lint.lean`, `AxiomAudit.lean`, `Comparator.lean` (contract type/safety parity), 11 frozen `Challenge.lean`/`Solution.lean` contracts, and `scripts/verify_multikernel.sh` (`leanexport` + `lake check --paranoid`). |
+| **3. Proofs** | `Proofs/` | Strictly constructive (`0 Classical.choice`, pure `Init`) deductive bridge (`Cedar/Thm/` counterpart): `Algebra/` (`LawfulField`, `FieldLemmas`, `ofCheckLaws` instances for `F2`/`F3`/`F5`), `Projective/` (`HomogeneousPoint`/`HomogeneousLine`, metric-free `incidencePairing`, `exteriorBracket`, `grassmann_contraction`, `grassmann_plucker_syzygy`, parametric `ProjectivePlane`, complete `fano_iff_characteristic_ne_two`, universal `desargues_of_field` & `pappus_of_field`), purely synthetic `Duality`/`DesarguesDual`/`AffineDescent`, `SpecSoundness`, `CounterModels`, `F2AffineDescent`, `Characteristics`, `Coordinatization`, and `IdealConic`. |
+| **4. Verification** | `Verify/` | Phosphene DFT native audit suite & 6-kernel apex: `Hygiene.lean` (`≤ 100`-line cap & orphan-module barrel completeness), `ModuleGraph.lean`, `Lint.lean`, `AxiomAudit.lean` (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` in `Spec` & `Realizations`), `Comparator.lean` (12 `Prop` contract bindings), 14 frozen `Challenge.lean`/`Solution.lean` contracts, and `scripts/verify_multikernel.sh`. |
 
 ---
 
@@ -112,39 +114,41 @@ In adherence to the Phosphene Open-World Markdown standard, empirical geometric 
 
 ---
 
-## Verification Pipeline (Active vs. Planned)
+## Verification Pipeline & Completed Milestones
 
 ### Active CI Gates (`.github/workflows/ci.yml`)
 
 ```text
 Gate 1: lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
-   │     • Compiles under `warningAsError = true`, `autoImplicit = false`
+   │     • Compiles all 313 build jobs under `warningAsError = true`, `autoImplicit = false`
    │
 Gate 2: Unified 5-Tier Phosphene DFT Pyramid (`lake test`)
-   │     • Tier 1: Hygiene (`<= 100` lines + orphan-module barrel check), ModuleGraph (3-way Layer 1
-   │       disjointness & pure-`Init` core), Batteries Lint, `#guard_msgs` / `fail_if_success` Snapshots
+   │     • Tier 1: Hygiene (`<= 100` lines across all 52 core files + orphan-module barrel audit),
+   │       ModuleGraph (3-way Layer 1 disjointness & pure-`Init` core), Batteries Lint, `#guard_msgs` Snapshots
    │     • Tier 2: Fine-grained Unit & Exhaustive Oracles (`F2`/`F3`/`F5` fields, projective, affine, Spec, configs)
    │     • Tier 3: `Plausible` Cedar differential checks (`Realizations == Spec`), zero-discard Desargues/Pappus
    │       properties (18 suites), and active counterexample falsification (7 suites)
    │     • Tier 4: Ledger-bound geometric touchstones (8 suites covering all 4 Ledger categories)
-   │     • Tier 5: Kernel AxiomAudit (0 forbidden axioms, 0 `noncomputable` in Spec & Realizations),
-   │       `Verify/Comparator.lean` (9 `Prop` contract type/safety bindings), & 11 frozen contracts
+   │     • Tier 5: Strict Constructive AxiomAudit (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` in
+   │       `Spec` & `Realizations`), `Verify/Comparator.lean` (12 `Prop` bindings), & 14 frozen contracts
    │
 Gate 3: Independent 6-Kernel Replay (`bash scripts/verify_multikernel.sh`)
-   │     • Exports transitive closure of all 11 `Verify.Solution` contracts via `leanexport`
+   │     • Exports transitive closure of all 14 `Verify.Solution` contracts via `leanexport` (1,210 decls)
    │     • Replays NDJSON export inside `bwrap` sandbox via `lake check --from-export=... --paranoid`
    │       across 6 kernels: Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`
+   │     • Confirms exact constructive axiom footprint: `propext, Quot.sound` (0 `Classical.choice`)
    │
 Gate 4: Fact Ledger Schema & Lean Binding Audit (`python3 scripts/verify_ledger.py`)
          • Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves all 5 cards'
            `bindings.unit_test` / `bindings.theorem` to actual declarations in Lean source
 ```
 
-### Completed Verification & Deductive Milestones (Test-First Pyramid — [`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
+### Completed Verification & Deductive Milestones ([`docs/TESTING_DFT.md`](docs/TESTING_DFT.md))
 * **Milestone 1 (Pyramid Base — Tiers 1–3):** *Implemented* (`F5`, Tier 1 `Lint` & `Snapshots`, Tier 2 `Unit/*`, Tier 3 `Plausible` `Properties/*` & `Falsification`, unified `lake test`).
-* **Milestone 2 (Top-Level `Spec/` & Certified Soundness Bridge — Tiers 2 → 5):** *Implemented* (sovereign top-level `Spec/`, proof-free `Realizations/Canonical.lean`, `Realizations == Spec` differential tests, `Proofs/SpecSoundness.lean`, certified `ProjectivePlane` instances for $\mathbb{P}^2(\mathbb{F}_2)$ & $\mathbb{P}^2(\mathbb{F}_3)$, `Proofs/CounterModels.lean`, and anti-vacuity `Verify/Challenge.lean` contracts).
-* **Milestone 3 (Synthetic Theorems, Two-Sided Fano Independence & Ledger Promotion — Tiers 4 → 5):** *Implemented* (purely synthetic `dualProjectivePlane` & `playfair_unique_parallel`, `Theory/Configurations.lean`, universal `FanoAxiom` on $\mathbb{P}^2(\mathbb{F}_3)$ via projective Cramer & multilinear `det3`, orphan-module barrel audit, 8 frozen public contracts, and `CHAR-001`/`CHAR-002`/`DESCENT-001` promoted to `proved`).
-* **Milestone 4 (Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex — Tier 5+):** *Implemented* (`Theory/{Desargues,Pappus}.lean`, `Proofs/DesarguesDual.lean`, `Spec/Configurations.lean`, `Realizations/Conic.lean`, `COORD-001`/`IDEAL-001` promoted to `proved`, `Verify/Comparator.lean`, 11 frozen contracts, and 6-kernel independent replay via `scripts/verify_multikernel.sh` & CI Gate 3).
+* **Milestone 2 (Top-Level `Spec/` & Certified Soundness Bridge — Tiers 2 → 5):** *Implemented* (sovereign top-level `Spec/`, proof-free `Realizations/Canonical.lean`, `Realizations == Spec` differential tests, `Proofs/SpecSoundness.lean`, certified `ProjectivePlane` instances, `Proofs/CounterModels.lean`, and anti-vacuity `Verify/Challenge.lean` contracts).
+* **Milestone 3 (Synthetic Theorems, Two-Sided Fano Independence & Ledger Promotion — Tiers 4 → 5):** *Implemented* (purely synthetic `dualProjectivePlane` & `playfair_unique_parallel`, `Theory/Configurations.lean`, orphan-module barrel audit, and `CHAR-001`/`CHAR-002`/`DESCENT-001` promoted to `proved`).
+* **Milestone 4 (Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex — Tier 5+):** *Implemented* (`Theory/{Desargues,Pappus}.lean`, `Proofs/DesarguesDual.lean`, `Spec/Configurations.lean`, `Realizations/Conic.lean`, `COORD-001`/`IDEAL-001` promoted to `proved`, `Verify/Comparator.lean`, and 6-kernel independent replay via `scripts/verify_multikernel.sh` & CI Gate 3).
+* **P1 Redesign (Strictly Constructive Parametric Projective Algebra & Hickey–Tellman Naming — [ADR-009](docs/records/ADR-009-constructive-parametric-projective-algebra.md)):** *Implemented* (`PointCoordinates`/`LineCoordinates` + `HomogeneousPoint`/`HomogeneousLine`, constructive `LawfulField` & Grassmann exterior algebra, parametric `ProjectivePlane` certifying `F2`/`F3`/`F5`, complete `fano_iff_characteristic_ne_two`, universal constructive `desargues_of_field` & `pappus_of_field`, 14 frozen contracts, and strictly `0 Classical.choice` across all 6 independent kernels).
 
 ---
 
@@ -167,7 +171,7 @@ lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTest
 # 3. Run the unified 5-tier Phosphene DFT pyramid (Tiers 1–5)
 lake test
 
-# 4. Run independent 6-kernel replay on all 11 frozen contracts
+# 4. Run independent 6-kernel replay on all 14 frozen contracts
 bash scripts/verify_multikernel.sh              # Linux / CI (bwrap sandboxed)
 bash scripts/verify_multikernel.sh --no-sandbox # macOS local
 
@@ -179,43 +183,53 @@ lake exe RealizationsVerify      # Tiers 1 & 5
 python3 scripts/verify_ledger.py
 ```
 
-### Expected Test Output
+### Expected Test & Multi-Kernel Output
 
 ```text
-=== Realizations UnitTests Runner ===
-Running touchstone suites...
-  ✔ Fano Plane Structure: Exactly 7 points and 7 lines verified
-  ✔ F3 Plane Structure: Exactly 13 points and 13 lines verified (13 points, 13 lines)
-  ✔ CHAR-001: Diagonal points P=[1:1:0], Q=[1:0:1], R=[0:1:1] are collinear on line [1:1:1]
-  ✔ CHAR-002: Diagonal points P=[2:2:0], Q=[1:0:1], R=[0:1:1] are NOT collinear in P²(𝔽₃) (Fano holds)
-  ✔ DESCENT-001: Lines l1=[0:1:0] and l2=[0:1:1] are parallel; meet at ideal point [1:0:0] on H_∞
+==================================================================
+  phosphene/realizations — Unified 5-Tier Phosphene DFT Pyramid
+==================================================================
 
-All touchstones passed successfully (5 checks).
+[Tier 1] Static Hygiene, Orphan Check, ModuleGraph, Lint & Snapshots...
+  ✔ Hygiene `Theory`: audited 6 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `Spec`: audited 4 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `Realizations`: audited 9 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Hygiene `Proofs`: audited 33 files (valid UTF-8, zero control chars, all <= 100 lines).
+  ✔ Barrel Completeness: all 52 core files reachable from root barrels.
+  ✔ ModuleGraph: three-way Layer 1 disjointness & pure-Init core verified.
+  ✔ Batteries Lint & Tier 1 Snapshots: PASSED (compile-time under warningAsError)
 
-=== Realizations Verification Gate (Phosphene DFT) ===
-1. Running Source Hygiene & Micro-Module Budget Audit...
-  ✔ Hygiene `Theory`: audited 3 files (valid UTF-8, zero control chars, all <= 100 lines).
-  ✔ Hygiene `Realizations`: audited 6 files (valid UTF-8, zero control chars, all <= 100 lines).
-  ✔ Hygiene `Proofs`: audited 2 files (valid UTF-8, zero control chars, all <= 100 lines).
-  ✔ Hygiene `UnitTests`: audited 2 files (valid UTF-8, zero control chars).
-  ✔ Hygiene `Verify`: audited 6 files (valid UTF-8, zero control chars).
+[Tiers 2–4] Unit Oracles, Plausible Differential & Falsification, Ledger Touchstones...
+  ✔ Tier 2 Unit: Fields, ProjectivePlane, AffineChart, Spec & Canonical, Configurations & Conic
+  ✔ Tier 3 Plausible: 18 property suites (Realizations == Spec, Fano, Pappus, Desargues) + 7 active falsifications
+  ✔ Tier 4 Touchstones: F2/F3/F5 planes + CHAR-001, CHAR-002, DESCENT-001, COORD-001, IDEAL-001
 
-2. Running Kernel Module Graph & Core Purity Audit...
-  ✔ ModuleGraph (Theory Layer 1a Purity): audited 672 transitive imports.
-  ✔ ModuleGraph (Realizations Layer 1b Purity): audited 675 transitive imports.
-  ✔ ModuleGraph (Proofs Layer 3 Purity): audited 678 transitive imports.
+[Tier 5] Kernel Axiom Audit (0 Classical.choice), Comparator & Public Contracts...
+  ✔ Axiom Audit `Theory`: 101 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Spec`: 107 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Realizations`: 302 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Proofs`: 212 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Axiom Audit `Verify.Solution`: 14 declarations audited (0 forbidden axioms, 0 noncomputable).
+  ✔ Contract Comparator: verified 12 frozen Challenge/Solution theorem bindings (exact type & safety parity).
+  ✔ Contracts 1–14 (Synthetic Duality/Playfair/Desargues, ℙ²(𝔽₂/𝔽₃/𝔽₅), Fano Independence,
+    Universal Desargues & Pappus, COORD-001, IDEAL-001, Cardinality & Parallelism): PASSED
 
-3. Running Kernel Axiom & Computability Audit...
-  ✔ Axiom Audit `Theory`: 90 declarations audited (0 forbidden axioms, 0 noncomputable).
-  ✔ Axiom Audit `Realizations`: 227 declarations audited (0 forbidden axioms, 0 noncomputable).
-  ✔ Axiom Audit `Proofs`: 12 declarations audited (0 forbidden axioms, 0 noncomputable).
-  ✔ Axiom Audit `Verify.Solution`: 2 declarations audited (0 forbidden axioms, 0 noncomputable).
+==================================================================
+  ALL 5 PHOSPHENE DFT TIERS PASSED CLEANLY
+==================================================================
+```
 
-4. Checking Public Verification Contracts (Challenge/Solution)...
-  ✔ Contract 1 (Fano Cardinality): PASSED (kernel-checked theorem)
-  ✔ Contract 2 (Affine Parallelism): PASSED (kernel-checked theorem)
-
-All verification audits and public contracts cleared successfully.
+```text
+=== Replaying NDJSON export across all 6 bundled independent kernels ===
+Lean paranoid kernel accepts the solution
+checked 1210 declarations
+lean4lean kernel accepts the solution
+nanoda kernel accepts the solution
+con-leche: accepted 1209 declarations (--verified)
+con-ron: accepted 1209 declarations (--verified)
+Lean default kernel accepts the solution
+Uses axioms: propext, Quot.sound
+=== ALL 6 INDEPENDENT KERNELS ACCEPTED VERIFY.SOLUTION CLEANLY ===
 ```
 
 ---
@@ -242,6 +256,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
   - **[ADR-006](docs/records/ADR-006-top-level-spec-and-soundness-bridge.md):** Top-Level Sovereign `Spec/` Library & Certified Soundness Bridge.
   - **[ADR-007](docs/records/ADR-007-synthetic-theorems-fano-independence-and-ledger-promotion.md):** Purely Synthetic Duality & Playfair, Two-Sided Fano Independence & Ledger Promotion.
   - **[ADR-008](docs/records/ADR-008-coordinatization-conics-and-multi-kernel-replay.md):** Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex.
+  - **[ADR-009](docs/records/ADR-009-constructive-parametric-projective-algebra.md):** Strictly Constructive Parametric Projective Algebra & Hickey–Tellman Naming (`0 Classical.choice`).
 
 ---
 

@@ -13,9 +13,9 @@ namespace Verify.Audit
 
 open Lean
 
-/-- Explicitly whitelisted standard foundation axioms. -/
+/-- Explicitly whitelisted constructive foundation axioms (strictly `0 Classical.choice`). -/
 def allowedAxioms : List Name :=
-  [``propext, ``Classical.choice, ``Quot.sound]
+  [``propext, ``Quot.sound]
 
 /-- Audits all declarations prefixed by `prefixName` in environment `env`. -/
 def auditDeclarations (env : Environment) (prefixName : Name) :

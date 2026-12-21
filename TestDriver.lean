@@ -34,12 +34,15 @@ def main : IO Unit := do
   checkPropContract "Contract 3 (Synthetic Desargues Duality Involution)" Verify.Solution.dualDesarguesSolution
   checkPropContract "Contract 4 (ℙ²(𝔽₂) Bilinear ProjectivePlane Soundness)" Verify.Solution.f2ProjectivePlaneSolution
   checkPropContract "Contract 5 (ℙ²(𝔽₃) Bilinear ProjectivePlane Soundness)" Verify.Solution.f3ProjectivePlaneSolution
-  checkPropContract "Contract 6 (Raw Point3 F2 Sharpness Obstruction)" Verify.Solution.rawPoint3ObstructionSolution
-  checkPropContract "Contract 7 (Two-Sided Syntactic Independence of Fano)" Verify.Solution.fanoIndependenceSolution
-  checkPropContract "Contract 8 (COORD-001 Pappus Hexagon Witness in ℙ²(𝔽₃))" Verify.Solution.pappusF3WitnessSolution
-  checkPropContract "Contract 9 (IDEAL-001 Conic Circular Points & 6/15/10 Trichotomy)" Verify.Solution.conicIdealTrichotomySolution
-  checkPropContract "Contract 10 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
-  checkPropContract "Contract 11 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
+  checkPropContract "Contract 6 (ℙ²(𝔽₅) Bilinear ProjectivePlane Soundness)" Verify.Solution.f5ProjectivePlaneSolution
+  checkPropContract "Contract 7 (Raw PointCoordinates F2 Sharpness Obstruction)" Verify.Solution.rawPointCoordinatesObstructionSolution
+  checkPropContract "Contract 8 (Two-Sided Syntactic Independence of Fano)" Verify.Solution.fanoIndependenceSolution
+  checkPropContract "Contract 9 (Universal Desargues's Theorem on ℙ²(𝔽₃) & ℙ²(𝔽₅))" Verify.Solution.desarguesUniversalSolution
+  checkPropContract "Contract 10 (Universal Pappus's Theorem on ℙ²(𝔽₃) & ℙ²(𝔽₅))" Verify.Solution.pappusUniversalSolution
+  checkPropContract "Contract 11 (COORD-001 Pappus Hexagon Witness in ℙ²(𝔽₃))" Verify.Solution.pappusF3WitnessSolution
+  checkPropContract "Contract 12 (IDEAL-001 Conic Circular Points & 6/15/10 Trichotomy)" Verify.Solution.conicIdealTrichotomySolution
+  checkPropContract "Contract 13 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
+  checkPropContract "Contract 14 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
   IO.println ""
   IO.println "=================================================================="
   IO.println "  ALL 5 PHOSPHENE DFT TIERS PASSED CLEANLY"

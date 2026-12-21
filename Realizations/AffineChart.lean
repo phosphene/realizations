@@ -23,20 +23,20 @@ namespace AffineChart
 variable {F : Type} [ComputableField F]
 
 /-- The distinguished Line at Infinity H_∞: `[0 : 0 : 1]` representing `z = 0`. -/
-def lineAtInfinity : Line3 F :=
+def lineAtInfinity : LineCoordinates F :=
   { a := 0, b := 0, c := 1 }
 
 /-- Test whether a homogeneous point lies on the line at infinity. -/
-def isAtInfinity (p : Point3 F) : Bool :=
+def isAtInfinity (p : PointCoordinates F) : Bool :=
   ProjectivePlane.incidentBool p (lineAtInfinity (F := F))
 
 /-- Embed an ordinary affine point `(X, Y)` into P²(F) as `[X : Y : 1]`. -/
-def toProjective (p : AffinePoint F) : Point3 F :=
+def toProjective (p : AffinePoint F) : PointCoordinates F :=
   { x := p.X, y := p.Y, z := 1 }
 
 /-- Projective-to-affine descent projection `π : P²(F) ⇢ A²(F)`.
     Returns `some (X, Y)` for ordinary points (`z ≠ 0`), `none` for ideal points (`z = 0`). -/
-def toAffine (p : Point3 F) : Option (AffinePoint F) :=
+def toAffine (p : PointCoordinates F) : Option (AffinePoint F) :=
   if p.z == 0 then
     none
   else
@@ -44,11 +44,11 @@ def toAffine (p : Point3 F) : Option (AffinePoint F) :=
     some { X := p.x * zInv, Y := p.y * zInv }
 
 /-- Affine parallelism test: two lines are parallel iff their projective meet lies on H_∞. -/
-def isParallel (l m : Line3 F) : Bool :=
+def isParallel (l m : LineCoordinates F) : Bool :=
   isAtInfinity (ProjectivePlane.meet l m)
 
 /-- Affine line incidence: `(X, Y)` is incident with `[a : b : c]` iff `a*X + b*Y + c == 0`. -/
-def incidentAffineBool (p : AffinePoint F) (l : Line3 F) : Bool :=
+def incidentAffineBool (p : AffinePoint F) (l : LineCoordinates F) : Bool :=
   ProjectivePlane.incidentBool (toProjective p) l
 
 end AffineChart

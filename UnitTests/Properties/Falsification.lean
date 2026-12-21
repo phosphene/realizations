@@ -18,13 +18,13 @@ open Realizations.ProjectivePlane
 open Realizations.AffineChart
 
 private def isNonDegenerateQuad {F : Type} [ComputableField F]
-    (a b c d : Point3 F) : Bool :=
+    (a b c d : PointCoordinates F) : Bool :=
   [a, b, c, d].eraseDups.length == 4 &&
   !collinearBool a b c && !collinearBool a b d &&
   !collinearBool a c d && !collinearBool b c d
 
 private def diagonalsNonCollinear {F : Type} [ComputableField F]
-    (a b c d : Point3 F) : Bool :=
+    (a b c d : PointCoordinates F) : Bool :=
   let p := meet (join a b) (join c d)
   let q := meet (join a c) (join b d)
   let r := meet (join a d) (join b c)
@@ -32,13 +32,13 @@ private def diagonalsNonCollinear {F : Type} [ComputableField F]
 
 /-- Runs all Tier 3 negative / counterexample falsification tests. -/
 def runFalsificationTests : IO Unit := do
-  -- 1. Raw Point3 includes the zero triple ⟨0,0,0⟩ (motivates canonical carrier in Milestone 2)
-  assertFalsified "Raw Point3 F2 contains zero triple"
-    (∀ p : Point3 F2, isNonZero p = true)
+  -- 1. Raw PointCoordinates includes the zero triple ⟨0,0,0⟩ (motivates canonical carrier in Milestone 2)
+  assertFalsified "Raw PointCoordinates F2 contains zero triple"
+    (∀ p : PointCoordinates F2, isNonZero p = true)
 
-  -- 2. Distinct raw Point3 F3 triples can normalize to the same projective point (scaling!)
-  assertFalsified "Raw Point3 F3 distinct triples can represent the same projective point"
-    (∀ p q : Point3 F3,
+  -- 2. Distinct raw PointCoordinates F3 triples can normalize to the same projective point (scaling!)
+  assertFalsified "Raw PointCoordinates F3 distinct triples can represent the same projective point"
+    (∀ p q : PointCoordinates F3,
       isNonZero p = true → isNonZero q = true → p ≠ q → normalize p ≠ normalize q)
 
   -- 3. Fano's axiom FAILS in P²(F2) (CHAR-001 syntactic independence witness)
