@@ -40,12 +40,16 @@ Following P1 (`ADR-009`) and the 2D Modularity cleanup, two architectural tensio
 * Upgraded `Verify/AxiomAudit.lean`, `Verify/ModuleGraph.lean`, `Verify/Hygiene.lean`, and `Verify/Comparator.lean` to pass `importAll := true` so audits inspect full `.olean.private` proof bodies and private imports.
 * Upgraded `Verify/ModuleGraph.lean` to enforce **both** total and **public interface** DAG depth ceilings (`Proofs` public interface DAG depth dropped from `10` → `5`, and `4` for public theorem leaves).
 
-### 3. Cohesive Sizing & Four Legibility Laws
+### 3. Native Lean Trust Harness (Zero Shell Scripts, Zero Python Lean Parsing)
+* Retired `scripts/verify_multikernel.sh` in favor of native compiled `Verify/MultiKernel.lean` (`lake exe RealizationsMultiKernel`), which dynamically discovers every theorem under `Verify.Solution.*` directly from the compiled environment (`importAll := true`)—eliminating hardcoded contract lists and POSIX shell fragility.
+* Added `Verify/LedgerAudit.lean` inside `lake test` (`TestDriver.lean` & `Verify/Main.lean`) to kernel-resolve `Ledger/facts/*.md` `bindings.theorem` and `bindings.unit_test` directly against compiled `Proofs` and `UnitTests` environments (`env.find?`). Stripped all `.lean` regex scanning from `scripts/verify_ledger.py` so Python audits Markdown and YAML frontmatter strictly.
+
+### 4. Cohesive Sizing & Four Legibility Laws
 * Calibrated `Verify/Hygiene.lean`'s hard line ceiling from `100` to `160` lines (retaining `~100` as a soft cohesion guideline) so proofs read cleanly on a static page without cramped semicolon packing.
 * Codified the **Two-Plane Mental Model** (**Thinking Core** vs. **Trust Harness**) and **Four Legibility Laws** (Cold-Read, Plain-Data, Zero-Magic, Returnability-Before-Generality) in `docs/STANDARDS.md` and `README.md`.
 
 ## Empirical Verification
 
-* `lake build` (all 319 jobs under `warningAsError = true`, `autoImplicit = false`) and `lake test` (all 5 Phosphene DFT tiers): **PASSED** (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` in `Spec` & `Realizations`, `Proofs` public DAG depth `5/5`, total `10/10`, 0 internal barrels).
-* `scripts/verify_multikernel.sh`: all **6 independent kernels** (`Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`) accepted `Verify.Solution` (`Uses axioms: propext, Quot.sound`), with a smaller NDJSON export (`124,569` lines vs. `127,599` prior) from eliminating typeclass/existential overhead.
-* **Negative Soundness Mutation Check:** Temporarily injecting `sorry` inside `Proofs/Projective/Desargues.lean`'s `.olean.private` proof body was caught by **both** `Verify.AxiomAudit` (`EXIT 1`, citing `desargues_of_field`, `desargues_f3`, `desargues_f5` via `sorryAx`) **and** `scripts/verify_multikernel.sh` (`EXIT 1`, rejected by `nanoda`, `con-leche`, and `con-ron`), confirming zero blind spots under `.olean.private`.
+* `lake build` (all 326 jobs under `warningAsError = true`, `autoImplicit = false`) and `lake test` (all 5 Phosphene DFT tiers + kernel-resolved Ledger bindings): **PASSED** (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` in `Spec` & `Realizations`, `Proofs` public DAG depth `5/5`, total `10/10`, 0 internal barrels).
+* `lake exe RealizationsMultiKernel --no-sandbox`: dynamically discovered all 14 contracts in `Verify.Solution`; all **6 independent kernels** (`Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`) accepted (`Uses axioms: propext, Quot.sound`), with a smaller NDJSON export (`124,559` lines vs. `127,599` prior) from eliminating typeclass/existential overhead.
+* **Negative Soundness Mutation Check:** Temporarily injecting `sorry` inside `Proofs/Projective/Desargues.lean`'s `.olean.private` proof body was caught by **both** `Verify.AxiomAudit` (`EXIT 1`, citing `desargues_of_field`, `desargues_f3`, `desargues_f5` via `sorryAx`) **and** 6-kernel replay (`EXIT 1`, rejected by `nanoda`, `con-leche`, and `con-ron`), confirming zero blind spots under `.olean.private`.

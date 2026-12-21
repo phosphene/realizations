@@ -42,24 +42,24 @@ jobs:
 
       - name: Gate 1 — Build All Libraries & Executables (-DwarningAsError=true)
         run: |
-          lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
+          lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsMultiKernel RealizationsTestSuite
 
       - name: Gate 2 — Execute Unified 5-Tier Phosphene DFT Pyramid (lake test)
         run: |
           lake test
 
-      - name: Gate 3 — Independent 6-Kernel Replay (leanexport + lake check --paranoid)
+      - name: Gate 3 — Independent 6-Kernel Replay (Native Lean RealizationsMultiKernel)
         run: |
           sudo apt-get update && sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || sudo chmod u+s /usr/bin/bwrap
-          bash scripts/verify_multikernel.sh
+          lake exe RealizationsMultiKernel
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Gate 4 — Fact Ledger Schema & Lean Binding Verification
+      - name: Gate 4 — Fact Ledger Markdown & Frontmatter Schema Verification
         run: |
           pip install pydantic pyyaml
           python3 scripts/verify_ledger.py

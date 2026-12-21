@@ -3,6 +3,7 @@ import Verify.ModuleGraph
 import Verify.Lint
 import Verify.AxiomAudit
 import Verify.Comparator
+import Verify.LedgerAudit
 import Verify.Challenge
 import Verify.Solution
 import UnitTests.Runner
@@ -26,9 +27,10 @@ def main : IO Unit := do
   IO.println ""
   UnitTests.runAll
   IO.println ""
-  IO.println "[Tier 5] Kernel Axiom Audit, Comparator & Public Contracts..."
+  IO.println "[Tier 5] Kernel Axiom Audit, Comparator, Ledger Bindings & Public Contracts..."
   Verify.Audit.runAudit
   Verify.Comparator.runAudit
+  Verify.LedgerAudit.runAudit (checkUnitTests := true)
   checkPropContract "Contract 1 (Purely Synthetic Projective Duality)" Verify.Solution.syntheticDualitySolution
   checkPropContract "Contract 2 (Purely Synthetic Playfair's Axiom)" Verify.Solution.syntheticPlayfairSolution
   checkPropContract "Contract 3 (Synthetic Desargues Duality Involution)" Verify.Solution.dualDesarguesSolution

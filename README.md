@@ -66,16 +66,16 @@ Conceptually, the repository splits into two cleanly separated planes—keeping 
 
 ```bash
 # Build all libraries, test suites, and verification binaries
-lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite
+lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsMultiKernel RealizationsTestSuite
 
-# Run the unified 5-tier Phosphene DFT pyramid (Tiers 1–5)
+# Run the unified 5-tier Phosphene DFT pyramid (Tiers 1–5 + kernel Ledger bindings)
 lake test
 
-# Replay the transitive closure of Verify.Solution across 6 independent kernels
-bash scripts/verify_multikernel.sh              # Linux / CI (bwrap sandboxed)
-bash scripts/verify_multikernel.sh --no-sandbox # macOS local
+# Replay the transitive closure of Verify.Solution across 6 independent kernels (native Lean)
+lake exe RealizationsMultiKernel              # Linux / CI (bwrap sandboxed)
+lake exe RealizationsMultiKernel --no-sandbox # macOS local
 
-# Validate Geometric Fact Ledger schema and Lean symbol bindings
+# Validate Geometric Fact Ledger Markdown & YAML frontmatter schema
 python3 scripts/verify_ledger.py
 ```
 

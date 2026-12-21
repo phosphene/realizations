@@ -2,18 +2,15 @@
 """
 scripts/verify_ledger.py
 
-Automated Invariant Validator for Ledger/facts/*.md (local + CI 1-to-1 parity).
+Markdown & YAML Frontmatter Invariant Validator for Ledger/facts/*.md.
 
-Validates:
-1. Outward Frontmatter: Strict compliance with GeometricFactCard (extra="forbid").
-   Uses `phosphene.core` / `phosphene.frontmatters` / `phosphene.mdrag` when installed,
-   and falls back cleanly to strict Pydantic + PyYAML validation in minimal CI runners.
-2. Inward CommonMark Structure: Presence of Hot Lookup Table and numbered narrative sections.
-3. Lifecycle Invariants & Real Lean Symbol Resolution:
-   - 'formalized_test' requires bindings.unit_test to resolve to a real declaration in Lean.
-   - 'proved' requires both bindings.unit_test and bindings.theorem to resolve in Lean.
-   - Valid category: characteristic | hierarchy_descent | ideal_element | coordinatization.
-   - Valid status: collected | minimized | formalized_test | proved.
+Scope boundary (strict Lean-first DFT discipline):
+- This validator audits ONLY Markdown/YAML invariants (frontmatter schema with
+  `extra="forbid"`, Phosphene `FrontmatterManager` / `MarkdownEngine` AST when installed,
+  Hot Lookup Table, and CommonMark structure).
+- It intentionally NEVER parses or regex-scans `.lean` files. Real Lean symbol resolution
+  for `bindings.theorem` and `bindings.unit_test` is performed natively against compiled
+  Lean `Environment`s by `Verify/LedgerAudit.lean` inside `lake test`.
 """
 
 from __future__ import annotations
@@ -106,40 +103,6 @@ def parse_frontmatter(text: str) -> Tuple[GeometricFactCard, str]:
     return card, m.group(2)
 
 
-def lean_symbol_exists(repo_root: Path, fqn: str, expected_root: str) -> Tuple[bool, str]:
-    """Verify that a fully-qualified Lean declaration name resolves to a real declaration."""
-    parts = [p.strip() for p in fqn.split(".") if p.strip()]
-    if len(parts) < 2:
-        return False, f"binding '{fqn}' must be a fully-qualified Lean name (e.g. {expected_root}.Mod.ident)"
-    if parts[0] != expected_root:
-        return False, f"binding '{fqn}' must reside under `{expected_root}.*`"
-
-    decl_name = parts[-1]
-    ns_prefix = ".".join(parts[:-1])
-    decl_pat = re.compile(
-        rf"^\s*(?:private\s+|protected\s+)?(?:def|theorem|lemma|abbrev|instance)\s+{re.escape(decl_name)}\b",
-        re.MULTILINE,
-    )
-
-    # 1. Direct module path lookup (e.g. UnitTests.GeometryCases.foo -> UnitTests/GeometryCases.lean)
-    direct_path = repo_root.joinpath(*parts[:-1]).with_suffix(".lean")
-    if direct_path.exists():
-        src = direct_path.read_text(encoding="utf-8")
-        if decl_pat.search(src):
-            return True, str(direct_path.relative_to(repo_root))
-
-    # 2. Fallback: scan <expected_root>/**/*.lean for matching namespace + declaration
-    root_dir = repo_root / expected_root
-    if root_dir.exists():
-        ns_pat = re.compile(rf"^\s*namespace\s+{re.escape(ns_prefix)}\b", re.MULTILINE)
-        for lean_file in sorted(root_dir.rglob("*.lean")):
-            src = lean_file.read_text(encoding="utf-8")
-            if ns_pat.search(src) and decl_pat.search(src):
-                return True, str(lean_file.relative_to(repo_root))
-
-    return False, f"could not resolve Lean declaration `{fqn}` under `{expected_root}/`"
-
-
 def verify_card(card_path: Path, repo_root: Path) -> List[str]:
     errors: List[str] = []
     rel_path = card_path.relative_to(repo_root)
@@ -154,26 +117,15 @@ def verify_card(card_path: Path, repo_root: Path) -> List[str]:
     except Exception as e:
         return [f"{rel_path}: Frontmatter/Schema validation failed: {e}"]
 
-    # Lifecycle & Lean symbol resolution checks
-    if card.status in ("formalized_test", "proved"):
-        if not card.bindings.unit_test:
-            errors.append(
-                f"{rel_path}: status '{card.status}' requires non-empty bindings.unit_test"
-            )
-        else:
-            ok, detail = lean_symbol_exists(repo_root, card.bindings.unit_test, "UnitTests")
-            if not ok:
-                errors.append(f"{rel_path}: {detail}")
-
-    if card.status == "proved":
-        if not card.bindings.theorem:
-            errors.append(
-                f"{rel_path}: status 'proved' requires non-empty bindings.theorem"
-            )
-        else:
-            ok, detail = lean_symbol_exists(repo_root, card.bindings.theorem, "Proofs")
-            if not ok:
-                errors.append(f"{rel_path}: {detail}")
+    # Pure schema presence checks (actual Lean resolution lives in Verify/LedgerAudit.lean)
+    if card.status in ("formalized_test", "proved") and not card.bindings.unit_test:
+        errors.append(
+            f"{rel_path}: status '{card.status}' requires non-empty bindings.unit_test"
+        )
+    if card.status == "proved" and not card.bindings.theorem:
+        errors.append(
+            f"{rel_path}: status 'proved' requires non-empty bindings.theorem"
+        )
 
     # Optional Phosphene MarkdownEngine AST validation when installed
     if HAS_PHOSPHENE:
@@ -228,7 +180,7 @@ def main() -> int:
             print(f"  ✖ {err}")
         return 1
 
-    print("\nLedger Verification PASSED: All fact cards satisfy schema, AST, and Lean binding invariants.")
+    print("\nLedger Markdown Verification PASSED: All fact cards satisfy schema and CommonMark invariants.")
     return 0
 
 
