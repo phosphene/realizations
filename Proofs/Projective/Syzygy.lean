@@ -1,6 +1,11 @@
-import Proofs.Projective.Exterior
+module
+
+public import Proofs.Projective.Exterior
+public import Proofs.Projective.CanonicalProps
+import Proofs.Algebra.FieldLemmas
 import Proofs.Projective.Contraction
-import Proofs.Projective.CanonicalProps
+
+public section
 
 /-!
 # Proofs.Projective.Syzygy (Layer 3 — Proportionality & Grassmann–Plücker Syzygy)

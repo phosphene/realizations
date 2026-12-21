@@ -1,5 +1,13 @@
-import Theory.Incidence
+module
+
+public import Theory.Incidence
+public import Proofs.Projective.Exterior
+public import Proofs.Projective.CanonicalProps
+import Proofs.Algebra.FieldLemmas
+import Proofs.Projective.Contraction
 import Proofs.Projective.Syzygy
+
+public section
 
 /-!
 # Proofs.Projective.Collinear (Layer 3 — Constructive Join Uniqueness & Collinearity Lemmas)
@@ -53,6 +61,24 @@ theorem exteriorBracket_eq_zero_of_incident {a b c : HomogeneousPoint F} {l : Ho
     rw [hjl, incidencePairing_scale_dual,
         show dualPoint (dualLine l.val) = l.val from rfl,
         (incidentBool_eq_true_iff _ _).mp hc, mul_zero]
+
+theorem exteriorBracket_ne_zero_of_not_collinear {a b c : HomogeneousPoint F} (hab : a ≠ b)
+    (hNot : ¬ (homogeneousIncidence F).collinear a b c) :
+    exteriorBracket a.val b.val c.val ≠ 0 := fun hZero => by
+  have hjne : dualLine (join a.val b.val) ≠ ⟨0, 0, 0⟩ := fun h =>
+    join_ne_zero_of_ne hab (LineCoordinates.ext (congrArg PointCoordinates.x h)
+      (congrArg PointCoordinates.y h) (congrArg PointCoordinates.z h))
+  rcases exists_canonical_of_ne_zero hjne with ⟨lp, s, hs, hEq⟩
+  let l : HomogeneousLine F := dualHomogeneousPoint lp
+  have hToInc : ∀ p : PointCoordinates F, incidencePairing p (join a.val b.val) = 0 →
+      incidentBool p l.val = true := fun p hp => by
+    have hjEq : join a.val b.val = dualPoint (scalePoint lp.val s) :=
+      LineCoordinates.ext (congrArg PointCoordinates.x hEq)
+        (congrArg PointCoordinates.y hEq) (congrArg PointCoordinates.z hEq)
+    rw [hjEq, incidencePairing_scale_dual p lp.val s] at hp
+    exact (incidentBool_eq_true_iff p l.val).mpr ((mul_eq_zero hp).resolve_left hs)
+  exact hNot ⟨l, hToInc a.val (exteriorBracket_self13 a.val b.val),
+                 hToInc b.val (exteriorBracket_self23 b.val a.val), hToInc c.val hZero⟩
 
 theorem unique_join_field (p q : HomogeneousPoint F) (hpq : p ≠ q) :
     ExistsUnique (fun l : HomogeneousLine F =>

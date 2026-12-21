@@ -1,4 +1,9 @@
-import Realizations.FiniteFields.Class
+module
+
+public import Realizations.FiniteFields.Class
+meta import Realizations.FiniteFields.Class
+
+@[expose] public section
 
 /-!
 # Realizations.FiniteFields.F5

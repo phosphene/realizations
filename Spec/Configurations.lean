@@ -1,4 +1,8 @@
-import Spec.Incidence
+module
+
+public import Spec.Incidence
+
+@[expose] public section
 
 /-!
 # Spec.Configurations (Layer 1b — Sovereign Executable Desargues, Pappus & Conic Oracles)

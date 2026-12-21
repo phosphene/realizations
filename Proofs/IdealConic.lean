@@ -1,5 +1,9 @@
-import Spec.Configurations
-import Realizations.Conic
+module
+
+public import Spec.Configurations
+public import Realizations.Conic
+
+@[expose] public section
 
 /-!
 # Proofs.IdealConic (Layer 3 — Certified `IDEAL-001` Circular Points & Line-Conic Trichotomy)

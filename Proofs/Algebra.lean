@@ -1,6 +1,8 @@
-import Proofs.Algebra.LawfulField
-import Proofs.Algebra.FieldLemmas
-import Proofs.Algebra.FiniteFields
+module
+
+public import Proofs.Algebra.LawfulField
+public import Proofs.Algebra.FieldLemmas
+public import Proofs.Algebra.FiniteFields
 
 /-!
 # Proofs.Algebra

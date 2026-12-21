@@ -31,7 +31,7 @@ private def expectedContracts : List (Name × Name) :=
 /-- Runs structural contract comparison between `Verify.Solution` and `Verify.Challenge`. -/
 def runAudit : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `Verify.Solution }] {}
+  let env ← importModules #[{ module := `Verify.Solution, importAll := true }] {}
   for (solName, chalName) in expectedContracts do
     match env.find? solName, env.find? chalName with
     | some (.thmInfo sInfo), some _ =>

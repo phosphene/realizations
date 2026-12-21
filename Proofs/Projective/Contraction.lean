@@ -1,4 +1,9 @@
-import Proofs.Projective.Pairing
+module
+
+public import Proofs.Projective.Pairing
+import Proofs.Algebra.FieldLemmas
+
+public section
 
 /-!
 # Proofs.Projective.Contraction (Layer 3 — Grassmann Interior Contraction & Skew Symmetry)

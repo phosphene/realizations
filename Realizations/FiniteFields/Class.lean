@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # Realizations.FiniteFields.Class
 

@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # Spec.Incidence (Layer 1b — Sovereign Coordinate-Free Executable Incidence Spec)
 

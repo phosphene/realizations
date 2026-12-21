@@ -1,13 +1,19 @@
-import Theory.Hierarchy
+module
+
+public import Theory.Hierarchy
+public import Realizations.FiniteFields.F2
+public import Proofs.Canonical
 import Proofs.F2ProjectivePlane
 import Proofs.AffineDescent
+
+@[expose] public section
 
 /-!
 # Proofs.F2AffineDescent (Layer 3 — Certified `DESCENT-001` Witness in ℙ²(𝔽₂))
 
-Instantiates `Theory.Hierarchy.AffineDescent` on the certified Fano plane `HomogeneousPoint F2`
-with distinguished line at infinity `H_∞ = [0:0:1]`, applies synthetic Playfair's axiom
-and `parallel_disjoint_or_eq`, and formally promotes Ledger card `DESCENT-001` to `proved`.
+Instantiates `Theory.Hierarchy.AffineDescent (homogeneousIncidence F2)` with distinguished
+line at infinity `H_∞ = [0:0:1]`, applies synthetic `parallel_disjoint_or_eq`, and formally
+promotes Ledger card `DESCENT-001` to `proved`.
 -/
 
 namespace Proofs.F2AffineDescent
@@ -22,7 +28,7 @@ open Proofs.F2ProjectivePlane
 def f2IdealLine : HomogeneousLine F2 := ⟨⟨0, 0, 1⟩, by decide⟩
 
 /-- Certified affine descent `A²(𝔽₂) = ℙ²(𝔽₂) \ H_∞`. -/
-def f2AffineDescent : AffineDescent (HomogeneousPoint F2) (HomogeneousLine F2) :=
+def f2AffineDescent : AffineDescent (homogeneousIncidence F2) :=
   { idealLine := f2IdealLine }
 
 /-- Ordinary affine line `l₁ = [0:1:0]` (`y = 0`). -/
@@ -48,11 +54,8 @@ theorem f2_affine_parallel_witness :
     have hVal : f2AffL1.val = f2AffL2.val := congrArg Subtype.val h
     exact absurd hVal (by decide)
   have hPar : f2AffineDescent.parallel f2AffL1 f2AffL2 :=
-    ⟨f2IdealI1,
-     (f2_bilinear_incidence f2IdealI1 f2AffineDescent.idealLine).mpr (by decide),
-     (f2_bilinear_incidence f2IdealI1 f2AffL1.val).mpr (by decide),
-     (f2_bilinear_incidence f2IdealI1 f2AffL2.val).mpr (by decide)⟩
+    ⟨f2IdealI1, by decide, by decide, by decide⟩
   refine ⟨hNe, hPar, fun p ⟨hp1, hp2⟩ => ?_⟩
-  exact hNe (Proofs.AffineDescent.parallel_disjoint_or_eq f2AffineDescent hPar p hp1 hp2)
+  exact hNe (Proofs.AffineDescent.parallel_disjoint_or_eq f2_isProjectivePlane f2AffineDescent hPar p hp1 hp2)
 
 end Proofs.F2AffineDescent

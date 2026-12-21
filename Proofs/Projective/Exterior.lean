@@ -1,4 +1,9 @@
-import Proofs.Projective.Pairing
+module
+
+public import Proofs.Projective.Pairing
+import Proofs.Algebra.FieldLemmas
+
+@[expose] public section
 
 /-!
 # Proofs.Projective.Exterior (Layer 3 — Alternating Trilinear Exterior Bracket)

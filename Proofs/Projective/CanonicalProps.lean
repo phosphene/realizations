@@ -1,5 +1,10 @@
-import Proofs.Projective.Pairing
-import Proofs.Canonical
+module
+
+public import Proofs.Projective.Pairing
+public import Proofs.Canonical
+import Proofs.Algebra.FieldLemmas
+
+public section
 
 /-!
 # Proofs.Projective.CanonicalProps (Layer 3 — Canonical Homogeneous Representatives & Duality)

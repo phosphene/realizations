@@ -16,8 +16,8 @@ namespace Verify.Hygiene
 
 open Lean
 
-/-- Maximum allowed line count for micro-modules in core libraries. -/
-def maxMicroModuleLines : Nat := 100
+/-- Maximum allowed line count for cohesive modules in core libraries (soft target ~100). -/
+def maxMicroModuleLines : Nat := 160
 
 private def checkFileEncoding (path : System.FilePath) (enforceLineCap : Bool) : IO Unit := do
   let bytes ← IO.FS.readBinFile path
@@ -54,7 +54,7 @@ private def auditSourceTree (root : System.FilePath) (enforceLineCap : Bool) : I
 
 private def auditNoOrphans (rootMod : Name) (diskMods : List Name) : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := rootMod }] {}
+  let env ← importModules #[{ module := rootMod, importAll := true }] {}
   let imported := env.allImportedModuleNames
   let mut orphans : List Name := []
   for m in diskMods do

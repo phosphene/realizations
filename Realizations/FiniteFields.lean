@@ -1,7 +1,9 @@
-import Realizations.FiniteFields.Class
-import Realizations.FiniteFields.F2
-import Realizations.FiniteFields.F3
-import Realizations.FiniteFields.F5
+module
+
+public import Realizations.FiniteFields.Class
+public import Realizations.FiniteFields.F2
+public import Realizations.FiniteFields.F3
+public import Realizations.FiniteFields.F5
 
 /-!
 # Realizations.FiniteFields

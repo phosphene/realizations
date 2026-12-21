@@ -52,11 +52,11 @@ private def auditScope (env : Environment) (prefixName : Name)
 def runAudit : IO Unit := do
   initSearchPath (← findSysroot)
   let modules : Array Import := #[
-    { module := `Theory },
-    { module := `Spec },
-    { module := `Realizations },
-    { module := `Proofs },
-    { module := `Verify.Solution }
+    { module := `Theory, importAll := true },
+    { module := `Spec, importAll := true },
+    { module := `Realizations, importAll := true },
+    { module := `Proofs, importAll := true },
+    { module := `Verify.Solution, importAll := true }
   ]
   let env ← importModules modules {}
   auditScope env `Theory false
