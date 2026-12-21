@@ -72,12 +72,17 @@ def F3ProjectivePlaneContract : Prop :=
   ∃ pp : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3),
     ∀ p l, pp.incident p l ↔ incidentBool p.val l.val = true
 
-/-- Contract 6 (Sharpness): Raw unnormalized `PointCoordinates F2` cannot satisfy `ProjectivePlane`. -/
+/-- Contract 6: ℙ²(𝔽₅) forms a `ProjectivePlane` under exact bilinear incidence. -/
+def F5ProjectivePlaneContract : Prop :=
+  ∃ pp : ProjectivePlane (HomogeneousPoint F5) (HomogeneousLine F5),
+    ∀ p l, pp.incident p l ↔ incidentBool p.val l.val = true
+
+/-- Contract 7 (Sharpness): Raw unnormalized `PointCoordinates F2` cannot satisfy `ProjectivePlane`. -/
 def RawPointCoordinatesObstructionContract : Prop :=
   ¬ ∃ pp : ProjectivePlane (PointCoordinates F2) (LineCoordinates F2),
     ∀ p l, pp.incident p l ↔ incidentBool p l = true
 
-/-- Contract 7 (Two-Sided Syntactic Independence): Fano's axiom fails in ℙ²(𝔽₂) and holds
+/-- Contract 8 (Two-Sided Syntactic Independence): Fano's axiom fails in ℙ²(𝔽₂) and holds
     universally in ℙ²(𝔽₃) under exact bilinear incidence. -/
 def FanoIndependenceContract : Prop :=
   ∃ (pp2 : ProjectivePlane (HomogeneousPoint F2) (HomogeneousLine F2))
@@ -87,7 +92,25 @@ def FanoIndependenceContract : Prop :=
     ¬ @FanoAxiom _ _ pp2.toIncidenceStructure ∧
       @FanoAxiom _ _ pp3.toIncidenceStructure
 
-/-- Contract 8 (`COORD-001`): Certified Pappus hexagon witness exists in ℙ²(𝔽₃). -/
+/-- Contract 9 (Universal Desargues): Desargues's theorem holds universally in ℙ²(𝔽₃) and ℙ²(𝔽₅). -/
+def DesarguesUniversalContract : Prop :=
+  ∃ (pp3 : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3))
+    (pp5 : ProjectivePlane (HomogeneousPoint F5) (HomogeneousLine F5)),
+    (∀ p l, pp3.incident p l ↔ incidentBool p.val l.val = true) ∧
+    (∀ p l, pp5.incident p l ↔ incidentBool p.val l.val = true) ∧
+    @DesarguesAxiom _ _ pp3.toIncidenceStructure ∧
+    @DesarguesAxiom _ _ pp5.toIncidenceStructure
+
+/-- Contract 10 (Universal Pappus): Pappus's theorem holds universally in ℙ²(𝔽₃) and ℙ²(𝔽₅). -/
+def PappusUniversalContract : Prop :=
+  ∃ (pp3 : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3))
+    (pp5 : ProjectivePlane (HomogeneousPoint F5) (HomogeneousLine F5)),
+    (∀ p l, pp3.incident p l ↔ incidentBool p.val l.val = true) ∧
+    (∀ p l, pp5.incident p l ↔ incidentBool p.val l.val = true) ∧
+    @PappusAxiom _ _ pp3.toIncidenceStructure ∧
+    @PappusAxiom _ _ pp5.toIncidenceStructure
+
+/-- Contract 11 (`COORD-001`): Certified Pappus hexagon witness exists in ℙ²(𝔽₃). -/
 def PappusF3WitnessContract : Prop :=
   ∃ (pp3 : ProjectivePlane (HomogeneousPoint F3) (HomogeneousLine F3)),
     (∀ p l, pp3.incident p l ↔ incidentBool p.val l.val = true) ∧

@@ -40,6 +40,10 @@ theorem f3ProjectivePlaneSolution : F3ProjectivePlaneContract :=
   ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,
    Proofs.F3ProjectivePlane.f3_bilinear_incidence⟩
 
+theorem f5ProjectivePlaneSolution : F5ProjectivePlaneContract :=
+  ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF5,
+   Proofs.F3ProjectivePlane.f5_bilinear_incidence⟩
+
 theorem rawPointCoordinatesObstructionSolution : RawPointCoordinatesObstructionContract :=
   Proofs.CounterModels.rawPointCoordinatesF2_not_projectivePlane
 
@@ -50,6 +54,22 @@ theorem fanoIndependenceSolution : FanoIndependenceContract :=
    Proofs.F3ProjectivePlane.f3_bilinear_incidence,
    Proofs.Characteristics.fano_axiom_false_f2,
    Proofs.Characteristics.fano_axiom_true_f3⟩
+
+theorem desarguesUniversalSolution : DesarguesUniversalContract :=
+  ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,
+   Proofs.F3ProjectivePlane.instProjectivePlaneF5,
+   Proofs.F3ProjectivePlane.f3_bilinear_incidence,
+   Proofs.F3ProjectivePlane.f5_bilinear_incidence,
+   Proofs.Coordinatization.desargues_f3,
+   Proofs.Coordinatization.desargues_f5⟩
+
+theorem pappusUniversalSolution : PappusUniversalContract :=
+  ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,
+   Proofs.F3ProjectivePlane.instProjectivePlaneF5,
+   Proofs.F3ProjectivePlane.f3_bilinear_incidence,
+   Proofs.F3ProjectivePlane.f5_bilinear_incidence,
+   Proofs.Coordinatization.pappus_f3,
+   Proofs.Coordinatization.pappus_f5⟩
 
 theorem pappusF3WitnessSolution : PappusF3WitnessContract :=
   ⟨Proofs.F3ProjectivePlane.instProjectivePlaneF3,

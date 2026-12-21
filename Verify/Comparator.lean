@@ -18,11 +18,14 @@ private def expectedContracts : List (Name × Name) :=
   [ (`Verify.Solution.syntheticDualitySolution,      `Verify.Challenge.SyntheticDualityContract),
     (`Verify.Solution.syntheticPlayfairSolution,     `Verify.Challenge.SyntheticPlayfairContract),
     (`Verify.Solution.dualDesarguesSolution,         `Verify.Challenge.DualDesarguesInvolutiveContract),
-    (`Verify.Solution.f2ProjectivePlaneSolution,     `Verify.Challenge.F2ProjectivePlaneContract),
-    (`Verify.Solution.f3ProjectivePlaneSolution,     `Verify.Challenge.F3ProjectivePlaneContract),
-    (`Verify.Solution.rawPointCoordinatesObstructionSolution,  `Verify.Challenge.RawPointCoordinatesObstructionContract),
-    (`Verify.Solution.fanoIndependenceSolution,      `Verify.Challenge.FanoIndependenceContract),
-    (`Verify.Solution.pappusF3WitnessSolution,       `Verify.Challenge.PappusF3WitnessContract),
+    (`Verify.Solution.f2ProjectivePlaneSolution,              `Verify.Challenge.F2ProjectivePlaneContract),
+    (`Verify.Solution.f3ProjectivePlaneSolution,              `Verify.Challenge.F3ProjectivePlaneContract),
+    (`Verify.Solution.f5ProjectivePlaneSolution,              `Verify.Challenge.F5ProjectivePlaneContract),
+    (`Verify.Solution.rawPointCoordinatesObstructionSolution, `Verify.Challenge.RawPointCoordinatesObstructionContract),
+    (`Verify.Solution.fanoIndependenceSolution,               `Verify.Challenge.FanoIndependenceContract),
+    (`Verify.Solution.desarguesUniversalSolution,             `Verify.Challenge.DesarguesUniversalContract),
+    (`Verify.Solution.pappusUniversalSolution,                `Verify.Challenge.PappusUniversalContract),
+    (`Verify.Solution.pappusF3WitnessSolution,                `Verify.Challenge.PappusF3WitnessContract),
     (`Verify.Solution.conicIdealTrichotomySolution,  `Verify.Challenge.ConicIdealTrichotomyContract) ]
 
 /-- Runs structural contract comparison between `Verify.Solution` and `Verify.Challenge`. -/

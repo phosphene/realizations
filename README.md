@@ -242,6 +242,7 @@ In accordance with the **Phosphene Hermetic Documentation Standard**, `realizati
   - **[ADR-006](docs/records/ADR-006-top-level-spec-and-soundness-bridge.md):** Top-Level Sovereign `Spec/` Library & Certified Soundness Bridge.
   - **[ADR-007](docs/records/ADR-007-synthetic-theorems-fano-independence-and-ledger-promotion.md):** Purely Synthetic Duality & Playfair, Two-Sided Fano Independence & Ledger Promotion.
   - **[ADR-008](docs/records/ADR-008-coordinatization-conics-and-multi-kernel-replay.md):** Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex.
+  - **[ADR-009](docs/records/ADR-009-constructive-parametric-projective-algebra.md):** Strictly Constructive Parametric Projective Algebra & Hickey–Tellman Naming (`0 Classical.choice`).
 
 ---
 

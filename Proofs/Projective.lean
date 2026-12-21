@@ -8,6 +8,12 @@ import Proofs.Projective.Plane
 import Proofs.Projective.FanoDiagonals
 import Proofs.Projective.FanoCharTwo
 import Proofs.Projective.FanoChar
+import Proofs.Projective.LineBasis
+import Proofs.Projective.DesarguesHelpers
+import Proofs.Projective.DesarguesDegenerate
+import Proofs.Projective.Desargues
+import Proofs.Projective.PappusHelpers
+import Proofs.Projective.Pappus
 
 /-!
 # Proofs.Projective

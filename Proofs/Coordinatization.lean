@@ -1,5 +1,7 @@
 import Theory.Pappus
 import Proofs.F3ProjectivePlane
+import Proofs.Projective.Desargues
+import Proofs.Projective.Pappus
 
 /-!
 # Proofs.Coordinatization (Layer 3 — Certified `COORD-001` Pappus Witness in ℙ²(𝔽₃))
@@ -68,5 +70,21 @@ theorem pappus_f3_witness :
         inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩,
        ⟨lA2B3, lA3B2, by decide, inc3 (by decide), inc3 (by decide), inc3 (by decide),
         inc3 (by decide), inc3 (by decide), inc3 (by decide)⟩⟩
+
+/-- Universal Desargues's Theorem on ℙ²(𝔽₃) (specialized from `desargues_of_field`). -/
+theorem desargues_f3 : Theory.Desargues.DesarguesAxiom (HomogeneousPoint F3) (HomogeneousLine F3) :=
+  Proofs.Projective.desargues_of_field
+
+/-- Universal Desargues's Theorem on ℙ²(𝔽₅) (specialized from `desargues_of_field`). -/
+theorem desargues_f5 : Theory.Desargues.DesarguesAxiom (HomogeneousPoint F5) (HomogeneousLine F5) :=
+  Proofs.Projective.desargues_of_field
+
+/-- Universal Pappus's Hexagon Theorem on ℙ²(𝔽₃) (upgrades `COORD-001` to universal). -/
+theorem pappus_f3 : PappusAxiom (HomogeneousPoint F3) (HomogeneousLine F3) :=
+  Proofs.Projective.pappus_of_field
+
+/-- Universal Pappus's Hexagon Theorem on ℙ²(𝔽₅) (specialized from `pappus_of_field`). -/
+theorem pappus_f5 : PappusAxiom (HomogeneousPoint F5) (HomogeneousLine F5) :=
+  Proofs.Projective.pappus_of_field
 
 end Proofs.Coordinatization
