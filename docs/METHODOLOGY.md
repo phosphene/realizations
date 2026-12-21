@@ -3,7 +3,7 @@ uri: realizations.docs/methodology
 title: "Methodological Foundation: Jeremy Avigad, Semple and Kneebone, AWS Cedar, and realizations"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-19
+updated: 2026-12-21
 tags:
   - formal-logic
   - lean4
@@ -21,7 +21,7 @@ This document establishes the formal methodological foundation uniting four dist
 1. **Jeremy Avigad's Syntactic Philosophy of Formal Logic:** Syntactic primacy, expressions as algorithmic data, and the instrumental subordination of semantics.
 2. **J. G. Semple and G. T. Kneebone's Projective Geometry:** Returnable geometric realizations, Descartes's structure-reflecting label systems, and the precedence of geometrical content over algebraic phraseology.
 3. **AWS Cedar's Verification-Guided Development (VGD):** Strict specification-proof decoupling, executable unit testing gates, and regression witnesses—adapted here from executable policy specs to axiomatic mathematical theories.
-4. **The `realizations` Core Environment:** A minimal Lean 4 core workspace (pure `Init` in `Theory/`, `Realizations/`, and `Proofs/`; `Batteries` and future `Plausible` isolated strictly to `UnitTests/` and `Verify/`) paired with kernel axiom audits and planned independent multi-kernel replay.
+4. **The `realizations` Core Environment:** A minimal Lean 4 core workspace (pure `Init` across `Theory/`, `Spec/`, `Realizations/`, and `Proofs/`; `Batteries` and `Plausible` isolated strictly to `UnitTests/` and `Verify/`) governed by a mechanized 2D Modularity Law, strictly constructive proofs (`0 Classical.choice`), kernel axiom audits, and 6-kernel independent replay.
 
 ---
 
@@ -215,37 +215,86 @@ Let $\Sigma_{\mathrm{Theory}}$ denote the synthetic axioms in `Theory/`, let $\m
 1. **Deductive Model-Soundness Seam (`Proofs/`):** Prove that the concrete computable model satisfies the synthetic axioms:
    $$\vdash_{\mathcal{R}} \mathcal{M}_0 \models \Sigma_{\mathrm{Theory}},$$
    certifying consistency and syntactic independence (e.g., $\mathbb{P}^2(\mathbb{F}_2) \models \Sigma_{\mathrm{Proj}} \land \neg\varphi_{\mathrm{Fano}}$ vs. $\mathbb{P}^2(\mathbb{F}_3) \models \Sigma_{\mathrm{Proj}} \land \varphi_{\mathrm{Fano}}$).
-2. **Executable Oracle & Cross-Checking Seam (`UnitTests/` + planned `Plausible`):** For concrete instances $i \in \mathcal{I}$ on finite realizations $\mathcal{M}_0$, verify agreement between fast algebraic coordinate algorithms and exhaustive relational incidence semantics:
-   $$\mathrm{Alg}_{\mathcal{M}_0}(i) = \mathrm{Rel}_{\mathcal{M}_0}(i),$$
-   capturing any discrepancy or characteristic bifurcation $i^*$ as a permanent regression witness in `Ledger/facts/` and `UnitTests/GeometryCases.lean`. (If an external coordinate engine or additional realization is added later, this exact seam extends naturally to `cedar-drt`-style differential testing across realizations.)
+2. **Executable Oracle & Differential Seam (`Spec/` + `UnitTests/` with `Plausible`):** For concrete instances $i \in \mathcal{I}$ on finite realizations $\mathcal{M}_0$, verify agreement between fast algebraic coordinate algorithms in `Realizations/` and the sovereign coordinate-free reference semantics in top-level `Spec/`:
+   $$\mathrm{Alg}_{\mathcal{M}_0}(i) = \mathrm{Eval}_{\mathrm{Spec}}(i),$$
+   capturing any discrepancy or characteristic bifurcation $i^*$ as a permanent regression witness in `Ledger/facts/` and `UnitTests/GeometryCases.lean`. (As additional realizations—such as $\mathbb{Q}$, $\mathbb{H}_{\mathbb{Q}}$, or the Moulton plane—are added, this exact seam generalizes naturally to multi-axis differential testing across realizations.)
 
 #### Natural Language Gloss
-AWS Cedar proved in production systems engineering the exact law that Semple and Kneebone practiced in projective geometry: you cannot safely climb upward into pure formal proofs without continuously returning to concrete execution to touch and test your definitions. Because `Theory/` defines an axiomatic class rather than a single evaluator, `realizations` splits Cedar's loop cleanly into two seams: executable unit tests verify that our coordinate algorithms match incidence behavior on finite planes, and formal proofs certify that those concrete models genuinely satisfy the synthetic axioms.
+AWS Cedar proved in production systems engineering the exact law that Semple and Kneebone practiced in projective geometry: you cannot safely climb upward into pure formal proofs without continuously returning to concrete execution to touch and test your definitions. Because `Theory/` defines an axiomatic class rather than a single evaluator, `realizations` splits Cedar's loop cleanly into two seams: executable unit and `Plausible` differential tests verify that our fast coordinate algorithms match the sovereign `Spec/` oracle on finite planes, and constructive proofs certify that those concrete models genuinely satisfy the synthetic axioms.
 
-*(Separately from Cedar VGD, `Verify/` adds a complementary trust-hardening layer: frozen `Challenge`/`Solution` contracts, in-tree axiom auditing today, and planned independent multi-kernel replay via `lake comparator`, `lean4export`, `nanoda`, and `lean4lean` in Phase 3.)*
+*(Separately from Cedar VGD, `Verify/` adds a complementary trust-hardening layer: frozen `Challenge`/`Solution` contracts, `Verify/Comparator.lean`, strictly constructive in-tree axiom auditing `[propext, Quot.sound]`, and 6-kernel independent replay via `leanexport` and `lake check --from-export=... --paranoid`.)*
 
 ---
 
-## 4. Architectural Convergence in `realizations`
+## 4. Dependent Type Theory as Architectural Firewall (Curry–Howard Meets Kneebone)
+
+Kneebone observes that mathematics is *"fundamentally the study of structure"* and contrasts synthetic reasoning—arguing directly about entities and their mutual relations—with analytical reasoning grounded in coordinates. Under the **Curry–Howard correspondence** (treating propositions as types and proofs as terms inhabiting them), that philosophical distinction converts directly into **module architecture** in dependent type theory—and pushing that insight from a pedagogical sketch to an engineered verification repository surfaces four sharper structural laws.
+
+### 4.1 Parametricity as Coordinate Independence (*and* `class` vs. Bundled `structure`)
+
+Declaring abstract carrier types `Point` and `Line` alongside a bare relation `incident : Point → Line → Prop` enforces Kneebone's maxim—*"we are under no logical compulsion to introduce a coordinate system at all"*—mechanically via type-level **parametricity**: the Lean 4 kernel rejects any proof that sneaks in a Pythagorean norm, a basis ordering, or an underlying coordinate tuple.
+
+#### Formalization
+A purely synthetic derivation has the polymorphic type
+$$\forall\, (\mathrm{Point}\;\mathrm{Line} : \mathrm{Type}),\; [\mathcal{P} : \mathrm{ProjectivePlane}\;\mathrm{Point}\;\mathrm{Line}] \longrightarrow \varphi(\mathrm{Point}, \mathrm{Line}, \mathcal{P}).$$
+Because `Point` and `Line` are abstract type variables with no elimination rules beyond `ProjectivePlane`, no coordinate-dependent term can typecheck. However, Lean 4 distinguishes two ways to package $\mathcal{P}$:
+1. **Unbundled typeclass (`class ProjectivePlane Point Line`):** Assumes global coherence—at most one canonical geometry per pair of carrier types. Sufficient for isolated planes, but strained whenever two distinct geometries share a carrier (e.g., the non-Desarguesian Moulton plane and the Euclidean plane on $\mathbb{Q}^2$) or whenever `Point = Line` (self-dual correlations and polarities).
+2. **Bundled first-class structure (`structure IncidencePlane`):** Packages `(Point, Line, incident)` as a value so multiple geometries coexist cleanly on the same carrier and morphisms (collineations, dualities, polarities) become ordinary typed functions between structures.
+
+#### Natural Language Gloss
+Parametricity turns coordinate-free discipline from a gentleman's agreement into a compiler-enforced firewall. Yet "class" and "structure" are not interchangeable in Lean 4: treating a geometry as a first-class bundled structure becomes essential as soon as multiple planes inhabit the same point set or self-dual polarities identify points with lines.
+
+---
+
+### 4.2 Relative Consistency, the $\mathbb{F}_2$ Shortcut, and the Separating Model Spectrum
+
+An uninstantiated `Prop` interface in Lean 4 leaves open the possibility that its axioms contradict one another or admit only empty/degenerate models. Supplying a concrete finite realization simultaneously delivers the grounding that *"alone can give body to the abstract formalism"* and constructs a **relative consistency witness** ($\Sigma \nvdash \bot$).
+
+Over $\mathbb{F}_2$ (`Bool` with `xor` and `&&`), $1$ is the sole nonzero scalar ($\mathbb{F}_2^\times = \{1\}$), so homogeneous ratios require **zero quotienting**: the 7-point, 7-line Fano plane $\mathrm{PG}(2, 2)$ gives an immediate, frictionless entry-level consistency witness.
+
+#### Formalization (Why One Background Model Is Never Enough)
+The very elegance of $\mathbb{F}_2^\times = \{1\}$ conceals two defining phenomena of projective geometry if $\mathrm{PG}(2,2)$ is taken as the sole realization:
+1. **Hidden Homogeneity:** Over $\mathbb{F}_2$, raw non-zero triples (`PointCoordinates`) coincide one-to-one with projective rays (`HomogeneousPoint`); scaling collisions (`[1:1:0] = [2:2:0]`) first appear at $\mathbb{F}_3$.
+2. **Characteristic-2 Degeneracy:** Because $1 + 1 = 0$ in $\mathbb{F}_2$, $\mathrm{PG}(2,2)$ violates Fano's axiom (diagonal points of complete quadrangles are collinear), making it a characteristic-2 exception rather than a generic representative.
+
+Adequacy therefore requires both **negative obstruction counter-models** (`Proofs/CounterModels.lean`, proving naive representations such as raw `PointCoordinates` fail `ProjectivePlane`) and a **separating model spectrum** witnessing every strict inclusion in the geometric hierarchy:
+$$\mathrm{PG}(2,2)\;(\neg\mathrm{Fano}) \;\;|\;\; \mathbb{P}^2(\mathbb{F}_3),\,\mathbb{P}^2(\mathbb{F}_5)\;(\mathrm{Fano} + \mathrm{Pappus} + \mathrm{conics}) \;\;|\;\; \mathbb{P}^2(\mathbb{Q}),\;\mathbb{P}^2(\mathbb{H}_{\mathbb{Q}}),\;\mathrm{Moulton}.$$
+
+#### Natural Language Gloss
+$\mathrm{PG}(2,2)$ is a gem for getting off the ground because trivial scaling eliminates quotienting—but stopping there would teach your intuition from a characteristic-2 exception that hides projective equivalence classes. Pairing $\mathbb{F}_2$ with odd-characteristic fields, negative counter-models, and (in future phases) infinite, non-commutative, and non-Desarguesian planes turns isolated witnesses into a complete diagnostic spectrum.
+
+---
+
+### 4.3 `Bool`–`Prop` Reflection (`decide`), Its Complexity Cliff, and Modular Separation
+
+Kernel-level `Bool`–`Prop` reflection (`decide`) recaptures both revolutions Kneebone traces in Chapter I—empirical surveying and rational deduction—inside one repository. At engineering scale, however, two boundaries govern how reflection must be deployed:
+
+1. **Never Collapse Layers into One Module:** Combining synthetic axioms, executable oracle semantics, fast algebraic coordinates, and proofs in a single file destroys AWS Cedar's differential seam (`Realizations == Spec`), breaks Layer-1 three-way disjointness (`Theory/` ⊥ `Spec/` ⊥ `Realizations/`), and couples every implementation edit to proof rebuilds. Our **2D Modularity Law** (`≤ 100` lines/file × per-library DAG depth ceilings × zero internal barrel imports) preserves shallow, auditable context for humans and agents alike.
+2. **Respect the $O(q^4)$ Kernel `decide` Cliff:** Kernel reduction via `decide` excels for bounded algebraic tables (`LawfulField.ofCheckLaws` over $q^3$ triples in $\mathbb{F}_2, \mathbb{F}_3, \mathbb{F}_5$) and individual configuration touchstones (`COORD-001`, `IDEAL-001`), but explodes on universal $4$-point incidence theorems ($7^4 = 2{,}401$ in $\mathbb{F}_2$, $13^4 = 28{,}561$ in $\mathbb{F}_3$, $31^4 = 923{,}521$ in $\mathbb{F}_5$). Universal theorems (`ProjectivePlane`, `Fano ↔ char ≠ 2`, `Desargues`, `Pappus`) are therefore proved **once, parametrically and constructively** (`0 Classical.choice`) via Grassmann exterior algebra over any `[LawfulField F]`, while `Spec/` and `Plausible` carry the fast executable differential checks.
+
+---
+
+## 5. Architectural Convergence in `realizations`
 
 Every directory and workflow gate in `realizations` is the direct structural realization of this synthesis:
 
-* **`Theory/` (Primary Syntactic Language & Thoroughgoing Geometry):** Pure synthetic expressions $\mathrm{Def}(\mathcal{L})$ and $\mathrm{Form}(\mathcal{L})$ on pure Lean 4 `Init` (zero external deps). Coordinate-free, metric-free, enforcing von Staudt, Steiner, and Reye.
-* **`Realizations/` (Returnable Testing Grounds & Structure-Reflecting Data):** Descartes's homogeneous coordinate labels $[x : y : z]$ over finite fields $\mathbb{F}_q$ in `Type` on pure Lean 4 `Init`. Finite syntactic data acted on by algorithms, serving instrumentally to illuminate `Theory/`.
-* **`UnitTests/` (The Cedar Touch-and-Test Returnability Gate):** Native executable `lake exe RealizationsUnitTests` cross-checking coordinate algorithms against incidence behavior and validating fact-card witnesses before general theorem-proving begins (`Batteries` and future `Plausible` isolated here).
+* **`Theory/` (Primary Syntactic Language & Thoroughgoing Geometry):** Pure synthetic expressions $\mathrm{Def}(\mathcal{L})$ and $\mathrm{Form}(\mathcal{L})$ on pure Lean 4 `Init` (zero external deps, DAG depth `≤ 1`). Coordinate-free, metric-free, enforcing von Staudt, Steiner, and Reye.
+* **`Spec/` (Sovereign Executable Reference Semantics):** Top-level, coordinate-free, proof-free `Type` operational semantics (`FiniteIncidence`, `FiniteAffineDescent`, `Configurations`) on pure Lean 4 `Init` (`0 noncomputable`, DAG depth `≤ 1`)—the exact AWS Cedar `Cedar/Spec/` counterpart.
+* **`Realizations/` (Returnable Testing Grounds & Structure-Reflecting Data):** Descartes's homogeneous coordinate frame labels (`PointCoordinates`, `LineCoordinates`) over finite fields $\mathbb{F}_q$ in `Type` on pure Lean 4 `Init` (`0 noncomputable`, DAG depth `≤ 3`). Finite syntactic data acted on by algorithms, serving instrumentally to illuminate `Theory/`.
+* **`UnitTests/` (The Cedar Touch-and-Test Returnability Gate):** Native executable `lake exe RealizationsUnitTests` cross-checking `Realizations == Spec` via `Plausible`, running active counterexample falsification, and validating fact-card witnesses (`Batteries` and `Plausible` isolated here).
 * **`Ledger/` (Semantic Witnesses Illuminating Syntactic Independence):** Structured fact cards (`Ledger/SCHEMA.md`) recording concrete witnesses across four categories:
   1. `characteristic`: $\mathbb{P}^2(\mathbb{F}_2) \models \Sigma_{\mathrm{Incidence}} \land \neg \varphi_{\mathrm{Fano}} \implies \Sigma_{\mathrm{Incidence}} \nvdash_{\mathcal{R}} \varphi_{\mathrm{Fano}}$.
   2. `hierarchy_descent`: Distinguishing $H_\infty : z = 0$ to descend to affine $\mathbb{A}^2$.
   3. `coordinatization`: Division rings vs. fields proving independence of Pappus from Desargues.
   4. `ideal_element`: Algebraic elimination of secant/tangent/complex case-splits.
-* **`Proofs/` & `Verify/` (Deductive Bridge & Auditable Verification Seal):** Pure-`Init` derivations $\Sigma \vdash_{\mathcal{R}} \varphi$ in `Proofs/`, paired with `Verify/` freezing both synthetic and realization-soundness contracts (`Challenge.lean` / `Solution.lean`), enforcing strict axiom whitelisting (`propext`, `Quot.sound`, `Classical.choice`) in-tree today, and targeting sandboxed `lake comparator` + independent multi-kernel replay (`lean4export` $\to$ Lean C++ paranoid kernel, `nanoda`, `lean4lean`) in Phase 3.
+* **`Proofs/` & `Verify/` (Constructive Deductive Bridge & 6-Kernel Verification Seal):** Pure-`Init`, strictly constructive derivations $\Sigma \vdash_{\mathcal{R}} \varphi$ in `Proofs/` (`0 Classical.choice`, Grassmann exterior algebra, parametric `ProjectivePlane`/Fano/Desargues/Pappus, purely synthetic duality & Playfair), paired with `Verify/` freezing 14 `Challenge`/`Solution` contracts (`Verify/Comparator.lean`), enforcing the 2D Modularity Law (`Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`), strict constructive axiom whitelisting (`[propext, Quot.sound]`), and 6-kernel independent replay (`scripts/verify_multikernel.sh`: Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
 
 ---
 
-## 5. Summary of Methodological Invariants
+## 6. Summary of Methodological Invariants
 
 1. **Syntactic Primacy with Semantic Illumination (Avigad):** Formal expressions, rules of proper use, and mechanically verifiable derivations constitute the primary artifact; concrete models are deployed instrumentally to prove consistency, establish syntactic independence, and validate definitional adequacy.
-2. **Operational Returnability (Semple and Kneebone / AWS Cedar):** Formal development never proceeds purely upward in isolation. Every abstract specification must remain returnable to an accessible concrete testing ground (`lake exe RealizationsUnitTests`) to touch, validate, and verify before ascending.
-3. **Precedence of Domain Content Over Phraseology (Semple and Kneebone):** Synthetic geometric interfaces in `Theory/` govern concepts and theorems, preventing coordinate realizations from reducing geometry to borrowed phraseology.
-4. **Minimal Presuppositions via Finite Syntax (Avigad / Semple and Kneebone):** Pure Lean 4 `Init` in core layers (`Theory/`, `Realizations/`, `Proofs/`), explicit axiom whitelisting, and finite homogeneous coordinate representations ensure that strong mathematical assumptions enter only explicitly.
-5. **Algorithmic Multi-Kernel Accountability (Avigad / Complementary Verification Layer):** Proofs are finite syntactic data structures audited in-tree by kernel introspection today and designed for independent cross-kernel replay (`Lean C++`, `nanoda`, `lean4lean`).
+2. **Operational Returnability (Semple and Kneebone / AWS Cedar):** Formal development never proceeds purely upward in isolation. Every abstract specification must remain returnable to an accessible concrete testing ground (`Spec/` + `lake test`) to touch, validate, and verify before ascending.
+3. **Precedence of Domain Content Over Phraseology (Semple and Kneebone / Curry–Howard):** Parametric synthetic interfaces in `Theory/` govern concepts and theorems, preventing coordinate realizations from reducing geometry to borrowed phraseology.
+4. **Minimal Presuppositions via Finite Constructive Syntax (Avigad / Semple and Kneebone):** Pure Lean 4 `Init` in core layers (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`), strict constructive axiom whitelisting (`[propext, Quot.sound]`, `0 Classical.choice`), the **2D Modularity Law**, and finite homogeneous coordinate representations ensure that strong mathematical assumptions enter only explicitly.
+5. **Algorithmic Multi-Kernel Accountability (Avigad / Complementary Verification Layer):** Proofs are finite syntactic data structures audited in-tree by kernel introspection and independently replayed across six proof checkers (`Lean default`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).

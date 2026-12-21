@@ -3,7 +3,7 @@ uri: realizations.docs/index
 title: "Realizations Documentation & Architectural Standards"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-19
+updated: 2026-12-21
 tags:
   - documentation
   - index
@@ -30,9 +30,9 @@ This directory establishes hermetic self-sufficiency of documentation, standards
 - **[Formal Demonstrations: Syntactic Primacy, Semantic Illumination, and Returnable Grounding](demonstrations-and-formalizations.md):**  
   Five concrete technical demonstrations of syntactic independence (`CHAR-001`), operational returnability ($\mathrm{Ret}$), Descartes's algorithmic labels, algebraic elimination of limits ($z = 0$), and the four ledger diagnostic categories.
 - **[System Architecture & Invariant Contracts](ARCHITECTURE.md):**  
-  Five-layer (six-component) module topology, unidirectional import DAG, Option B `Verify/Challenge.lean` scope, pure-`Init` core isolation, and returnability touchstone loops.
+  Five-layer (seven-component) module topology, three-way Layer 1 disjointness (`Theory` ⊥ `Spec` ⊥ `Realizations`), unidirectional import DAG, Option B `Verify/Challenge.lean` scope, pure-`Init` core isolation, and returnability touchstone loops.
 - **[Lean 4 Engineering & DFT Standards](STANDARDS.md):**  
-  Pure `Init` core (zero external deps in `Theory/`, `Realizations/`, `Proofs/`), `Batteries`/`Plausible` isolation in `UnitTests/` & `Verify/`, `≤ 100`-line micro-module cap, derived typeclasses (`DecidableEq`, `Repr`, `Inhabited`), and computational reflection bridges.
+  Pure `Init` core (zero external deps in `Theory/`, `Spec/`, `Realizations/`, `Proofs/`), `Batteries`/`Plausible` isolation in `UnitTests/` & `Verify/`, strictly constructive `[propext, Quot.sound]` axiom budget (`0 Classical.choice`), the **2D Modularity Law** (`≤ 100` lines/file × DAG depth ceilings × zero internal barrel imports), derived typeclasses (`DecidableEq`, `Repr`, `Inhabited`), and computational reflection bridges.
 - **[Synthetic Theory Implementation Plan](THEORY_PLAN.md):**  
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
 
