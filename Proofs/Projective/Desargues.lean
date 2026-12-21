@@ -1,3 +1,7 @@
+import Theory.Desargues
+import Proofs.Projective.MeetScaling
+import Proofs.Projective.LineBasis
+import Proofs.Projective.DesarguesHelpers
 import Proofs.Projective.DesarguesDegenerate
 
 /-!

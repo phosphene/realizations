@@ -1,7 +1,13 @@
 import Proofs.Projective.Plane
 
 /-!
-# Proofs.Projective.LineBasis (Layer 3 — Constructive Collinearity & 2-Point Line Bases)
+# Proofs.Projective.LineBasis (Layer 3 — Constructive 2-Point Projective Line Bases)
+
+Constructive (`0 Classical.choice`) 2-point coordinate decompositions along projective lines
+used in parallel by `Desargues` and `Pappus`:
+- `ray_difference_of_collinear`
+- `ray_diff_of_distinct_rays`
+- `line_coord_of_collinear`
 -/
 
 namespace Proofs.Projective
@@ -10,58 +16,6 @@ open Realizations Realizations.ProjectivePlane Theory.Incidence
 open Proofs.Algebra Proofs.Algebra.LawfulField Proofs.Canonical
 
 variable {F : Type} [ComputableField F] [LawfulField F]
-
-theorem scalePoint_scalePoint (p : PointCoordinates F) (s t : F) :
-    scalePoint (scalePoint p s) t = scalePoint p (t * s) := by
-  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact (LawfulField.mul_assoc _ _ _).symm
-
-theorem scalePoint_one (p : PointCoordinates F) : scalePoint p 1 = p := by
-  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact one_mul _
-
-theorem scalePoint_addPoints (p q : PointCoordinates F) (s : F) :
-    scalePoint (addPoints p q) s = addPoints (scalePoint p s) (scalePoint q s) := by
-  apply PointCoordinates.ext <;> dsimp only [scalePoint, addPoints] <;> exact LawfulField.left_distrib _ _ _
-
-theorem exteriorBracket_subtract_3 (u v w₁ w₂ : PointCoordinates F) :
-    exteriorBracket u v (subtractPoints w₁ w₂) = exteriorBracket u v w₁ - exteriorBracket u v w₂ :=
-  incidencePairing_subtract w₁ w₂ (join u v)
-
-/-- Constructive converse: vanishing `exteriorBracket` implies collinearity (even if `a = b`). -/
-theorem collinear_of_exteriorBracket_eq_zero {a b c : HomogeneousPoint F}
-    (hZero : exteriorBracket a.val b.val c.val = 0) :
-    @collinear (HomogeneousPoint F) (HomogeneousLine F) _ a b c := by
-  if hab : a = b then
-    subst hab
-    if hac : a = c then
-      subst hac
-      if hx : a.val.x = 0 then
-        let alt : HomogeneousPoint F := ⟨⟨1, 0, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := fun h => LawfulField.one_ne_zero ((congrArg (·.val.x) h).symm.trans hx)
-        rcases instProjectivePlane.unique_join a alt hne with ⟨l, ⟨ha, _⟩, _⟩
-        exact ⟨l, ha, ha, ha⟩
-      else
-        let alt : HomogeneousPoint F := ⟨⟨0, 1, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := fun h => hx (congrArg (·.val.x) h)
-        rcases instProjectivePlane.unique_join a alt hne with ⟨l, ⟨ha, _⟩, _⟩
-        exact ⟨l, ha, ha, ha⟩
-    else
-      rcases instProjectivePlane.unique_join a c hac with ⟨l, ⟨ha, hc⟩, _⟩
-      exact ⟨l, ha, ha, hc⟩
-  else
-    have hjne : dualLine (join a.val b.val) ≠ ⟨0, 0, 0⟩ := fun h =>
-      join_ne_zero_of_ne hab (LineCoordinates.ext (congrArg PointCoordinates.x h)
-        (congrArg PointCoordinates.y h) (congrArg PointCoordinates.z h))
-    rcases exists_canonical_of_ne_zero hjne with ⟨lp, s, hs, hEq⟩
-    let l : HomogeneousLine F := dualHomogeneousPoint lp
-    have hToInc : ∀ p : PointCoordinates F, incidencePairing p (join a.val b.val) = 0 →
-        incidentBool p l.val = true := fun p hp => by
-      have hjEq : join a.val b.val = dualPoint (scalePoint lp.val s) :=
-        LineCoordinates.ext (congrArg PointCoordinates.x hEq)
-          (congrArg PointCoordinates.y hEq) (congrArg PointCoordinates.z hEq)
-      rw [hjEq, incidencePairing_scale_dual p lp.val s] at hp
-      exact (incidentBool_eq_true_iff p l.val).mpr ((mul_eq_zero hp).resolve_left hs)
-    exact ⟨l, hToInc a.val (exteriorBracket_self13 a.val b.val),
-              hToInc b.val (exteriorBracket_self23 b.val a.val), hToInc c.val hZero⟩
 
 /-- Given three distinct points `o, u, v` on a line `l` and any point `w ∉ l`, expresses
     `o.val = scalePoint u.val α - scalePoint v.val β` with non-zero scalars `α, β`. -/
@@ -93,5 +47,41 @@ theorem ray_difference_of_collinear {o u v w : HomogeneousPoint F} {l : Homogene
   rw [hZ]; apply PointCoordinates.ext <;> dsimp only [invΔ, subtractPoints, scalePoint, addPoints] <;>
     simp only [zero_mul, LawfulField.add_zero, LawfulField.left_distrib, LawfulField.mul_assoc,
       LawfulField.sub_eq_add_neg, neg_mul, neg_neg]
+
+theorem ray_diff_of_distinct_rays {o u v w : HomogeneousPoint F}
+    {lu lw : HomogeneousLine F} (hou : o ≠ u) (hov : o ≠ v) (huv : u ≠ v)
+    (how : o ≠ w) (hl : lu ≠ lw)
+    (ho : instProjectivePlane.incident o lu) (hu : instProjectivePlane.incident u lu)
+    (hv : instProjectivePlane.incident v lu)
+    (howl : instProjectivePlane.incident o lw) (hw : instProjectivePlane.incident w lw) :
+    ∃ α β : F, α ≠ 0 ∧ β ≠ 0 ∧ o.val = subtractPoints (scalePoint u.val α) (scalePoint v.val β) :=
+  ray_difference_of_collinear hou hov huv ho hu hv fun hwu => by
+    rcases instProjectivePlane.unique_join o w how with ⟨_, _, hU⟩
+    exact hl ((hU lu ⟨ho, hwu⟩).trans (hU lw ⟨howl, hw⟩).symm)
+
+theorem line_coord_of_collinear {o u v w : HomogeneousPoint F} {l : HomogeneousLine F}
+    (hou : o ≠ u) (hov : o ≠ v) (huv : u ≠ v)
+    (ho : instProjectivePlane.incident o l) (hu : instProjectivePlane.incident u l)
+    (hv : instProjectivePlane.incident v l) (hw : ¬ instProjectivePlane.incident w l) :
+    ∃ s x : F, s ≠ 0 ∧ x ≠ 0 ∧ scalePoint v.val s = addPoints u.val (scalePoint o.val x) := by
+  rcases ray_difference_of_collinear hou hov huv ho hu hv hw with ⟨α, β, hα, hβ, hEq⟩
+  let invα := ComputableField.inv α
+  refine ⟨invα * β, -(invα), mul_ne_zero (inv_ne_zero hα) hβ, neg_ne_zero (inv_ne_zero hα), ?_⟩
+  have h1 := congrArg (scalePoint · invα) hEq
+  have solve : ∀ a b c : F, c = a - b → b = a + -c := fun a b c h =>
+    eq_of_sub_eq_zero (by
+      rw [h]; simp only [LawfulField.sub_eq_add_neg, neg_add, neg_neg]
+      have : b + (-a + (a + -b)) = (-a + a) + (b + -b) := by ac_rfl
+      rw [this, neg_add_cancel, LawfulField.add_neg_cancel, LawfulField.add_zero])
+  apply PointCoordinates.ext <;> dsimp only [scalePoint, addPoints]
+  · have hx := congrArg PointCoordinates.x h1; dsimp only [scalePoint, subtractPoints] at hx
+    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hx
+    simpa only [neg_mul] using solve _ _ _ hx
+  · have hy := congrArg PointCoordinates.y h1; dsimp only [scalePoint, subtractPoints] at hy
+    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hy
+    simpa only [neg_mul] using solve _ _ _ hy
+  · have hz := congrArg PointCoordinates.z h1; dsimp only [scalePoint, subtractPoints] at hz
+    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hz
+    simpa only [neg_mul] using solve _ _ _ hz
 
 end Proofs.Projective

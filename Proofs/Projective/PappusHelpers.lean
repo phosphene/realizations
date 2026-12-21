@@ -1,45 +1,18 @@
-import Theory.Pappus
-import Proofs.Projective.LineBasis
-import Proofs.Projective.FanoDiagonals
+import Proofs.Projective.Exterior
 
 /-!
-# Proofs.Projective.PappusHelpers (Layer 3 — Projective Basis Lemmas for Pappus's Theorem)
+# Proofs.Projective.PappusHelpers (Layer 3 — Projective Basis Identities for Pappus)
 
-Constructive (`0 Classical.choice`) projective basis & linear-combination identities used by
+Purely algebraic (`0 Classical.choice`) coordinate linear-combination identities used by
 `Proofs.Projective.Pappus.pappus_of_field` over any `[LawfulField F]`.
 -/
 
 namespace Proofs.Projective
 
-open Realizations Realizations.ProjectivePlane Theory.Incidence Theory.Pappus
-open Proofs.Algebra Proofs.Algebra.LawfulField Proofs.Canonical
+open Realizations Realizations.ProjectivePlane
+open Proofs.Algebra Proofs.Algebra.LawfulField
 
 variable {F : Type} [ComputableField F] [LawfulField F]
-
-theorem line_coord_of_collinear {o u v w : HomogeneousPoint F} {l : HomogeneousLine F}
-    (hou : o ≠ u) (hov : o ≠ v) (huv : u ≠ v)
-    (ho : instProjectivePlane.incident o l) (hu : instProjectivePlane.incident u l)
-    (hv : instProjectivePlane.incident v l) (hw : ¬ instProjectivePlane.incident w l) :
-    ∃ s x : F, s ≠ 0 ∧ x ≠ 0 ∧ scalePoint v.val s = addPoints u.val (scalePoint o.val x) := by
-  rcases ray_difference_of_collinear hou hov huv ho hu hv hw with ⟨α, β, hα, hβ, hEq⟩
-  let invα := ComputableField.inv α
-  refine ⟨invα * β, -(invα), mul_ne_zero (inv_ne_zero hα) hβ, neg_ne_zero (inv_ne_zero hα), ?_⟩
-  have h1 := congrArg (scalePoint · invα) hEq
-  have solve : ∀ a b c : F, c = a - b → b = a + -c := fun a b c h =>
-    eq_of_sub_eq_zero (by
-      rw [h]; simp only [LawfulField.sub_eq_add_neg, neg_add, neg_neg]
-      have : b + (-a + (a + -b)) = (-a + a) + (b + -b) := by ac_rfl
-      rw [this, neg_add_cancel, LawfulField.add_neg_cancel, LawfulField.add_zero])
-  apply PointCoordinates.ext <;> dsimp only [scalePoint, addPoints]
-  · have hx := congrArg PointCoordinates.x h1; dsimp only [scalePoint, subtractPoints] at hx
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hx
-    simpa only [neg_mul] using solve _ _ _ hx
-  · have hy := congrArg PointCoordinates.y h1; dsimp only [scalePoint, subtractPoints] at hy
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hy
-    simpa only [neg_mul] using solve _ _ _ hy
-  · have hz := congrArg PointCoordinates.z h1; dsimp only [scalePoint, subtractPoints] at hz
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hz
-    simpa only [neg_mul] using solve _ _ _ hz
 
 theorem pappus_basis_comb (x y : F) (o a b : PointCoordinates F) :
     addPoints (scalePoint o (x * y)) (addPoints (scalePoint a y) (scalePoint b x)) =

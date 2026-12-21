@@ -1,5 +1,6 @@
 import Proofs.Projective.FanoDiagonals
 import Proofs.Projective.FanoCharTwo
+import Proofs.Projective.MeetScaling
 
 /-!
 # Proofs.Projective.FanoChar (Layer 3 — Complete Two-Sided Fano Characterization)

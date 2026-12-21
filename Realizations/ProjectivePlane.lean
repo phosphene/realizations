@@ -1,4 +1,4 @@
-import Realizations.FiniteFields
+import Realizations.FiniteFields.Class
 
 /-!
 # Realizations.ProjectivePlane

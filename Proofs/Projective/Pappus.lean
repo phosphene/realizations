@@ -1,3 +1,6 @@
+import Theory.Pappus
+import Proofs.Projective.MeetScaling
+import Proofs.Projective.LineBasis
 import Proofs.Projective.PappusHelpers
 
 /-!

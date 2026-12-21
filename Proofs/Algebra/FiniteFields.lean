@@ -1,4 +1,6 @@
-import Realizations.FiniteFields
+import Realizations.FiniteFields.F2
+import Realizations.FiniteFields.F3
+import Realizations.FiniteFields.F5
 import Proofs.Algebra.FieldLemmas
 
 /-!

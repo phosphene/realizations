@@ -1,4 +1,4 @@
-import Proofs.Projective.DesarguesHelpers
+import Proofs.Projective.Plane
 
 /-!
 # Proofs.Projective.DesarguesDegenerate (Layer 3 — Degenerate Center Case for Desargues)

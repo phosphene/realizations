@@ -6,7 +6,8 @@ import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Unit.Configurations
 import UnitTests.Properties.Harness
 import UnitTests.Properties.Generators
-import UnitTests.Properties.GeometryProps
+import UnitTests.Properties.IncidenceProps
+import UnitTests.Properties.AffineAndFanoProps
 import UnitTests.Properties.ConfigurationProps
 import UnitTests.Properties.Falsification
 import UnitTests.GeometryCases

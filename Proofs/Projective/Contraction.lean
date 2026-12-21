@@ -1,4 +1,4 @@
-import Proofs.Projective.Exterior
+import Proofs.Projective.Pairing
 
 /-!
 # Proofs.Projective.Contraction (Layer 3 — Grassmann Interior Contraction & Skew Symmetry)

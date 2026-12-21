@@ -1,21 +1,17 @@
-import Theory.Desargues
-import Proofs.Projective.LineBasis
-import Proofs.Projective.FanoDiagonals
+import Proofs.Projective.Plane
 
 /-!
-# Proofs.Projective.Desargues (Layer 3 — Universal Constructive Desargues's Theorem)
+# Proofs.Projective.DesarguesHelpers (Layer 3 — Side-Line & Vector-Sum Helpers for Desargues)
 
-Proves `DesarguesAxiom (HomogeneousPoint F) (HomogeneousLine F)` constructively
-(`0 Classical.choice`) for EVERY `[LawfulField F]`:
-- Corresponding side lines of perspective triangles are distinct (`side_lines_ne`).
-- Degenerate cases where center `o` equals a vertex resolve immediately on the opposite side.
-- Generic case scales rays so `a₁' - a₂' = b₁' - b₂' = c₁' - c₂' = o`, giving side meets
-  `p' = a₁' - b₁'`, `q' = b₁' - c₁'`, `r' = c₁' - a₁'` with `p' + q' + r' = 0`.
+Constructive (`0 Classical.choice`) helper lemmas for `Proofs.Projective.Desargues`:
+- `side_lines_ne`: corresponding side lines of perspective triangles are distinct.
+- `scale_diff_eq`: `o = a₁ - a₂ = b₁ - b₂ → a₁ - b₁ = a₂ - b₂`.
+- `bracket_sum_zero`: `p + q + r = 0 → exteriorBracket p q r = 0`.
 -/
 
 namespace Proofs.Projective
 
-open Realizations Realizations.ProjectivePlane Theory.Incidence Theory.Desargues
+open Realizations Realizations.ProjectivePlane Theory.Incidence
 open Proofs.Algebra Proofs.Algebra.LawfulField Proofs.Canonical
 
 variable {F : Type} [ComputableField F] [LawfulField F]
@@ -61,37 +57,5 @@ theorem bracket_sum_zero {p q r : PointCoordinates F}
          rw [LawfulField.add_comm] at hz; simpa using eq_neg_of_add_eq_zero hz)
   rw [hr, exteriorBracket_scale_3, exteriorBracket_add_3,
       exteriorBracket_self13, exteriorBracket_self23, LawfulField.add_zero, mul_zero]
-
-theorem pairing_sub_zero {α β : F} {u v : HomogeneousPoint F} {l : HomogeneousLine F}
-    (hu : instProjectivePlane.incident u l) (hv : instProjectivePlane.incident v l) :
-    incidencePairing (subtractPoints (scalePoint u.val α) (scalePoint v.val β)) l.val = 0 := by
-  rw [incidencePairing_subtract, incidencePairing_scale, incidencePairing_scale,
-      (incidentBool_eq_true_iff _ _).mp hu, (incidentBool_eq_true_iff _ _).mp hv,
-      mul_zero, mul_zero, sub_self]
-
-theorem sub_scale_ne_zero {α β : F} {u v : HomogeneousPoint F}
-    (hα : α ≠ 0) (hβ : β ≠ 0) (huv : u ≠ v) :
-    subtractPoints (scalePoint u.val α) (scalePoint v.val β) ≠ ⟨0, 0, 0⟩ := fun h => by
-  have hEq : scalePoint v.val β = scalePoint u.val α := by
-    apply PointCoordinates.ext <;>
-      first
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.x h)).symm
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.y h)).symm
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.z h)).symm
-  have hScaled : v.val = scalePoint u.val (ComputableField.inv β * α) := by
-    have h1 := congrArg (scalePoint · (ComputableField.inv β)) hEq
-    rwa [scalePoint_scalePoint, scalePoint_scalePoint, inv_mul_cancel hβ, scalePoint_one] at h1
-  exact huv (canonical_eq_of_scale (mul_ne_zero (inv_ne_zero hβ) hα) hScaled)
-
-theorem ray_diff_of_distinct_rays {o u v w : HomogeneousPoint F}
-    {lu lw : HomogeneousLine F} (hou : o ≠ u) (hov : o ≠ v) (huv : u ≠ v)
-    (how : o ≠ w) (hl : lu ≠ lw)
-    (ho : instProjectivePlane.incident o lu) (hu : instProjectivePlane.incident u lu)
-    (hv : instProjectivePlane.incident v lu)
-    (howl : instProjectivePlane.incident o lw) (hw : instProjectivePlane.incident w lw) :
-    ∃ α β : F, α ≠ 0 ∧ β ≠ 0 ∧ o.val = subtractPoints (scalePoint u.val α) (scalePoint v.val β) :=
-  ray_difference_of_collinear hou hov huv ho hu hv fun hwu => by
-    rcases instProjectivePlane.unique_join o w how with ⟨_, _, hU⟩
-    exact hl ((hU lu ⟨ho, hwu⟩).trans (hU lw ⟨howl, hw⟩).symm)
 
 end Proofs.Projective

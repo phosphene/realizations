@@ -3,7 +3,7 @@ uri: realizations.docs/testing-dft
 title: "Design for Testability (DFT) & 5-Tier Test Pyramid Specification"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-19
+updated: 2026-12-21
 tags:
   - dft
   - test-pyramid
@@ -57,9 +57,9 @@ Following the Phosphene DFT doctrine (`phosphene/exact`, `phosphene/quantale`, `
 
 | Tier | Module Location | Status | Reality Checked | Failure Modes Caught |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1: Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `UnitTests/Snapshots.lean`, `lakefile.toml` | Implemented (`Hygiene`, `ModuleGraph`, `Lint`, `Snapshots`, `warningAsError`) | Structural & elaboration integrity | Layer violations (`Theory` ↔ `Realizations`), external deps leaking into core, files `> 100` lines, bad `simp` normal forms, accidental API breakage |
+| **Tier 1: Static, Lint & Snapshot Guards** | `Verify/{Hygiene,ModuleGraph,Lint}.lean`, `UnitTests/Snapshots.lean`, `lakefile.toml` | Implemented (`Hygiene`, `ModuleGraph` + 2D Modularity, `Lint` + `unusedArguments`, `Snapshots`, `warningAsError`) | Structural, modularity & elaboration integrity | Layer violations (`Theory` ⊥ `Spec` ⊥ `Realizations`), external deps leaking into core, files `> 100` lines, internal barrel imports, DAG depth regressions, unused arguments, bad `simp` normal forms, accidental API breakage |
 | **Tier 2: Unit & Exhaustive Oracles** | `UnitTests/Unit/{Fields,Projective,Affine}.lean` (+ `Canonical.lean` in M2) | Implemented for `F2`, `F3`, `F5` (`Canonical` in M2) | Atomic operational correctness | Primitive edge cases: `0⁻¹ = 0`, `a / 0 = 0`, `normalize ⟨0,0,0⟩ = none`, scaling invariance, degenerate `join p p = ⟨0,0,0⟩`, `toAffine`/`toProjective` round-trips, ideal-point `none`, incidence degree $q + 1$ |
-| **Tier 3: Generative Properties & Active Falsification** | `UnitTests/Properties/{Harness,Generators,GeometryProps,Falsification}.lean` (`Plausible`) | Implemented (12 positive suites + 5 active falsification suites) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Cross-product `join`/`meet`/`isParallel` drifting from exhaustive relational filtering over `F2`/`F3`/`F5`; false strengthenings (must actively yield counterexamples: zero triple, raw scaling collision, Fano in `F2`, parallel lines in affine chart, ideal points) |
+| **Tier 3: Generative Properties & Active Falsification** | `UnitTests/Properties/{Harness,Generators,IncidenceProps,AffineAndFanoProps,ConfigurationProps,Falsification}.lean` (`Plausible`) | Implemented (18 positive suites + 7 active falsification suites) | Seam 2 algorithmic-vs-relational equivalence & sharpness | Cross-product `join`/`meet`/`isParallel` drifting from exhaustive relational filtering over `F2`/`F3`/`F5`; Pappus/Desargues configuration regressions; false strengthenings (must actively yield counterexamples: zero triple, raw scaling collision, Fano in `F2`, parallel lines in affine chart, ideal points, exterior conic lines) |
 | **Tier 4: End-to-End Touchstones** | `UnitTests/GeometryCases.lean` + `Ledger/facts/*.md` | Implemented (`CHAR-001`, `CHAR-002`, `DESCENT-001`, `F2`/`F3`/`F5` counts) | Classical geometric configurations & regression lock | Mis-specified synthetic/realization semantics on multi-step configurations (complete quadrangles, affine parallel pencils, Desargues/Pappus); frontmatter/binding drift via `scripts/verify_ledger.py` |
 | **Tier 5: Kernel Proofs, Contracts & Multi-Kernel Apex** | `Proofs/`, `Verify/{AxiomAudit,Challenge,Solution}.lean`, planned `lean4export`/`nanoda`/`lean4lean` | In-tree `AxiomAudit` & `Challenge`/`Solution` implemented; canonical `ProjectivePlane` bridge (M2), synthetic duality/Playfair (M3), multi-kernel replay (M4) | Universal logical soundness & zero single-kernel trust | Hidden axioms, `sorryAx`, `native_decide` (`Lean.ofReduceBool`), `noncomputable` leaks in `Realizations/`, vacuous definitions (guarded by `CounterModels.lean`), single-kernel bugs |
 
