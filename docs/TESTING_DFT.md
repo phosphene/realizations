@@ -124,4 +124,19 @@ Development builds the pyramid **from the base upward**:
 ### Milestone 4 — Coordinatization Configurations, Ideal-Element Conics & 6-Kernel Replay Apex (Tier 5+) *(Implemented)*
 * Added open-world `Theory/{Desargues,Pappus}.lean`, purely synthetic `Proofs/DesarguesDual.lean`, sovereign `Spec/Configurations.lean`, `Realizations/Conic.lean` (unit conic & $\mathbb{F}_5$ circular points at infinity), and Tier 2/3/4 tests including zero-discard `Plausible` Pappus/Desargues generators and exterior-line falsification.
 * Promoted `COORD-001` (`Proofs/Coordinatization.lean`) and `IDEAL-001` (`Proofs/IdealConic.lean`) to `status: proved`, completing all 4 Ledger schema categories.
-* Added `Verify/Comparator.lean` (9 `Prop` contract type/safety bindings), expanded to 11 frozen contracts, and wired 6-kernel independent replay (`scripts/verify_multikernel.sh`: `leanexport` + `lake check --from-export=... --paranoid` across Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) into `.github/workflows/ci.yml` as CI Gate 3.
+* Added `Verify/Comparator.lean`, expanded the frozen contract boundary, and wired 6-kernel independent replay (`scripts/verify_multikernel.sh`: `leanexport` + `lake check --from-export=... --paranoid` across Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) into `.github/workflows/ci.yml` as CI Gate 3.
+
+### P1 Redesign & 2D Modularity Cleanup *(Implemented)*
+* **Strictly Constructive Parametric Projective Algebra ([ADR-009](records/ADR-009-constructive-parametric-projective-algebra.md)):** Aligned domain naming (`PointCoordinates`/`LineCoordinates` + `HomogeneousPoint`/`HomogeneousLine`), built constructive `LawfulField` & metric-free Grassmann exterior algebra, proved parametric `ProjectivePlane`, complete `fano_iff_characteristic_ne_two`, and universal constructive `desargues_of_field` & `pappus_of_field`, expanded to 14 frozen contracts (12 `Prop` comparator bindings), and tightened `Verify/AxiomAudit.lean` to `[propext, Quot.sound]` (**zero `Classical.choice`** across all 6 kernels).
+* **2D Modularity & Build Hygiene:** Eliminated internal barrel imports, flattened `Proofs/Projective/` horizontally via thin sibling `MeetScaling.lean` (`Realizations` depth `5 → 3`, `Proofs` depth `16 → 10` total / `13 → 9` intra), split `GeometryProps.lean` into `IncidenceProps.lean` & `AffineAndFanoProps.lean`, enforced 2D modularity budgets in `Verify/ModuleGraph.lean`, and enabled Batteries `unusedArguments` across all four core libraries in `Verify/Lint.lean`.
+
+---
+
+## 6. Active CI Gates (`.github/workflows/ci.yml`)
+
+| Gate | Command | What It Enforces |
+| :--- | :--- | :--- |
+| **Gate 1: Strict Build** | `lake build Theory Spec Realizations Proofs Verify UnitTests RealizationsUnitTests RealizationsVerify RealizationsTestSuite` | Clean compilation of all libraries and executables under `warningAsError = true` and `autoImplicit = false`. |
+| **Gate 2: 5-Tier DFT Pyramid** | `lake test` | Tier 1 (`Hygiene` `≤ 100` lines + barrel completeness, `ModuleGraph` layer purity + 2D modularity budgets, Batteries `Lint` incl. `unusedArguments`, `#guard_msgs` snapshots), Tier 2 unit oracles, Tier 3 `Plausible` differential & falsification suites, Tier 4 Ledger touchstones, and Tier 5 constructive `AxiomAudit` (`0 Classical.choice`, `0 noncomputable` in `Spec`/`Realizations`), `Comparator`, and 14 frozen contracts. |
+| **Gate 3: 6-Kernel Replay** | `bash scripts/verify_multikernel.sh` | Exports the transitive closure of all 14 `Verify.Solution` contracts via `leanexport` and replays the NDJSON export inside `bwrap` via `lake check --from-export=... --paranoid` across Lean default, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, and `con-ron` (`Uses axioms: propext, Quot.sound`). |
+| **Gate 4: Ledger Audit** | `python3 scripts/verify_ledger.py` | Validates YAML frontmatter (`extra="forbid"`), Hot Lookup Tables, and resolves every `bindings.unit_test` / `bindings.theorem` across all Ledger cards to actual Lean declarations. |
