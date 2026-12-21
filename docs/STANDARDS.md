@@ -3,7 +3,7 @@ uri: realizations.docs/standards
 title: "Lean 4 Engineering & Design for Testability (DFT) Standards"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-19
+updated: 2026-12-21
 tags:
   - lean4
   - standards
@@ -22,8 +22,8 @@ tags:
 ## 1. Core Architecture Principles
 
 ### 1.1 Pure `Init` Core & Isolated Test/Audit Dependencies (Zero Mathlib)
-* **Core Libraries (`Theory/`, `Realizations/`, `Proofs/`):** Strictly Lean 4 core (`Init`) only—zero Mathlib, zero Batteries, zero Plausible, zero Aesop.
-* **Test & Audit Layers (`UnitTests/`, `Verify/`):** `Batteries` (and planned `Plausible`) are isolated strictly to `UnitTests/` and `Verify/`.
+* **Core Libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`):** Strictly Lean 4 core (`Init`) only—zero Mathlib, zero Batteries, zero Plausible, zero Aesop.
+* **Test & Audit Layers (`UnitTests/`, `Verify/`):** `Batteries` and `Plausible` are isolated strictly to `UnitTests/` and `Verify/`.
 * **Rationale:** Keeping core mathematical definitions and proofs dependency-free minimizes the Trusted Computing Base (TCB), preserves sub-second builds, and matches the Phosphene core-purity standard established in `phosphene/exact`. Enforced mechanically via a kernel `ModuleGraph` audit (`env.allImportedModuleNames`).
 
 ### 1.2 Layer 1 Computable Isolation
@@ -34,9 +34,16 @@ tags:
 * Avoid quotient types (`Quot` / `Quotient`) in Layer 1 operational code—quotients obstruct runtime execution and native `DecidableEq`.
 * Prefer simple unindexed records (`PointCoordinates F`, `LineCoordinates F`) for raw coordinate arithmetic, paired with a **computable canonical subtype** (e.g., `{ p : PointCoordinates F // normalize p = some p }`) when bridging to synthetic `Theory/` classes (`ProjectivePlane`) where equality must coincide with projective equivalence.
 
-### 1.4 Micro-Module Line Budget (`≤ 100` Lines)
-* Every `.lean` source file in core modules (`Theory/`, `Realizations/`, `Proofs/`) must stay within a **`≤ 100`-line cap** (mechanically enforced by `Verify/Hygiene.lean` in `lake exe RealizationsVerify`).
-* Large algebraic or proof modules must be decomposed cleanly into focused submodules (e.g., `Realizations/FiniteFields/Class.lean`, `F2.lean`, `F3.lean`).
+### 1.4 The 2D Modularity Law (`≤ 100` Lines × Shallow DAG × Zero Internal Barrels)
+Constraining file length alone (a 1D cap) invites vertical daisy-chaining: long serial import chains that inflate transitive context and serialize rebuilds. Core libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) therefore obey a **2D Modularity Invariant**, mechanically enforced on every `lake test` run:
+* **Local Context Bound (`Verify/Hygiene.lean`):** Every `.lean` file in `Theory/`, `Spec/`, `Realizations/`, and `Proofs/` is capped at **`≤ 100` lines** and must be reachable from its library root barrel (zero orphan modules).
+* **Zero Internal Barrel Imports (`Verify/ModuleGraph.lean`):** No leaf core module may import a root barrel (`Theory`, `Spec`, `Realizations`, `Proofs`) or a subdirectory barrel (e.g., `Realizations.FiniteFields`, `Proofs.Algebra`, `Proofs.Projective`). Only root barrels aggregate subdirectory barrels.
+* **Per-Library Import DAG Depth Ceilings (`Verify/ModuleGraph.lean`):** Longest directed core import chains are strictly bounded to enforce wide, horizontal fan-out:
+  * `Theory`: total depth `≤ 1`
+  * `Spec`: total depth `≤ 1`
+  * `Realizations`: total depth `≤ 3`
+  * `Proofs`: total depth `≤ 10`, intra-`Proofs` depth `≤ 9`
+* **Naming Discipline:** Never compress domain names to fit under 100 lines—preserve full natural-language / Semple & Kneebone terminology (`PointCoordinates`, `HomogeneousPoint`, `incidencePairing`, `exteriorBracket`) and decompose horizontally into cohesive sibling modules instead.
 
 ---
 
@@ -63,7 +70,7 @@ This enables:
 ### 2.3 The 5-Tier Test Pyramid & Native Kernel Audits
 * Every feature follows the test-first 5-tier DFT Test Pyramid specified in [`docs/TESTING_DFT.md`](TESTING_DFT.md): **Tier 1** Static/Lint/Snapshots → **Tier 2** Fine-Grained Unit & Exhaustive Oracles → **Tier 3** `Plausible` Properties & Active Falsification → **Tier 4** Ledger-Bound Touchstones → **Tier 5** Kernel Proofs, Contracts & Multi-Kernel Replay.
 * Prefer compiled Lean audits (`Hygiene`, `ModuleGraph`, `Lint`, `AxiomAudit`, `-DwarningAsError=true`) and native `lake test` / `lake exe` drivers over regex/shell `grep` checks.
-* Every declaration in `Theory/`, `Realizations/`, `Proofs/`, and `Verify/Solution.lean` must depend strictly on `[propext, Classical.choice, Quot.sound]`, with zero `sorryAx` and zero `Lean.ofReduceBool` (`native_decide`).
+* Every declaration in `Theory/`, `Spec/`, `Realizations/`, `Proofs/`, and `Verify/Solution.lean` must depend strictly on `[propext, Quot.sound]` (**zero `Classical.choice`**, zero `sorryAx`, zero `Lean.ofReduceBool` / `native_decide`).
 
 ---
 

@@ -1,4 +1,6 @@
 import Theory.Incidence
+import Realizations.FiniteFields.F2
+import Realizations.FiniteFields.F3
 import Realizations.ProjectivePlane
 
 /-!

@@ -3,7 +3,7 @@ uri: realizations.docs/architecture
 title: "System Architecture & Invariant Contracts"
 author: "Ed Phil & Flow (@feelingflowingbot)"
 status: living
-updated: 2026-12-19
+updated: 2026-12-21
 tags:
   - architecture
   - topology
@@ -50,14 +50,14 @@ Layer 0:  [ Ledger/ ]   (CommonMark/YAML corpus; audited against UnitTests/ & Pr
 | Directory | Layer / Role | Permitted Imports | Forbidden Imports | Strict Architectural Invariant |
 |:---|:---|:---|:---|:---|
 | **`Ledger/`** | Layer 0: Empirical Fact Base | N/A (CommonMark + YAML Frontmatter) | N/A | **Machine Audited:** Must pass `scripts/verify_ledger.py` with real Lean symbol resolution. |
-| **`Theory/`** | Layer 1a: Axiomatic Specifications | `Init` only | `Spec`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **Zero Coordinates:** Pure uninterpreted `Prop` relations and open-world axioms; `≤ 100` lines/file. |
-| **`Spec/`** | Layer 1b: Sovereign Executable Spec | `Init` only | `Theory`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **AWS Cedar `Spec/` Purity:** Coordinate-free `Type` semantics; zero `Prop` proofs/tactics, `0 noncomputable`, `≤ 100` lines/file. |
-| **`Realizations/`** | Layer 1c: Computable Coordinate Models | `Init` only | `Theory`, `Spec`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **100% Computable in `Type`:** Zero `Prop` fields/proofs/tactics, `0 noncomputable`, `≤ 100` lines/file. |
+| **`Theory/`** | Layer 1a: Axiomatic Specifications | `Init` only | `Spec`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **Zero Coordinates:** Pure uninterpreted `Prop` relations and open-world axioms; `≤ 100` lines/file, DAG depth `≤ 1`, zero internal barrels. |
+| **`Spec/`** | Layer 1b: Sovereign Executable Spec | `Init` only | `Theory`, `Realizations`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **AWS Cedar `Spec/` Purity:** Coordinate-free `Type` semantics; zero `Prop` proofs/tactics, `0 noncomputable`, `≤ 100` lines/file, DAG depth `≤ 1`, zero internal barrels. |
+| **`Realizations/`** | Layer 1c: Computable Coordinate Models | `Init` only | `Theory`, `Spec`, `UnitTests`, `Proofs`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **100% Computable in `Type`:** Zero `Prop` fields/proofs/tactics, `0 noncomputable`, `≤ 100` lines/file, DAG depth `≤ 3`, zero internal barrels. |
 | **`UnitTests/`** | Layer 2: Touchstones & Differential Oracles | `Spec`, `Realizations`, `Init`, `Batteries`, `Plausible` | `Proofs`, `Verify` | **Differential & Pyramid Oracle:** Cross-tests `Realizations == Spec` via `Plausible`, runs Tier 2 units, Tier 3b falsification, and Tier 4 Ledger touchstones. |
-| **`Proofs/`** | Layer 3: Deductive Bridge (`Cedar/Thm/`) | `Theory`, `Spec`, `Realizations`, `Init` only | `UnitTests`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **All Subtypes & Proofs Live Here:** Owns `HomogeneousPoint`/`HomogeneousLine`, `Spec → Theory` soundness, certified `F2`/`F3` planes, and `CounterModels`; whitelist `[propext, Classical.choice, Quot.sound]`, `≤ 100` lines/file. |
-| **`Verify/`** | Layer 4: Contract & Verification Gate | `Theory`, `Spec`, `Realizations`, `Proofs`, `Init`, `Lean`, `Batteries` | `UnitTests` | **Frozen Contract Boundary (Option B) & 6-Kernel Apex:** `Challenge.lean` imports `Theory`, `Spec`, `Realizations` only (zero `Proofs`); `Solution.lean` discharges 11 contracts audited by `Comparator.lean`, `AxiomAudit.lean`, and `scripts/verify_multikernel.sh` (6 independent kernels). |
+| **`Proofs/`** | Layer 3: Deductive Bridge (`Cedar/Thm/`) | `Theory`, `Spec`, `Realizations`, `Init` only | `UnitTests`, `Verify`, `Batteries`, `Plausible`, `Aesop`, `Mathlib` | **All Subtypes & Proofs Live Here:** Owns `LawfulField`, `HomogeneousPoint`/`HomogeneousLine`, `Spec → Theory` soundness, parametric `ProjectivePlane`/Fano/Desargues/Pappus, and `CounterModels`; strictly constructive whitelist `[propext, Quot.sound]` (`0 Classical.choice`), `≤ 100` lines/file, DAG depth `≤ 10` total / `≤ 9` intra, zero internal barrels. |
+| **`Verify/`** | Layer 4: Contract & Verification Gate | `Theory`, `Spec`, `Realizations`, `Proofs`, `Init`, `Lean`, `Batteries` | `UnitTests` | **Frozen Contract Boundary (Option B) & 6-Kernel Apex:** `Challenge.lean` imports `Theory`, `Spec`, `Realizations` only (zero `Proofs`); `Solution.lean` discharges 14 contracts (12 `Prop` bindings) audited by `Comparator.lean`, `AxiomAudit.lean`, and `scripts/verify_multikernel.sh` (6 independent kernels). |
 
-> **Mechanical Enforcement:** Three-way Layer 1 disjointness (`Theory` $\perp$ `Spec` $\perp$ `Realizations`), pure-`Init` core purity, hard `0 noncomputable` on both `Spec/` and `Realizations/`, static Batteries linters, and the `≤ 100`-line micro-module cap are all mechanically enforced in CI by `lake test` (`Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`, `Verify/Lint.lean`, `Verify/AxiomAudit.lean`).
+> **Mechanical Enforcement:** Three-way Layer 1 disjointness (`Theory` $\perp$ `Spec` $\perp$ `Realizations`), pure-`Init` core purity, hard `0 noncomputable` on both `Spec/` and `Realizations/`, static Batteries linters (including `unusedArguments`), and the **2D Modularity Invariant** (`≤ 100` lines/file × per-library import DAG depth ceilings × zero internal barrel imports) are all mechanically enforced in CI by `lake test` (`Verify/Hygiene.lean`, `Verify/ModuleGraph.lean`, `Verify/Lint.lean`, `Verify/AxiomAudit.lean`).
 
 ---
 

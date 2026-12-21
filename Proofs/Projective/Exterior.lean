@@ -55,6 +55,10 @@ theorem exteriorBracket_add_3 (u v w₁ w₂ : PointCoordinates F) :
     exteriorBracket u v (addPoints w₁ w₂) = exteriorBracket u v w₁ + exteriorBracket u v w₂ :=
   incidencePairing_add w₁ w₂ (join u v)
 
+theorem exteriorBracket_subtract_3 (u v w₁ w₂ : PointCoordinates F) :
+    exteriorBracket u v (subtractPoints w₁ w₂) = exteriorBracket u v w₁ - exteriorBracket u v w₂ :=
+  incidencePairing_subtract w₁ w₂ (join u v)
+
 theorem exteriorBracket_scale_3 (u v w : PointCoordinates F) (s : F) :
     exteriorBracket u v (scalePoint w s) = s * exteriorBracket u v w :=
   incidencePairing_scale w s (join u v)

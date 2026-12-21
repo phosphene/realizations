@@ -1,4 +1,4 @@
-import Proofs.Projective.Exterior
+import Proofs.Projective.Pairing
 import Proofs.Canonical
 
 /-!
@@ -20,6 +20,13 @@ open Proofs.Algebra.LawfulField
 open Proofs.Canonical
 
 variable {F : Type} [ComputableField F] [LawfulField F]
+
+theorem scalePoint_scalePoint (p : PointCoordinates F) (s t : F) :
+    scalePoint (scalePoint p s) t = scalePoint p (t * s) := by
+  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact (LawfulField.mul_assoc _ _ _).symm
+
+theorem scalePoint_one (p : PointCoordinates F) : scalePoint p 1 = p := by
+  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact one_mul _
 
 /-- Every canonical `HomogeneousPoint` is non-zero. -/
 theorem canonical_ne_zero (p : HomogeneousPoint F) : p.val ≠ ⟨0, 0, 0⟩ := fun h => by

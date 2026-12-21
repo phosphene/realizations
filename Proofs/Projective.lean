@@ -5,6 +5,7 @@ import Proofs.Projective.CanonicalProps
 import Proofs.Projective.Syzygy
 import Proofs.Projective.Collinear
 import Proofs.Projective.Plane
+import Proofs.Projective.MeetScaling
 import Proofs.Projective.FanoDiagonals
 import Proofs.Projective.FanoCharTwo
 import Proofs.Projective.FanoChar
