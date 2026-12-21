@@ -6,6 +6,7 @@ public import Theory.Hierarchy
 public import Theory.Configurations
 public import Theory.Desargues
 public import Theory.Pappus
+public import Theory.Polarity
 
 /-!
 # Theory

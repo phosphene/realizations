@@ -35,6 +35,14 @@ def unitConicPoints (F : Type) [ComputableField F] : List (PointCoordinates F) :
 def tangentLineAt (p : PointCoordinates F) : LineCoordinates F :=
   ⟨p.x, p.y, -p.z⟩
 
+/-- Canonical polar line map `[x:y:z] ↦ [x:y:-z]` (fixing `[0:0:1] ↦ [0:0:1]`) for the unit conic. -/
+def unitPolarLine (p : PointCoordinates F) : LineCoordinates F :=
+  if p.x == 0 && p.y == 0 then ⟨0, 0, 1⟩ else ⟨p.x, p.y, -p.z⟩
+
+/-- Canonical pole point map `[a:b:c] ↦ [a:b:-c]` (fixing `[0:0:1] ↦ [0:0:1]`) for the unit conic. -/
+def unitPolePoint (l : LineCoordinates F) : PointCoordinates F :=
+  if l.a == 0 && l.b == 0 then ⟨0, 0, 1⟩ else ⟨l.a, l.b, -l.c⟩
+
 /-- All canonical points on the unit conic that lie on the line at infinity `H_∞ : z = 0`. -/
 def idealConicPoints (F : Type) [ComputableField F] : List (PointCoordinates F) :=
   (unitConicPoints F).filter isAtInfinity

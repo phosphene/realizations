@@ -61,4 +61,12 @@ def runFalsificationTests : IO Unit := do
   assertFalsified "canonicalJoin p q is not always some (fails on p = q)"
     (∀ (p q : SamplePoint F3), (canonicalJoin p.val q.val).isSome = true)
 
+  -- 7. Von Staudt unit conic fails `IsOvalConic` in characteristic 2 (`P²(F2)` has 3 collinear absolute points)
+  assertFalsified "Unit conic oval condition fails in P²(F2) (3 collinear absolute points exist)"
+    (∀ (a b c : SamplePoint F2),
+      ((a.val != b.val) && (a.val != c.val) && (b.val != c.val) &&
+       Conic.unitConicBool a.val && Conic.unitConicBool b.val && Conic.unitConicBool c.val) = true →
+      collinearBool a.val b.val c.val = false)
+    (numInst := 400)
+
 end UnitTests.Properties

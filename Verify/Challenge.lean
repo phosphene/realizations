@@ -5,6 +5,7 @@ public import Theory.Hierarchy
 public import Theory.Configurations
 public import Theory.Desargues
 public import Theory.Pappus
+public import Theory.Polarity
 public import Spec
 public import Realizations.FiniteFields
 public import Realizations.ProjectivePlane
@@ -34,6 +35,7 @@ open Theory.Hierarchy
 open Theory.Configurations
 open Theory.Desargues
 open Theory.Pappus
+open Theory.Polarity
 
 /-- Extrinsic canonical point subtype stated directly from `Realizations.Canonical`. -/
 abbrev HomogeneousPoint (F : Type) [ComputableField F] : Type :=
@@ -128,6 +130,21 @@ def ConicIdealTrichotomyContract : Prop :=
   S.classifyConicLine unitConicBool (lineAtInfinity (F := F5)) = .secant ∧
   (unitConicPoints F5).length = 6 ∧
   S.conicLineCounts unitConicBool = (10, 6, 15)
+
+/-- Contract 13 (Synthetic Von Staudt Tangent): In every projective plane with any polarity `π`,
+    the polar of an absolute point `p` is a synthetic tangent meeting no other absolute point. -/
+def SyntheticPolarityTangentContract : Prop :=
+  ∀ (I : IncidenceStructure), IsProjectivePlane I →
+    ∀ (π : Polarity I) (p : I.Point),
+      π.isAbsolutePoint p → π.IsTangentLine (π.polar p)
+
+/-- Contract 14 (Von Staudt Conic Bifurcation): `unitConicBool` is realized as a synthetic
+    polarity on ℙ²(𝔽₂) and ℙ²(𝔽₅), failing `IsOvalConic` in 𝔽₂ and satisfying it in 𝔽₅. -/
+def VonStaudtConicBifurcationContract : Prop :=
+  ∃ (π2 : Polarity (homogeneousIncidence F2)) (π5 : Polarity (homogeneousIncidence F5)),
+    (∀ p, π2.isAbsolutePoint p ↔ unitConicBool p.val = true) ∧
+    (∀ p, π5.isAbsolutePoint p ↔ unitConicBool p.val = true) ∧
+    ¬ π2.IsOvalConic ∧ π5.IsOvalConic
 
 /-! ## Executable Touchstone Contracts -/
 

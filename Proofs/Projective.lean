@@ -17,6 +17,8 @@ public import Proofs.Projective.DesarguesDegenerate
 public import Proofs.Projective.Desargues
 public import Proofs.Projective.PappusHelpers
 public import Proofs.Projective.Pappus
+public import Proofs.Projective.UnitPolarity
+public import Proofs.Projective.UnitConicOval
 
 /-!
 # Proofs.Projective

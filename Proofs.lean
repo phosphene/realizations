@@ -8,6 +8,7 @@ public import Proofs.F2ProjectivePlane
 public import Proofs.F3ProjectivePlane
 public import Proofs.CounterModels
 public import Proofs.Duality
+public import Proofs.Polarity
 public import Proofs.DesarguesDual
 public import Proofs.AffineDescent
 public import Proofs.F2AffineDescent
