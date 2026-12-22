@@ -22,15 +22,15 @@ private def assertTrue (label : String) (cond : Bool) : IO Unit := do
 private def scalePoint {F : Type} [ComputableField F] (s : F) (p : PointCoordinates F) : PointCoordinates F :=
   ⟨s * p.x, s * p.y, s * p.z⟩
 
-private def checkProjectivePrimitives (F : Type) [ComputableField F] : Bool :=
-  let q := ComputableField.char (F := F)
+private def checkProjectivePrimitives (F : Type) [FiniteComputableField F] : Bool :=
+  let q := FiniteComputableField.char (F := F)
   let expectedCount := q * q + q + 1
   let expectedDeg := q + 1
   let zeroPt : PointCoordinates F := ⟨0, 0, 0⟩
   let zeroLn : LineCoordinates F := ⟨0, 0, 0⟩
   let pts := allPoints F
   let lns := allLines F
-  let nonZeroScalars := (ComputableField.all (F := F)).filter (fun s => s != 0)
+  let nonZeroScalars := (FiniteComputableField.all (F := F)).filter (fun s => s != 0)
   (!isNonZero zeroPt) &&
   (normalize zeroPt == none) &&
   (pts.length == expectedCount) &&

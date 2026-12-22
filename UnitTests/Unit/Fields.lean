@@ -18,12 +18,12 @@ private def assertTrue (label : String) (cond : Bool) : IO Unit := do
   if !cond then
     throw <| IO.userError s!"[UNIT FAIL] {label}"
 
-private def checkFieldEdgeCases (F : Type) [ComputableField F] : Bool :=
-  let elts := ComputableField.all (F := F)
+private def checkFieldEdgeCases (F : Type) [FiniteComputableField F] : Bool :=
+  let elts := FiniteComputableField.all (F := F)
   let z : F := 0
   let o : F := 1
-  ComputableField.checkLaws F &&
-  (elts.length == ComputableField.char (F := F)) &&
+  FiniteComputableField.checkLaws F &&
+  (elts.length == FiniteComputableField.char (F := F)) &&
   (elts.eraseDups.length == elts.length) &&
   (ComputableField.inv z == z) &&
   (ComputableField.isZero z == true) &&

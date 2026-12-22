@@ -58,7 +58,7 @@ private def checkConicF5 : Bool :=
     | some tl => S.classifyConicLine unitConicBool tl == .tangent && incidentBool p tl
     | none    => false)
 
-private def checkUnitPolarity (F : Type) [ComputableField F] : Bool :=
+private def checkUnitPolarity (F : Type) [FiniteComputableField F] : Bool :=
   let pts := allPoints F
   let lns := allLines F
   pts.all (fun p => isCanonicalLine (unitPolarLine p) && unitPolePoint (unitPolarLine p) == p) &&

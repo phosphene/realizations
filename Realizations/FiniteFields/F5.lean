@@ -1,6 +1,7 @@
 module
 
 public import Realizations.FiniteFields.Class
+meta import Realizations.Field
 meta import Realizations.FiniteFields.Class
 
 @[expose] public section
@@ -85,13 +86,14 @@ instance : Div F5 := ⟨fun a b => F5.mul a (F5.inv b)⟩
 /-- Full finite universe of 𝔽₅. -/
 def all : List F5 := [.zero, .one, .two, .three, .four]
 
-instance : ComputableField F5 where
+instance : FiniteComputableField F5 where
   decEq := inferInstance
   inv   := F5.inv
   all   := F5.all
   char  := 5
+
 /-- Executable field law checker for 𝔽₅ (delegated to polymorphic reflection oracle). -/
-def checkLaws : Bool := ComputableField.checkLaws F5
+def checkLaws : Bool := FiniteComputableField.checkLaws F5
 
 #guard F5.checkLaws = true
 #guard (2 * 3 : F5) = 1

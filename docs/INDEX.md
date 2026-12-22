@@ -35,6 +35,8 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Pure `Init` core (zero external deps in `Theory/`, `Spec/`, `Realizations/`, `Proofs/`), `Batteries`/`Plausible` isolation in `UnitTests/` & `Verify/`, strictly constructive `[propext, Quot.sound]` axiom budget (`0 Classical.choice`), the **2D Modularity Law** (`≤ 100` lines/file × DAG depth ceilings × zero internal barrel imports), derived typeclasses (`DecidableEq`, `Repr`, `Inhabited`), and computational reflection bridges.
 - **[Synthetic Theory Implementation Plan](THEORY_PLAN.md):**  
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
+- **[Rational Plane Design (`ℙ²(ℚ)`): Formalisms, Genealogies & Design Thinking](RATIONAL_PLANE_DESIGN.md):**  
+  Phosphene literate design document for breaking the finite-field barrier into infinite characteristic-zero $\mathbb{P}^2(\mathbb{Q})$: Wedderburn/Moulton/Avigad/Semple–Kneebone genealogy, `ComputableField` vs. `FiniteComputableField` split, plain-data `Rational` + extrinsic `ReducedRational`, two-lemma cross-multiplication proof architecture, `Collineation` contract transfer, and bounded-rational DRT strategy.
 
 ---
 
@@ -62,3 +64,5 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Replacing unbundled geometric typeclasses with plain-data `IncidenceStructure` + extrinsic `IsProjectivePlane I : Prop`, adopting Lean 4's `module` system (`public import` vs. private `import`, `Proofs` public DAG depth `10 → 5`) verified by negative `sorry`-injection mutation testing, cohesive `≤ 160`-line sizing, Two-Plane framing, and the Four Legibility Laws.
 - **[ADR-011: Synthetic Collineations, Polarities & Von Staudt Conics](records/ADR-011-synthetic-polarity-and-von-staudt-conics.md):**  
   Coordinate-free `Collineation`, `Correlation`, `Polarity`, and von Staudt conics in `Theory/Polarity.lean`, purely synthetic tangent uniqueness (`Proofs/Polarity.lean`), parametric `unitPolarity F` bridging `IDEAL-001` (`unitConicBool`), and two-sided characteristic bifurcation of `IsOvalConic` (`char = 2` vs `char ≠ 2`).
+- **[ADR-012: ComputableField Split, Plain-Data Rational & Infinite Projective Plane `ℙ²(ℚ)`](records/ADR-012-computable-field-split-and-rational-plane.md):**  
+  Separating `ComputableField` from `FiniteComputableField`, plain-data `Realizations/Rational.lean` + constructive extrinsic `ReducedRational` (`0 Classical.choice`), synthetic `CollineationTransfer`, harvesting all 5 universal theorems on infinite $\mathbb{P}^2(\mathbb{Q})$, bounded-rational `Plausible` DRT, and Contract 15 (`RationalPlaneUniversalContract`) across all 6 kernels.

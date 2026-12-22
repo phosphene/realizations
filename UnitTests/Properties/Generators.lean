@@ -84,7 +84,7 @@ structure SamplePoint (F : Type) where
 instance {F : Type} [ComputableField F] : Shrinkable (SamplePoint F) where
   shrink _ := []
 
-instance {F : Type} [ComputableField F] : Arbitrary (SamplePoint F) where
+instance {F : Type} [FiniteComputableField F] : Arbitrary (SamplePoint F) where
   arbitrary := do
     let p ← pickFromList (allPoints F)
     return ⟨p⟩
@@ -97,7 +97,7 @@ structure SampleLine (F : Type) where
 instance {F : Type} [ComputableField F] : Shrinkable (SampleLine F) where
   shrink _ := []
 
-instance {F : Type} [ComputableField F] : Arbitrary (SampleLine F) where
+instance {F : Type} [FiniteComputableField F] : Arbitrary (SampleLine F) where
   arbitrary := do
     let l ← pickFromList (allLines F)
     return ⟨l⟩
@@ -110,7 +110,7 @@ structure SampleAffineLine (F : Type) where
 instance {F : Type} [ComputableField F] : Shrinkable (SampleAffineLine F) where
   shrink _ := []
 
-instance {F : Type} [ComputableField F] : Arbitrary (SampleAffineLine F) where
+instance {F : Type} [FiniteComputableField F] : Arbitrary (SampleAffineLine F) where
   arbitrary := do
     let affLns := (allLines F).filter (fun l => l != lineAtInfinity (F := F))
     let l ← pickFromList affLns

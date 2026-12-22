@@ -4,9 +4,11 @@ import UnitTests.Unit.Projective
 import UnitTests.Unit.Affine
 import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Unit.Configurations
+import UnitTests.Unit.Rational
 import UnitTests.Properties.IncidenceProps
 import UnitTests.Properties.AffineAndFanoProps
 import UnitTests.Properties.ConfigurationProps
+import UnitTests.Properties.RationalProps
 import UnitTests.Properties.Falsification
 import UnitTests.GeometryCases
 
@@ -25,11 +27,13 @@ def runAll : IO Unit := do
   UnitTests.Unit.Affine.runAffineUnitTests
   UnitTests.Unit.SpecAndCanonical.runSpecAndCanonicalTests
   UnitTests.Unit.Configurations.runConfigurationUnitTests
+  UnitTests.Unit.Rational.runRationalUnitTests
   IO.println ""
   IO.println "Tier 3a — Plausible Differential Cross-Checks (Realizations == Spec) & Configurations..."
   UnitTests.Properties.runIncidencePropertyTests
   UnitTests.Properties.runAffineAndFanoPropertyTests
   UnitTests.Properties.runConfigurationPropertyTests
+  UnitTests.Properties.runRationalPropertyTests
   IO.println ""
   IO.println "Tier 3b — Plausible Active Counterexample Falsification..."
   UnitTests.Properties.runFalsificationTests

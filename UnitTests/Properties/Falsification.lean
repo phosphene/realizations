@@ -69,4 +69,13 @@ def runFalsificationTests : IO Unit := do
       collinearBool a.val b.val c.val = false)
     (numInst := 400)
 
+  -- 8. Raw `Rational` fails `isReduced` (motivates extrinsic `ReducedRational` subtype)
+  assertFalsified "Raw Rational admits unreduced/zero-denominator records"
+    (∀ (n : Int) (d : Nat), Rational.isReduced ⟨n, d⟩ = true)
+
+  -- 9. Raw `Rational` distinct records can share identical cross-products (`2/4` vs `1/2`)
+  assertFalsified "Raw Rational equality does not coincide with fraction equivalence"
+    (∀ (n : Int) (d : Nat),
+      (d > 0) → (⟨2 * n, 2 * d⟩ : Realizations.Rational) = ⟨n, d⟩)
+
 end UnitTests.Properties
