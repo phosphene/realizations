@@ -43,8 +43,10 @@ def main : IO Unit := do
   checkPropContract "Contract 10 (Universal Pappus's Theorem on ℙ²(𝔽₃) & ℙ²(𝔽₅))" Verify.Solution.pappusUniversalSolution
   checkPropContract "Contract 11 (COORD-001 Pappus Hexagon Witness in ℙ²(𝔽₃))" Verify.Solution.pappusF3WitnessSolution
   checkPropContract "Contract 12 (IDEAL-001 Conic Circular Points & 6/15/10 Trichotomy)" Verify.Solution.conicIdealTrichotomySolution
-  checkPropContract "Contract 13 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
-  checkPropContract "Contract 14 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
+  checkPropContract "Contract 13 (Purely Synthetic Von Staudt Tangent Theorem)" Verify.Solution.syntheticPolarityTangentSolution
+  checkPropContract "Contract 14 (Von Staudt Conic Characteristic Bifurcation)" Verify.Solution.vonStaudtConicBifurcationSolution
+  checkPropContract "Contract 15 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
+  checkPropContract "Contract 16 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
   IO.println ""
   IO.println "=================================================================="
   IO.println "  ALL 5 PHOSPHENE DFT TIERS PASSED CLEANLY"

@@ -2,6 +2,7 @@ module
 
 public import Verify.Challenge
 import Proofs.Duality
+import Proofs.Polarity
 import Proofs.DesarguesDual
 import Proofs.AffineDescent
 import Proofs.F2ProjectivePlane
@@ -69,6 +70,12 @@ theorem conicIdealTrichotomySolution : ConicIdealTrichotomyContract := by
   rcases Proofs.IdealConic.conic_ideal_trichotomy_f5 with
     ⟨h1, h2, h3, h4, h5, h6, _, _, h9, h10⟩
   exact ⟨h1, h2, h3, h4, h5, h6, h9, h10⟩
+
+theorem syntheticPolarityTangentSolution : SyntheticPolarityTangentContract :=
+  fun _ hI π _ hp => Proofs.Polarity.polar_isTangentLine hI π hp
+
+theorem vonStaudtConicBifurcationSolution : VonStaudtConicBifurcationContract :=
+  Proofs.IdealConic.vonStaudt_conic_bifurcation
 
 theorem fanoCardinalitySolution : fanoCardinalityChallenge = true := by
   decide

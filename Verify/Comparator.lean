@@ -26,7 +26,9 @@ private def expectedContracts : List (Name × Name) :=
     (`Verify.Solution.desarguesUniversalSolution,             `Verify.Challenge.DesarguesUniversalContract),
     (`Verify.Solution.pappusUniversalSolution,                `Verify.Challenge.PappusUniversalContract),
     (`Verify.Solution.pappusF3WitnessSolution,                `Verify.Challenge.PappusF3WitnessContract),
-    (`Verify.Solution.conicIdealTrichotomySolution,  `Verify.Challenge.ConicIdealTrichotomyContract) ]
+    (`Verify.Solution.conicIdealTrichotomySolution,           `Verify.Challenge.ConicIdealTrichotomyContract),
+    (`Verify.Solution.syntheticPolarityTangentSolution,       `Verify.Challenge.SyntheticPolarityTangentContract),
+    (`Verify.Solution.vonStaudtConicBifurcationSolution,      `Verify.Challenge.VonStaudtConicBifurcationContract) ]
 
 /-- Runs structural contract comparison between `Verify.Solution` and `Verify.Challenge`. -/
 def runAudit : IO Unit := do
