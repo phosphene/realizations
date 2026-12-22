@@ -9,9 +9,11 @@ public import Theory.Polarity
 public import Spec
 public import Realizations.FiniteFields
 public import Realizations.ProjectivePlane
+public import Realizations.FinitePlane
 public import Realizations.Canonical
 public import Realizations.AffineChart
 public import Realizations.Conic
+public import Realizations.Rational
 
 @[expose] public section
 
@@ -56,6 +58,28 @@ abbrev rawCoordinatesIncidence (F : Type) [ComputableField F] : IncidenceStructu
   Point := PointCoordinates F
   Line := LineCoordinates F
   incident p l := incidentBool p l = true
+
+/-- Extrinsic canonical point of ℙ²(ℚ): canonical projective triple of reduced rationals. -/
+abbrev RationalHomogeneousPoint : Type :=
+  { p : PointCoordinates Rational //
+      isCanonicalPoint p = true ∧
+      Rational.isReduced p.x = true ∧
+      Rational.isReduced p.y = true ∧
+      Rational.isReduced p.z = true }
+
+/-- Extrinsic canonical line of ℙ²(ℚ): canonical projective triple of reduced rationals. -/
+abbrev RationalHomogeneousLine : Type :=
+  { l : LineCoordinates Rational //
+      isCanonicalLine l = true ∧
+      Rational.isReduced l.a = true ∧
+      Rational.isReduced l.b = true ∧
+      Rational.isReduced l.c = true }
+
+/-- Plain-data incidence structure for the infinite rational projective plane ℙ²(ℚ). -/
+abbrev rationalIncidence : IncidenceStructure where
+  Point := RationalHomogeneousPoint
+  Line := RationalHomogeneousLine
+  incident p l := incidentBool p.val l.val = true
 
 /-! ## Purely Synthetic Contracts (`Theory/` Only) -/
 
@@ -146,13 +170,24 @@ def VonStaudtConicBifurcationContract : Prop :=
     (∀ p, π5.isAbsolutePoint p ↔ unitConicBool p.val = true) ∧
     ¬ π2.IsOvalConic ∧ π5.IsOvalConic
 
+/-- Contract 15 (Infinite Rational Plane ℙ²(ℚ)): The infinite rational projective plane
+    satisfies `IsProjectivePlane`, `FanoAxiom`, `DesarguesAxiom`, `PappusAxiom`, and
+    realizes `unitConicBool` as a von Staudt oval polarity (`IsOvalConic`). -/
+def RationalPlaneUniversalContract : Prop :=
+  IsProjectivePlane rationalIncidence ∧
+  FanoAxiom rationalIncidence ∧
+  DesarguesAxiom rationalIncidence ∧
+  PappusAxiom rationalIncidence ∧
+  ∃ π : Polarity rationalIncidence,
+    (∀ p, π.isAbsolutePoint p ↔ unitConicBool p.val = true) ∧ π.IsOvalConic
+
 /-! ## Executable Touchstone Contracts -/
 
-/-- Contract 13: The Fano Plane ℙ²(𝔽₂) has exactly 7 canonical points and 7 canonical lines. -/
+/-- Contract 16: The Fano Plane ℙ²(𝔽₂) has exactly 7 canonical points and 7 canonical lines. -/
 def fanoCardinalityChallenge : Bool :=
   (allPoints F2).length == 7 && (allLines F2).length == 7
 
-/-- Contract 14: In ℙ²(𝔽₂), `[0:1:0]` and `[0:1:1]` are parallel in the affine chart `H_∞ : z = 0`. -/
+/-- Contract 17: In ℙ²(𝔽₂), `[0:1:0]` and `[0:1:1]` are parallel in the affine chart `H_∞ : z = 0`. -/
 def affineParallelismChallenge : Bool :=
   AffineChart.isParallel (⟨0, 1, 0⟩ : LineCoordinates F2) (⟨0, 1, 1⟩ : LineCoordinates F2)
 

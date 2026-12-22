@@ -62,7 +62,7 @@ structure SamplePappus (F : Type) where
 instance {F : Type} [ComputableField F] : Shrinkable (SamplePappus F) where
   shrink _ := []
 
-instance {F : Type} [ComputableField F] : Arbitrary (SamplePappus F) where
+instance {F : Type} [FiniteComputableField F] : Arbitrary (SamplePappus F) where
   arbitrary := do
     let S := mkRealizationSpec F
     let (l, m) ← pickDistinct2 S.lns
@@ -86,7 +86,7 @@ structure SampleDesargues (F : Type) where
 instance {F : Type} [ComputableField F] : Shrinkable (SampleDesargues F) where
   shrink _ := []
 
-instance {F : Type} [ComputableField F] : Arbitrary (SampleDesargues F) where
+instance {F : Type} [FiniteComputableField F] : Arbitrary (SampleDesargues F) where
   arbitrary := do
     let S := mkRealizationSpec F
     let idxO ← pickNat S.pts.length

@@ -11,6 +11,7 @@ import Proofs.CounterModels
 import Proofs.Characteristics
 import Proofs.Coordinatization
 import Proofs.IdealConic
+import Proofs.RationalPlane
 
 public section
 
@@ -76,6 +77,13 @@ theorem syntheticPolarityTangentSolution : SyntheticPolarityTangentContract :=
 
 theorem vonStaudtConicBifurcationSolution : VonStaudtConicBifurcationContract :=
   Proofs.IdealConic.vonStaudt_conic_bifurcation
+
+theorem rationalPlaneUniversalSolution : RationalPlaneUniversalContract :=
+  ⟨Proofs.RationalPlane.rationalIncidence_isProjectivePlane,
+   Proofs.RationalPlane.rationalIncidence_fano,
+   Proofs.RationalPlane.rationalIncidence_desargues,
+   Proofs.RationalPlane.rationalIncidence_pappus,
+   Proofs.RationalPlane.rationalIncidence_unitConicOval⟩
 
 theorem fanoCardinalitySolution : fanoCardinalityChallenge = true := by
   decide

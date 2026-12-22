@@ -2,6 +2,7 @@ module
 
 public import Realizations.FiniteFields.F5
 public import Realizations.ProjectivePlane
+public import Realizations.FinitePlane
 public import Realizations.AffineChart
 
 @[expose] public section
@@ -28,7 +29,7 @@ def unitConicBool (p : PointCoordinates F) : Bool :=
   (p.x * p.x + p.y * p.y - p.z * p.z) == 0
 
 /-- All canonical points on the unit conic `x² + y² - z² = 0` in `P²(F)`. -/
-def unitConicPoints (F : Type) [ComputableField F] : List (PointCoordinates F) :=
+def unitConicPoints (F : Type) [FiniteComputableField F] : List (PointCoordinates F) :=
   (allPoints F).filter unitConicBool
 
 /-- Polar / tangent line `x₀·x + y₀·y - z₀·z = 0` of the unit conic at point `p = [x₀:y₀:z₀]`. -/
@@ -44,7 +45,7 @@ def unitPolePoint (l : LineCoordinates F) : PointCoordinates F :=
   if l.a == 0 && l.b == 0 then ⟨0, 0, 1⟩ else ⟨l.a, l.b, -l.c⟩
 
 /-- All canonical points on the unit conic that lie on the line at infinity `H_∞ : z = 0`. -/
-def idealConicPoints (F : Type) [ComputableField F] : List (PointCoordinates F) :=
+def idealConicPoints (F : Type) [FiniteComputableField F] : List (PointCoordinates F) :=
   (unitConicPoints F).filter isAtInfinity
 
 /-- First circular point at infinity `I = [1:2:0]` on `x² + y² - z² = 0` in `P²(F5)`. -/

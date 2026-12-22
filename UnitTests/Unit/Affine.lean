@@ -21,12 +21,12 @@ private def assertTrue (label : String) (cond : Bool) : IO Unit := do
   if !cond then
     throw <| IO.userError s!"[UNIT FAIL] {label}"
 
-private def allAffinePoints (F : Type) [ComputableField F] : List (AffinePoint F) :=
-  let elts := ComputableField.all (F := F)
+private def allAffinePoints (F : Type) [FiniteComputableField F] : List (AffinePoint F) :=
+  let elts := FiniteComputableField.all (F := F)
   elts.flatMap fun x => elts.map fun y => ⟨x, y⟩
 
-private def checkAffinePrimitives (F : Type) [ComputableField F] : Bool :=
-  let q := ComputableField.char (F := F)
+private def checkAffinePrimitives (F : Type) [FiniteComputableField F] : Bool :=
+  let q := FiniteComputableField.char (F := F)
   let pts := allPoints F
   let lns := allLines F
   let affPts := allAffinePoints F

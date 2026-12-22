@@ -1,18 +1,15 @@
 module
 
-public import Realizations.FiniteFields.Class
+public import Realizations.Field
 
 @[expose] public section
 
 /-!
 # Realizations.ProjectivePlane
 
-Layer 1 computable homogeneous coordinates and linear geometry over `ComputableField`.
-Adheres to Phosphene Lean 4 Standards & Design for Testability (DFT):
-- Pure Lean 4 `Init` (zero external dependencies)
-- Unindexed total record representation `PointCoordinates` and `LineCoordinates`
-- Total, unbranching meet and join operations via cross-product in `Type`
-- Decidable bilinear incidence predicate `incidentBool`
+Layer 1 computable homogeneous coordinates and linear geometry over ANY `ComputableField`
+(finite or infinite). Finite enumeration (`allPoints`, `allLines`) lives separately in
+`Realizations.FinitePlane` so this module has zero finite-field coupling.
 -/
 
 namespace Realizations
@@ -75,18 +72,6 @@ def normalize (p : PointCoordinates F) : Option (PointCoordinates F) :=
     some { x := 0, y := 0, z := 1 }
   else
     none
-
-/-- Exhaustive duplicate-free list of all `q² + q + 1` canonical homogeneous points in P²(F)
-    via the Bruhat/Schubert cell decomposition `[0:0:1] ⊔ [0:1:z] ⊔ [1:y:z]`. -/
-def allPoints (F : Type) [ComputableField F] : List (PointCoordinates F) :=
-  let elts := ComputableField.all (F := F)
-  PointCoordinates.mk 0 0 1 ::
-    (elts.map fun z => PointCoordinates.mk 0 1 z) ++
-    (elts.flatMap fun y => elts.map fun z => PointCoordinates.mk 1 y z)
-
-/-- Exhaustive list of all canonical homogeneous lines in P²(F). -/
-def allLines (F : Type) [ComputableField F] : List (LineCoordinates F) :=
-  (allPoints F).map fun p => LineCoordinates.mk p.x p.y p.z
 
 end ProjectivePlane
 
