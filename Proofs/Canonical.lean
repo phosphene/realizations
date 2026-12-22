@@ -37,6 +37,38 @@ def dualHomogeneousPoint {F : Type} [ComputableField F] (p : HomogeneousPoint F)
 def dualHomogeneousLine {F : Type} [ComputableField F] (l : HomogeneousLine F) : HomogeneousPoint F :=
   ⟨dualLine l.val, l.property⟩
 
+theorem eq_dualHomogeneousPoint_of_dual_eq {F : Type} [ComputableField F]
+    {m : HomogeneousLine F} {p : HomogeneousPoint F} (h : dualHomogeneousLine m = p) :
+    m = dualHomogeneousPoint p :=
+  congrArg dualHomogeneousPoint h
+
+theorem eq_dualHomogeneousLine_of_dual_eq {F : Type} [ComputableField F]
+    {q : HomogeneousPoint F} {l : HomogeneousLine F} (h : dualHomogeneousPoint q = l) :
+    q = dualHomogeneousLine l :=
+  congrArg dualHomogeneousLine h
+
+theorem dualHomogeneousLine_ne {F : Type} [ComputableField F]
+    {l m : HomogeneousLine F} (hlm : l ≠ m) :
+    dualHomogeneousLine l ≠ dualHomogeneousLine m :=
+  mt (congrArg dualHomogeneousPoint) hlm
+
+theorem dualHomogeneousPoint_ne {F : Type} [ComputableField F]
+    {p q : HomogeneousPoint F} (hpq : p ≠ q) :
+    dualHomogeneousPoint p ≠ dualHomogeneousPoint q :=
+  mt (congrArg dualHomogeneousLine) hpq
+
+theorem HomogeneousPoint.ne_of_x_ne {F : Type} [ComputableField F]
+    {a b : HomogeneousPoint F} (h : a.val.x ≠ b.val.x) : a ≠ b :=
+  mt (congrArg (·.val.x)) h
+
+theorem HomogeneousPoint.ne_of_y_ne {F : Type} [ComputableField F]
+    {a b : HomogeneousPoint F} (h : a.val.y ≠ b.val.y) : a ≠ b :=
+  mt (congrArg (·.val.y)) h
+
+theorem HomogeneousPoint.ne_of_z_ne {F : Type} [ComputableField F]
+    {a b : HomogeneousPoint F} (h : a.val.z ≠ b.val.z) : a ≠ b :=
+  mt (congrArg (·.val.z)) h
+
 /-- Plain-data bundled `IncidenceStructure` for ℙ²(F) under exact bilinear incidence
     (zero entangled axiom proofs). -/
 abbrev homogeneousIncidence (F : Type) [ComputableField F] : IncidenceStructure where

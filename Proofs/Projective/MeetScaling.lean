@@ -6,7 +6,6 @@ public import Proofs.Projective.CanonicalProps
 import Proofs.Algebra.FieldLemmas
 import Proofs.Projective.Syzygy
 import Proofs.Projective.Collinear
-import Proofs.Projective.Plane
 
 public section
 
@@ -31,15 +30,17 @@ theorem scale_diag_of_meet {v : PointCoordinates F} {x : HomogeneousPoint F}
     (hx1 : (homogeneousIncidence F).incident x l₁)
     (hx2 : (homogeneousIncidence F).incident x l₂) :
     ∃ s : F, s ≠ 0 ∧ v = scalePoint x.val s := by
-  rcases exists_canonical_of_ne_zero hv with ⟨u, s, hs, hEq⟩
-  have hu1 : (homogeneousIncidence F).incident u l₁ :=
-    (incidentBool_eq_true_iff _ _).mpr
-      ((mul_eq_zero (by rw [← incidencePairing_scale, ← hEq]; exact h1)).resolve_left hs)
-  have hu2 : (homogeneousIncidence F).incident u l₂ :=
-    (incidentBool_eq_true_iff _ _).mpr
-      ((mul_eq_zero (by rw [← incidencePairing_scale, ← hEq]; exact h2)).resolve_left hs)
-  rcases homogeneousIncidence_isProjectivePlane.unique_meet l₁ l₂ hlne with ⟨_, _, hUniq⟩
-  exact ⟨s, hs, ((hUniq u ⟨hu1, hu2⟩).trans (hUniq x ⟨hx1, hx2⟩).symm) ▸ hEq⟩
+  obtain ⟨u, s, hs, hEq⟩ := exists_canonical_of_ne_zero hv
+  have hu1 : Incident u l₁ :=
+    (mul_eq_zero (by rw [← incidencePairing_scale, ← hEq]; exact h1)).resolve_left hs
+  have hu2 : Incident u l₂ :=
+    (mul_eq_zero (by rw [← incidencePairing_scale, ← hEq]; exact h2)).resolve_left hs
+  obtain ⟨_, _, hUniq⟩ := unique_meet_incident l₁ l₂ hlne
+  have hux : u = x :=
+    (hUniq u ⟨hu1, hu2⟩).trans
+      (hUniq x ⟨(incidentBool_eq_true_iff_incident x l₁).mp hx1,
+                (incidentBool_eq_true_iff_incident x l₂).mp hx2⟩).symm
+  exact ⟨s, hs, hux ▸ hEq⟩
 
 theorem pairing_comb_zero {α β : F} {u v : HomogeneousPoint F} {l : HomogeneousLine F}
     (hu : (homogeneousIncidence F).incident u l) (hv : (homogeneousIncidence F).incident v l) :
@@ -73,38 +74,30 @@ theorem sub_scale_ne_zero {α β : F} {u v : HomogeneousPoint F}
 theorem collinear_of_exteriorBracket_eq_zero {a b c : HomogeneousPoint F}
     (hZero : exteriorBracket a.val b.val c.val = 0) :
     (homogeneousIncidence F).collinear a b c := by
-  have hP := homogeneousIncidence_isProjectivePlane (F := F)
   if hab : a = b then
     subst hab
     if hac : a = c then
       subst hac
       if hx : a.val.x = 0 then
         let alt : HomogeneousPoint F := ⟨⟨1, 0, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := fun h => LawfulField.one_ne_zero ((congrArg (·.val.x) h).symm.trans hx)
-        rcases hP.unique_join a alt hne with ⟨l, ⟨ha, _⟩, _⟩
-        exact ⟨l, ha, ha, ha⟩
+        have hne : a ≠ alt := HomogeneousPoint.ne_of_x_ne (by rw [hx]; exact LawfulField.one_ne_zero.symm)
+        have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a alt hne)
+        exact ⟨joinLine a alt hne, ha, ha, ha⟩
       else
         let alt : HomogeneousPoint F := ⟨⟨0, 1, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := fun h => hx (congrArg (·.val.x) h)
-        rcases hP.unique_join a alt hne with ⟨l, ⟨ha, _⟩, _⟩
-        exact ⟨l, ha, ha, ha⟩
+        have hne : a ≠ alt := HomogeneousPoint.ne_of_x_ne hx
+        have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a alt hne)
+        exact ⟨joinLine a alt hne, ha, ha, ha⟩
     else
-      rcases hP.unique_join a c hac with ⟨l, ⟨ha, hc⟩, _⟩
-      exact ⟨l, ha, ha, hc⟩
+      exact ⟨joinLine a c hac,
+        (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a c hac),
+        (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a c hac),
+        (incidentBool_eq_true_iff_incident _ _).mpr (right_incident_joinLine a c hac)⟩
   else
-    have hjne : dualLine (join a.val b.val) ≠ ⟨0, 0, 0⟩ := fun h =>
-      join_ne_zero_of_ne hab (LineCoordinates.ext (congrArg PointCoordinates.x h)
-        (congrArg PointCoordinates.y h) (congrArg PointCoordinates.z h))
-    rcases exists_canonical_of_ne_zero hjne with ⟨lp, s, hs, hEq⟩
-    let l : HomogeneousLine F := dualHomogeneousPoint lp
-    have hToInc : ∀ p : PointCoordinates F, incidencePairing p (join a.val b.val) = 0 →
-        incidentBool p l.val = true := fun p hp => by
-      have hjEq : join a.val b.val = dualPoint (scalePoint lp.val s) :=
-        LineCoordinates.ext (congrArg PointCoordinates.x hEq)
-          (congrArg PointCoordinates.y hEq) (congrArg PointCoordinates.z hEq)
-      rw [hjEq, incidencePairing_scale_dual p lp.val s] at hp
-      exact (incidentBool_eq_true_iff p l.val).mpr ((mul_eq_zero hp).resolve_left hs)
-    exact ⟨l, hToInc a.val (exteriorBracket_self13 a.val b.val),
-              hToInc b.val (exteriorBracket_self23 b.val a.val), hToInc c.val hZero⟩
+    exact ⟨joinLine a b hab,
+      (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a b hab),
+      (incidentBool_eq_true_iff_incident _ _).mpr (right_incident_joinLine a b hab),
+      (incidentBool_eq_true_iff_incident _ _).mpr
+        ((incident_canonicalLine_iff (join_ne_zero_of_ne hab)).mpr hZero)⟩
 
 end Proofs.Projective

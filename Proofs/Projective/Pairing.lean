@@ -55,9 +55,62 @@ theorem incidentBool_eq_true_iff (p : PointCoordinates F) (l : LineCoordinates F
     incidentBool p l = true ↔ incidencePairing p l = 0 :=
   beq_iff_eq
 
+omit [ComputableField F] in
+@[simp] theorem dualPoint_dualLine (l : LineCoordinates F) :
+    dualPoint (dualLine l) = l := rfl
+
+omit [ComputableField F] in
+@[simp] theorem dualLine_dualPoint (p : PointCoordinates F) :
+    dualLine (dualPoint p) = p := rfl
+
+@[simp] theorem dualLine_eq_zero_iff (l : LineCoordinates F) :
+    dualLine l = ⟨0, 0, 0⟩ ↔ l = ⟨0, 0, 0⟩ :=
+  ⟨fun h => LineCoordinates.ext (congrArg PointCoordinates.x h)
+    (congrArg PointCoordinates.y h) (congrArg PointCoordinates.z h),
+   fun h => h ▸ rfl⟩
+
+@[simp] theorem dualPoint_eq_zero_iff (p : PointCoordinates F) :
+    dualPoint p = ⟨0, 0, 0⟩ ↔ p = ⟨0, 0, 0⟩ :=
+  ⟨fun h => PointCoordinates.ext (congrArg LineCoordinates.a h)
+    (congrArg LineCoordinates.b h) (congrArg LineCoordinates.c h),
+   fun h => h ▸ rfl⟩
+
+theorem dualLine_ne_zero {l : LineCoordinates F} (hl : l ≠ ⟨0, 0, 0⟩) :
+    dualLine l ≠ ⟨0, 0, 0⟩ :=
+  mt (dualLine_eq_zero_iff l).mp hl
+
+omit [ComputableField F] in
+theorem eq_dualPoint_of_dualLine_eq {l : LineCoordinates F} {p : PointCoordinates F}
+    (h : dualLine l = p) : l = dualPoint p :=
+  (dualPoint_dualLine l).symm.trans (congrArg dualPoint h)
+
+theorem join_dualLine_eq_zero_of_meet_eq_zero {l m : LineCoordinates F}
+    (h : meet l m = ⟨0, 0, 0⟩) : join (dualLine l) (dualLine m) = ⟨0, 0, 0⟩ :=
+  (dualPoint_eq_zero_iff (meet l m)).mpr h
+
 section Laws
 
 variable [LawfulField F]
+
+@[simp] theorem scalePoint_zero (p : PointCoordinates F) :
+    scalePoint p 0 = ⟨0, 0, 0⟩ := by
+  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact zero_mul _
+
+@[simp] theorem scalePoint_one (p : PointCoordinates F) :
+    scalePoint p 1 = p := by
+  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact one_mul _
+
+@[simp] theorem scalePoint_scalePoint (p : PointCoordinates F) (s t : F) :
+    scalePoint (scalePoint p s) t = scalePoint p (t * s) := by
+  apply PointCoordinates.ext <;> dsimp only [scalePoint] <;> exact (LawfulField.mul_assoc _ _ _).symm
+
+@[simp] theorem addPoints_zero_left (p : PointCoordinates F) :
+    addPoints ⟨0, 0, 0⟩ p = p := by
+  apply PointCoordinates.ext <;> dsimp only [addPoints] <;> exact zero_add _
+
+@[simp] theorem subtractPoints_self (p : PointCoordinates F) :
+    subtractPoints p p = ⟨0, 0, 0⟩ := by
+  apply PointCoordinates.ext <;> dsimp only [subtractPoints] <;> exact sub_self _
 
 theorem add_sub_add_eq (a b c d : F) : (a - b) + (c - d) = (a + c) - (b + d) := by
   rw [LawfulField.sub_eq_add_neg, LawfulField.sub_eq_add_neg, LawfulField.sub_eq_add_neg, neg_add]
@@ -83,7 +136,7 @@ theorem incidencePairing_scale (u : PointCoordinates F) (s : F) (l : LineCoordin
   have h3 : l.c * (s * u.z) = s * (l.c * u.z) := by ac_rfl
   rw [h1, h2, h3]
 
-theorem incidencePairing_zero_left (l : LineCoordinates F) :
+@[simp] theorem incidencePairing_zero_left (l : LineCoordinates F) :
     incidencePairing ⟨0, 0, 0⟩ l = 0 := by
   unfold incidencePairing; simp
 
@@ -91,6 +144,12 @@ theorem incidencePairing_dual (p : PointCoordinates F) (l : LineCoordinates F) :
     incidencePairing (dualLine l) (dualPoint p) = incidencePairing p l := by
   unfold incidencePairing dualLine dualPoint
   rw [LawfulField.mul_comm p.x l.a, LawfulField.mul_comm p.y l.b, LawfulField.mul_comm p.z l.c]
+
+theorem incidencePairing_scale_dual (p q : PointCoordinates F) (s : F) :
+    incidencePairing p (dualPoint (scalePoint q s)) = s * incidencePairing p (dualPoint q) := by
+  rw [← incidencePairing_dual p (dualPoint (scalePoint q s)), dualLine_dualPoint,
+      incidencePairing_scale]
+  exact congrArg (s * ·) (incidencePairing_dual p (dualPoint q))
 
 end Laws
 
