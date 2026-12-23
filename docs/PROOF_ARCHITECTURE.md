@@ -115,7 +115,7 @@ This preserves `Verify/Challenge.lean`'s frozen `homogeneousIncidence.incident p
 
 ## 4. Rule 3: Computable Canonicalization & Single Responsibility in Sub-Layer P2
 
-Encapsulate leading-coordinate normalization, scalar non-degeneracy, and proportionality arguments behind single-responsibility Sub-Layer P2 helpers (`≤ 6` lines per helper). Keep every constructor **computable** (`0 Classical.choice`, `0 noncomputable`) and cross-checked against `Realizations.Canonical` via compile-time `#guard` parity oracles in `Verify/Lint.lean`.
+Encapsulate leading-coordinate normalization, scalar non-degeneracy, and proportionality arguments behind single-responsibility Sub-Layer P2 helpers (`≤ 6` lines per helper). Keep every constructor **computable** (`0 Classical.choice`, `0 noncomputable`), backed by universal Layer 1c ↔ Sub-Layer P2 parity theorems (`normalize_eq_some_canonicalPoint`, `normalizeLine_eq_some_canonicalLine`, `canonicalJoin_eq_some_joinLine`, `canonicalMeet_eq_some_meetPoint`) over every `[LawfulField F]` and cross-checked for VM reduction via compile-time `#guard` parity oracles in `Verify/Lint.lean` (spanning `F2`, `F3`, `F5`, and `ReducedRational`).
 
 ```lean
 -- Sub-Layer P2a (Proofs/Projective/CanonicalProps.lean): Atomic scalar non-degeneracy
@@ -217,7 +217,7 @@ Separate proof discovery from API curation:
    - `Bool` premises lift to declarative `Incident` specs with one-line `incidentBool` corollaries.
 3. **Final Audit (6 Mechanical & Legibility Checks):**
    - Zero `unfold`, `ext`, or `congrArg` calls remain inside Sub-Layer P3 theorem bodies.
-   - Every Sub-Layer P2 constructor is computable (`0 Classical.choice`, `0 noncomputable`) and cross-checked by compile-time `#guard` parity checks in `Verify/Lint.lean`.
+   - Every Sub-Layer P2 constructor is computable (`0 Classical.choice`, `0 noncomputable`), proved equal to its Layer 1c counterpart over every `[LawfulField F]` (`CanonicalProps` / `Syzygy`), and cross-checked by compile-time `#guard` VM-reduction oracles in `Verify/Lint.lean`.
    - Every new `@[simp]` lemma passes `Verify/Lint.lean` (`simpNF`, `simpComm`, `unusedArguments`, `warningAsError = true`).
    - All edited files remain `≤ 160` lines and preserve `Proofs` DAG depth ceilings (`total ≤ 10`, `intra ≤ 9`, `public ≤ 5`).
    - Full 5-tier Phosphene DFT Pyramid passes (`lake test`).

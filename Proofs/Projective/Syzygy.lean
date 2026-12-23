@@ -113,6 +113,17 @@ theorem eq_canonicalLine_of_meet_eq_zero {m : HomogeneousLine F}
   (incident_dual_iff (meetPoint l m hlm) m).mp
     (right_incident_joinLine (dualHomogeneousLine l) (dualHomogeneousLine m) (dualHomogeneousLine_ne hlm))
 
+/-- **Universal Layer 1c ↔ Sub-Layer P2 Join Parity** over EVERY `[LawfulField F]`. -/
+theorem canonicalJoin_eq_some_joinLine (p q : HomogeneousPoint F) (hpq : p ≠ q) :
+    canonicalJoin p.val q.val = some (joinLine p q hpq).val :=
+  normalizeLine_eq_some_canonicalLine (join_ne_zero_of_ne hpq)
+
+/-- **Universal Layer 1c ↔ Sub-Layer P2 Meet Parity** over EVERY `[LawfulField F]`. -/
+theorem canonicalMeet_eq_some_meetPoint (l m : HomogeneousLine F) (hlm : l ≠ m) :
+    canonicalMeet l.val m.val = some (meetPoint l m hlm).val :=
+  normalize_eq_some_canonicalPoint
+    (dualLine_ne_zero (join_ne_zero_of_ne (dualHomogeneousLine_ne hlm)))
+
 /-- **Unconditional 4-Point Grassmann–Plücker Syzygy** (zero `Classical.choice`):
     `[u, v, w] • d = [d, v, w] • u + [u, d, w] • v + [u, v, d] • w`. -/
 theorem grassmann_plucker_syzygy (u v w d : PointCoordinates F) :

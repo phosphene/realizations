@@ -12,8 +12,8 @@ public section
 /-!
 # Proofs.Projective.MeetScaling (Layer 3 — Incidence Meet Scaling & Bracket Criterion)
 
-Thin sibling of `Proofs.Projective.Plane` providing shared scaling/incidence lemmas and
-the constructive `exteriorBracket = 0 ↔ collinear` bridge used privately by Fano,
+Sub-Layer P3 sibling of `Proofs.Projective.Plane` providing shared scaling/incidence lemmas
+and the constructive `exteriorBracket = 0 → collinear` bridge used privately by Fano,
 Desargues, and Pappus.
 -/
 
@@ -46,58 +46,55 @@ theorem pairing_comb_zero {α β : F} {u v : HomogeneousPoint F} {l : Homogeneou
     (hu : (homogeneousIncidence F).incident u l) (hv : (homogeneousIncidence F).incident v l) :
     incidencePairing (addPoints (scalePoint u.val α) (scalePoint v.val β)) l.val = 0 := by
   rw [incidencePairing_add, incidencePairing_scale, incidencePairing_scale,
-      (incidentBool_eq_true_iff _ _).mp hu, (incidentBool_eq_true_iff _ _).mp hv,
+      ((incidentBool_eq_true_iff_incident u l).mp hu).eq_zero,
+      ((incidentBool_eq_true_iff_incident v l).mp hv).eq_zero,
       mul_zero, mul_zero, LawfulField.add_zero]
 
 theorem pairing_sub_zero {α β : F} {u v : HomogeneousPoint F} {l : HomogeneousLine F}
     (hu : (homogeneousIncidence F).incident u l) (hv : (homogeneousIncidence F).incident v l) :
     incidencePairing (subtractPoints (scalePoint u.val α) (scalePoint v.val β)) l.val = 0 := by
   rw [incidencePairing_subtract, incidencePairing_scale, incidencePairing_scale,
-      (incidentBool_eq_true_iff _ _).mp hu, (incidentBool_eq_true_iff _ _).mp hv,
+      ((incidentBool_eq_true_iff_incident u l).mp hu).eq_zero,
+      ((incidentBool_eq_true_iff_incident v l).mp hv).eq_zero,
       mul_zero, mul_zero, sub_self]
 
 theorem sub_scale_ne_zero {α β : F} {u v : HomogeneousPoint F}
     (hα : α ≠ 0) (hβ : β ≠ 0) (huv : u ≠ v) :
     subtractPoints (scalePoint u.val α) (scalePoint v.val β) ≠ ⟨0, 0, 0⟩ := fun h => by
-  have hEq : scalePoint v.val β = scalePoint u.val α := by
-    apply PointCoordinates.ext <;>
-      first
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.x h)).symm
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.y h)).symm
-      | exact (eq_of_sub_eq_zero (congrArg PointCoordinates.z h)).symm
+  have hEq := (eq_of_subtractPoints_eq_zero h).symm
   have hScaled : v.val = scalePoint u.val (ComputableField.inv β * α) := by
     have h1 := congrArg (scalePoint · (ComputableField.inv β)) hEq
     rwa [scalePoint_scalePoint, scalePoint_scalePoint, inv_mul_cancel hβ, scalePoint_one] at h1
   exact huv (canonical_eq_of_scale (mul_ne_zero (inv_ne_zero hβ) hα) hScaled)
 
+private theorem exists_distinct_point (a : HomogeneousPoint F) :
+    ∃ b : HomogeneousPoint F, a ≠ b := by
+  if hx : a.val.x = 0 then
+    exact ⟨⟨⟨1, 0, 0⟩, by simp [isCanonicalPoint]⟩,
+      HomogeneousPoint.ne_of_x_ne (by rw [hx]; exact LawfulField.one_ne_zero.symm)⟩
+  else
+    exact ⟨⟨⟨0, 1, 0⟩, by simp [isCanonicalPoint]⟩, HomogeneousPoint.ne_of_x_ne hx⟩
+
 /-- Constructive converse: vanishing `exteriorBracket` implies collinearity (even if `a = b`). -/
 theorem collinear_of_exteriorBracket_eq_zero {a b c : HomogeneousPoint F}
     (hZero : exteriorBracket a.val b.val c.val = 0) :
     (homogeneousIncidence F).collinear a b c := by
-  if hab : a = b then
-    subst hab
-    if hac : a = c then
-      subst hac
-      if hx : a.val.x = 0 then
-        let alt : HomogeneousPoint F := ⟨⟨1, 0, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := HomogeneousPoint.ne_of_x_ne (by rw [hx]; exact LawfulField.one_ne_zero.symm)
-        have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a alt hne)
-        exact ⟨joinLine a alt hne, ha, ha, ha⟩
-      else
-        let alt : HomogeneousPoint F := ⟨⟨0, 1, 0⟩, by simp [isCanonicalPoint]⟩
-        have hne : a ≠ alt := HomogeneousPoint.ne_of_x_ne hx
-        have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a alt hne)
-        exact ⟨joinLine a alt hne, ha, ha, ha⟩
-    else
-      exact ⟨joinLine a c hac,
-        (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a c hac),
-        (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a c hac),
-        (incidentBool_eq_true_iff_incident _ _).mpr (right_incident_joinLine a c hac)⟩
-  else
+  if hab : a ≠ b then
     exact ⟨joinLine a b hab,
       (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a b hab),
       (incidentBool_eq_true_iff_incident _ _).mpr (right_incident_joinLine a b hab),
       (incidentBool_eq_true_iff_incident _ _).mpr
         ((incident_canonicalLine_iff (join_ne_zero_of_ne hab)).mpr hZero)⟩
+  else
+    obtain rfl : a = b := Decidable.of_not_not hab
+    if hac : a ≠ c then
+      have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a c hac)
+      exact ⟨joinLine a c hac, ha, ha,
+        (incidentBool_eq_true_iff_incident _ _).mpr (right_incident_joinLine a c hac)⟩
+    else
+      obtain rfl : a = c := Decidable.of_not_not hac
+      obtain ⟨alt, hne⟩ := exists_distinct_point a
+      have ha := (incidentBool_eq_true_iff_incident _ _).mpr (left_incident_joinLine a alt hne)
+      exact ⟨joinLine a alt hne, ha, ha, ha⟩
 
 end Proofs.Projective
