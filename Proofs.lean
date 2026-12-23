@@ -17,3 +17,4 @@ public import Proofs.Characteristics
 public import Proofs.Coordinatization
 public import Proofs.IdealConic
 public import Proofs.RationalPlane
+public import Proofs.Moulton

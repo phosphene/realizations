@@ -5,10 +5,12 @@ import UnitTests.Unit.Affine
 import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Unit.Configurations
 import UnitTests.Unit.Rational
+import UnitTests.Unit.Moulton
 import UnitTests.Properties.IncidenceProps
 import UnitTests.Properties.AffineAndFanoProps
 import UnitTests.Properties.ConfigurationProps
 import UnitTests.Properties.RationalProps
+import UnitTests.Properties.MoultonProps
 import UnitTests.Properties.Falsification
 import UnitTests.GeometryCases
 
@@ -28,12 +30,14 @@ def runAll : IO Unit := do
   UnitTests.Unit.SpecAndCanonical.runSpecAndCanonicalTests
   UnitTests.Unit.Configurations.runConfigurationUnitTests
   UnitTests.Unit.Rational.runRationalUnitTests
+  UnitTests.Unit.Moulton.runMoultonUnitTests
   IO.println ""
   IO.println "Tier 3a — Plausible Differential Cross-Checks (Realizations == Spec) & Configurations..."
   UnitTests.Properties.runIncidencePropertyTests
   UnitTests.Properties.runAffineAndFanoPropertyTests
   UnitTests.Properties.runConfigurationPropertyTests
   UnitTests.Properties.runRationalPropertyTests
+  UnitTests.Properties.runMoultonPropertyTests
   IO.println ""
   IO.println "Tier 3b — Plausible Active Counterexample Falsification..."
   UnitTests.Properties.runFalsificationTests
@@ -46,6 +50,7 @@ def runAll : IO Unit := do
   UnitTests.GeometryCases.f3_diagonal_non_collinearity
   UnitTests.GeometryCases.affine_descent_parallelism_fano
   UnitTests.GeometryCases.pappus_f3_witness
+  UnitTests.GeometryCases.moulton_desargues_counterexample
   UnitTests.GeometryCases.conic_ideal_trichotomy_f5
   IO.println ""
   IO.println "All Tier 2–4 unit, differential property, falsification, and touchstone suites passed cleanly."

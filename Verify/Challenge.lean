@@ -14,6 +14,7 @@ public import Realizations.Canonical
 public import Realizations.AffineChart
 public import Realizations.Conic
 public import Realizations.Rational
+public import Realizations.Moulton
 
 @[expose] public section
 
@@ -32,6 +33,7 @@ open Realizations
 open Realizations.ProjectivePlane
 open Realizations.AffineChart
 open Realizations.Conic
+open Realizations.Moulton
 open Theory.Incidence
 open Theory.Hierarchy
 open Theory.Configurations
@@ -80,6 +82,20 @@ abbrev rationalIncidence : IncidenceStructure where
   Point := RationalHomogeneousPoint
   Line := RationalHomogeneousLine
   incident p l := incidentBool p.val l.val = true
+
+/-- Extrinsic reduced Moulton point carrier (zero quotienting). -/
+abbrev MoultonPointReduced : Type :=
+  { p : MoultonPoint // MoultonPoint.isReduced p = true }
+
+/-- Extrinsic reduced Moulton line carrier (zero quotienting). -/
+abbrev MoultonLineReduced : Type :=
+  { l : MoultonLine // MoultonLine.isReduced l = true }
+
+/-- Plain-data incidence structure for the Rational Moulton Plane `ℳ(ℚ)`. -/
+abbrev moultonIncidence : IncidenceStructure where
+  Point := MoultonPointReduced
+  Line := MoultonLineReduced
+  incident p l := moultonIncidentBool p.val l.val = true
 
 /-! ## Purely Synthetic Contracts (`Theory/` Only) -/
 
@@ -181,13 +197,22 @@ def RationalPlaneUniversalContract : Prop :=
   ∃ π : Polarity rationalIncidence,
     (∀ p, π.isAbsolutePoint p ↔ unitConicBool p.val = true) ∧ π.IsOvalConic
 
+/-- Contract 16 (Two-Sided Syntactic Independence of Desargues): Both ℙ²(ℚ) and the
+    Rational Moulton Plane `ℳ(ℚ)` satisfy `IsProjectivePlane`, while `DesarguesAxiom`
+    holds universally in ℙ²(ℚ) and fails in `ℳ(ℚ)`. -/
+def DesarguesIndependenceContract : Prop :=
+  IsProjectivePlane rationalIncidence ∧
+  IsProjectivePlane moultonIncidence ∧
+  DesarguesAxiom rationalIncidence ∧
+  ¬ DesarguesAxiom moultonIncidence
+
 /-! ## Executable Touchstone Contracts -/
 
-/-- Contract 16: The Fano Plane ℙ²(𝔽₂) has exactly 7 canonical points and 7 canonical lines. -/
+/-- Contract 17: The Fano Plane ℙ²(𝔽₂) has exactly 7 canonical points and 7 canonical lines. -/
 def fanoCardinalityChallenge : Bool :=
   (allPoints F2).length == 7 && (allLines F2).length == 7
 
-/-- Contract 17: In ℙ²(𝔽₂), `[0:1:0]` and `[0:1:1]` are parallel in the affine chart `H_∞ : z = 0`. -/
+/-- Contract 18: In ℙ²(𝔽₂), `[0:1:0]` and `[0:1:1]` are parallel in the affine chart `H_∞ : z = 0`. -/
 def affineParallelismChallenge : Bool :=
   AffineChart.isParallel (⟨0, 1, 0⟩ : LineCoordinates F2) (⟨0, 1, 1⟩ : LineCoordinates F2)
 

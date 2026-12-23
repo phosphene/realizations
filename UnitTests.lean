@@ -5,12 +5,14 @@ import UnitTests.Unit.Affine
 import UnitTests.Unit.SpecAndCanonical
 import UnitTests.Unit.Configurations
 import UnitTests.Unit.Rational
+import UnitTests.Unit.Moulton
 import UnitTests.Properties.Harness
 import UnitTests.Properties.Generators
 import UnitTests.Properties.IncidenceProps
 import UnitTests.Properties.AffineAndFanoProps
 import UnitTests.Properties.ConfigurationProps
 import UnitTests.Properties.RationalProps
+import UnitTests.Properties.MoultonProps
 import UnitTests.Properties.Falsification
 import UnitTests.GeometryCases
 import UnitTests.Runner

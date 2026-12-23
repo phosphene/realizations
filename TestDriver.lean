@@ -46,8 +46,9 @@ def main : IO Unit := do
   checkPropContract "Contract 13 (Purely Synthetic Von Staudt Tangent Theorem)" Verify.Solution.syntheticPolarityTangentSolution
   checkPropContract "Contract 14 (Von Staudt Conic Characteristic Bifurcation)" Verify.Solution.vonStaudtConicBifurcationSolution
   checkPropContract "Contract 15 (Infinite Rational Plane ℙ²(ℚ) — All 5 Universal Theorems)" Verify.Solution.rationalPlaneUniversalSolution
-  checkPropContract "Contract 16 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
-  checkPropContract "Contract 17 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
+  checkPropContract "Contract 16 (Two-Sided Syntactic Independence of Desargues via ℙ²(ℚ) & ℳ(ℚ))" Verify.Solution.desarguesIndependenceSolution
+  checkPropContract "Contract 17 (Fano Cardinality)" Verify.Solution.fanoCardinalitySolution
+  checkPropContract "Contract 18 (Affine Parallelism)" Verify.Solution.affineParallelismSolution
   IO.println ""
   IO.println "=================================================================="
   IO.println "  ALL 5 PHOSPHENE DFT TIERS PASSED CLEANLY"

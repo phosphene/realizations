@@ -8,6 +8,7 @@ public import Realizations.Canonical
 public import Realizations.AffineChart
 public import Realizations.Conic
 public import Realizations.Rational
+public import Realizations.Moulton
 
 /-!
 # Realizations

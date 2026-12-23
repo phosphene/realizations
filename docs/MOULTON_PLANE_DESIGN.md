@@ -2,7 +2,7 @@
 uri: realizations.docs/moulton-plane-design
 title: "Refracting the Euclidean Plane: Formalisms, Genealogies & Design Thinking for the Rational Moulton Plane ℳ(ℚ)"
 author: "Ed Phil & Flow (@feelingflowingbot)"
-status: proposed
+status: accepted
 updated: 2026-12-22
 tags:
   - literate-design

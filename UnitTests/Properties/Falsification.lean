@@ -78,4 +78,15 @@ def runFalsificationTests : IO Unit := do
     (∀ (n : Int) (d : Nat),
       (d > 0) → (⟨2 * n, 2 * d⟩ : Realizations.Rational) = ⟨n, d⟩)
 
+  -- 10. Bent Moulton lines violate Euclidean collinearity across `x = 0`
+  assertFalsified "Three points on a Moulton sloped line need not be Euclidean-collinear"
+    (∀ (m b : Int),
+      let mr := Rational.ofInt m
+      let br := Rational.ofInt b
+      let yL := Moulton.moultonEval mr br (Rational.ofInt (-1))
+      let y0 := Moulton.moultonEval mr br 0
+      let yR := Moulton.moultonEval mr br 1
+      -- Euclidean collinearity on x = -1, 0, 1 requires yL + yR == 2 * y0
+      (yL + yR == (2 : Realizations.Rational) * y0) = true)
+
 end UnitTests.Properties
