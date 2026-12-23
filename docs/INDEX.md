@@ -39,6 +39,8 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
 - **[Rational Plane Design (`ℙ²(ℚ)`): Formalisms, Genealogies & Design Thinking](RATIONAL_PLANE_DESIGN.md):**  
   Phosphene literate design document for breaking the finite-field barrier into infinite characteristic-zero $\mathbb{P}^2(\mathbb{Q})$: Wedderburn/Moulton/Avigad/Semple–Kneebone genealogy, `ComputableField` vs. `FiniteComputableField` split, plain-data `Rational` + extrinsic `ReducedRational`, two-lemma cross-multiplication proof architecture, `Collineation` contract transfer, and bounded-rational DRT strategy.
+- **[Rational Moulton Plane Design (`ℳ(ℚ)`): Formalisms, Genealogies & Design Thinking](MOULTON_PLANE_DESIGN.md):**  
+  Phosphene literate design document for complete two-sided syntactic independence of `DesarguesAxiom` via the Rational Moulton Plane $\mathcal{M}(\mathbb{Q})$: Hilbert–Moulton genealogy, monotone warps $\psi(x)$ & $\chi(m)$, plain-data zero-quotient projective completion, 7-point integer translation-breakdown witness ($q = (-4, 4) \notin H_\infty$), constructive `ReducedRational` order, `COORD-002` Ledger promotion, and Contract 18.
 
 ---
 
