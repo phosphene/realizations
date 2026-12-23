@@ -66,11 +66,52 @@ theorem proportional_of_join_eq_zero {u v : PointCoordinates F}
 /-- Distinct canonical `HomogeneousPoint`s always have a non-zero exterior join. -/
 theorem join_ne_zero_of_ne {p q : HomogeneousPoint F} (hpq : p ≠ q) :
     join p.val q.val ≠ ⟨0, 0, 0⟩ := fun hZero => by
-  rcases proportional_of_join_eq_zero (canonical_ne_zero p) hZero with ⟨s, hs⟩
-  if hs0 : s = 0 then
-    rw [hs0] at hs
-    exact canonical_ne_zero q (hs.trans (PointCoordinates.ext (zero_mul _) (zero_mul _) (zero_mul _)))
-  else exact hpq (canonical_eq_of_scale hs0 hs)
+  obtain ⟨s, hs⟩ := proportional_of_join_eq_zero (canonical_ne_zero p) hZero
+  exact hpq (HomogeneousPoint.eq_of_scale hs).symm
+
+/-- Single-responsibility uniqueness bridge for canonical point representatives. -/
+theorem eq_canonicalPoint_of_join_eq_zero {q : HomogeneousPoint F}
+    {p : PointCoordinates F} (hp : p ≠ ⟨0, 0, 0⟩)
+    (h : join p q.val = ⟨0, 0, 0⟩) : q = canonicalPoint p hp := by
+  obtain ⟨_, hEq⟩ := canonicalPoint_spec p hp
+  obtain ⟨t, ht⟩ := proportional_of_join_eq_zero hp h
+  exact HomogeneousPoint.eq_of_scale <|
+    (ht.trans (congrArg (scalePoint · t) hEq)).trans (scalePoint_scalePoint _ _ _)
+
+/-- Single-responsibility uniqueness bridge for canonical line representatives via duality. -/
+theorem eq_canonicalLine_of_meet_eq_zero {m : HomogeneousLine F}
+    {l : LineCoordinates F} (hl : l ≠ ⟨0, 0, 0⟩)
+    (h : meet l m.val = ⟨0, 0, 0⟩) : m = canonicalLine l hl :=
+  eq_dualHomogeneousPoint_of_dual_eq <|
+    eq_canonicalPoint_of_join_eq_zero (dualLine_ne_zero hl)
+      (join_dualLine_eq_zero_of_meet_eq_zero h)
+
+/-- First-class computable projective join line (`0 Classical.choice`). -/
+@[expose] def joinLine (p q : HomogeneousPoint F) (hpq : p ≠ q) : HomogeneousLine F :=
+  canonicalLine (join p.val q.val) (join_ne_zero_of_ne hpq)
+
+@[simp] theorem left_incident_joinLine (p q : HomogeneousPoint F) (hpq : p ≠ q) :
+    Incident p (joinLine p q hpq) :=
+  (incident_canonicalLine_iff (join_ne_zero_of_ne hpq)).mpr (exteriorBracket_self13 p.val q.val)
+
+@[simp] theorem right_incident_joinLine (p q : HomogeneousPoint F) (hpq : p ≠ q) :
+    Incident q (joinLine p q hpq) :=
+  (incident_canonicalLine_iff (join_ne_zero_of_ne hpq)).mpr (exteriorBracket_self23 q.val p.val)
+
+/-- First-class computable projective meet point (`0 Classical.choice`). -/
+@[expose] def meetPoint (l m : HomogeneousLine F) (hlm : l ≠ m) : HomogeneousPoint F :=
+  dualHomogeneousLine (joinLine (dualHomogeneousLine l) (dualHomogeneousLine m)
+    (dualHomogeneousLine_ne hlm))
+
+@[simp] theorem left_incident_meetPoint (l m : HomogeneousLine F) (hlm : l ≠ m) :
+    Incident (meetPoint l m hlm) l :=
+  (incident_dual_iff (meetPoint l m hlm) l).mp
+    (left_incident_joinLine (dualHomogeneousLine l) (dualHomogeneousLine m) (dualHomogeneousLine_ne hlm))
+
+@[simp] theorem right_incident_meetPoint (l m : HomogeneousLine F) (hlm : l ≠ m) :
+    Incident (meetPoint l m hlm) m :=
+  (incident_dual_iff (meetPoint l m hlm) m).mp
+    (right_incident_joinLine (dualHomogeneousLine l) (dualHomogeneousLine m) (dualHomogeneousLine_ne hlm))
 
 /-- **Unconditional 4-Point Grassmann–Plücker Syzygy** (zero `Classical.choice`):
     `[u, v, w] • d = [d, v, w] • u + [u, d, w] • v + [u, v, d] • w`. -/

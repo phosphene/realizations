@@ -33,6 +33,8 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Five-layer (seven-component) module topology, three-way Layer 1 disjointness (`Theory` ⊥ `Spec` ⊥ `Realizations`), unidirectional import DAG, Option B `Verify/Challenge.lean` scope, pure-`Init` core isolation, and returnability touchstone loops.
 - **[Lean 4 Engineering & DFT Standards](STANDARDS.md):**  
   Pure `Init` core (zero external deps in `Theory/`, `Spec/`, `Realizations/`, `Proofs/`), `Batteries`/`Plausible` isolation in `UnitTests/` & `Verify/`, strictly constructive `[propext, Quot.sound]` axiom budget (`0 Classical.choice`), the **2D Modularity Law** (`≤ 100` lines/file × DAG depth ceilings × zero internal barrel imports), derived typeclasses (`DecidableEq`, `Repr`, `Inhabited`), and computational reflection bridges.
+- **[Lean 4 Proof Architecture Standard (`Proofs.*`)](PROOF_ARCHITECTURE.md):**  
+  Internal three-layer proof stratification inside `Proofs/` (Sub-Layer P1 representation & terminating `@[simp]` normal forms → Sub-Layer P2 computable `canonicalPoint`/`canonicalLine`/`joinLine`/`meetPoint` constructors & explicit `Incident` API → Sub-Layer P3 plumbing-free domain theorems), reconciled with `0 Classical.choice`, `simpNF`/`simpComm` linting, 2D Modularity DAG budgets, and the Two-Pass Engineering Protocol.
 - **[Synthetic Theory Implementation Plan](THEORY_PLAN.md):**  
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
 - **[Rational Plane Design (`ℙ²(ℚ)`): Formalisms, Genealogies & Design Thinking](RATIONAL_PLANE_DESIGN.md):**  

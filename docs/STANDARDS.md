@@ -89,4 +89,5 @@ This enables:
 * **CamelCase for Types:** `PointCoordinates`, `LineCoordinates`, `F2`, `ComputableField`, `ProjectivePlane`.
 * **camelCase for Terms & Functions:** `incidentBool`, `join`, `meet`, `isParallel`.
 * **Namespacing:** All codebase definitions reside under `Realizations.`, `Theory.`, `UnitTests.`, `Proofs.`, or `Verify.`.
+* **Internal `Proofs.*` Three-Layer Discipline:** Theorem proving and refactoring inside `Proofs/` follows [`docs/PROOF_ARCHITECTURE.md`](PROOF_ARCHITECTURE.md) (Sub-Layer P1 representation/terminating `@[simp]` normal forms → Sub-Layer P2 computable single-responsibility constructors & `Incident` API → Sub-Layer P3 plumbing-free domain theorems, with zero `Classical.choice`).
 * **Axiom Audit Standard:** Before closing any theorem, verify zero `sorryAx` and approved axiom footprint via `lake exe RealizationsVerify` (or `#print axioms <name>`).
