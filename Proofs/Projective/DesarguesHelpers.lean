@@ -64,4 +64,14 @@ theorem bracket_sum_zero {p q r : PointCoordinates F}
   rw [hr, exteriorBracket_scale_3, exteriorBracket_add_3,
       exteriorBracket_self13, exteriorBracket_self23, LawfulField.add_zero, mul_zero]
 
+/-- Any cyclic triple of differences `(u - v, v - w, w - u)` has vanishing exterior bracket. -/
+theorem bracket_subtract_cycle (u v w : PointCoordinates F) :
+    exteriorBracket (subtractPoints u v) (subtractPoints v w) (subtractPoints w u) = 0 := by
+  apply bracket_sum_zero
+  have c0 : ∀ x y z : F, ((x - y) + (y - z)) + (z - x) = 0 := fun x y z => by
+    simp only [LawfulField.sub_eq_add_neg]
+    have h : ((x + -y) + (y + -z)) + (z + -x) = (x + -x) + ((-y + y) + (-z + z)) := by ac_rfl
+    rw [h, LawfulField.add_neg_cancel, neg_add_cancel, neg_add_cancel, LawfulField.add_zero, LawfulField.add_zero]
+  apply PointCoordinates.ext <;> exact c0 _ _ _
+
 end Proofs.Projective

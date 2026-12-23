@@ -45,6 +45,10 @@ private def checkConstructiveJoinMeetParity (F : Type) [FiniteComputableField F]
   normalize (⟨0, 3, 2⟩ : PointCoordinates F5)
 #guard some (canonicalLine (⟨2, 1, 0⟩ : LineCoordinates F3) (by decide)).val =
   Realizations.ProjectivePlane.normalizeLine (⟨2, 1, 0⟩ : LineCoordinates F3)
+#guard some (canonicalPoint (⟨⟨⟨3, 1⟩, by decide⟩, ⟨⟨4, 1⟩, by decide⟩, ⟨⟨5, 1⟩, by decide⟩⟩ :
+    PointCoordinates Proofs.Algebra.Rational.ReducedRational) (by decide)).val =
+  normalize (⟨⟨⟨3, 1⟩, by decide⟩, ⟨⟨4, 1⟩, by decide⟩, ⟨⟨5, 1⟩, by decide⟩⟩ :
+    PointCoordinates Proofs.Algebra.Rational.ReducedRational)
 #guard checkConstructiveJoinMeetParity F2 = true
 #guard checkConstructiveJoinMeetParity F3 = true
 

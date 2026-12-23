@@ -78,24 +78,18 @@ theorem line_coord_of_collinear {o u v w : HomogeneousPoint F} {l : HomogeneousL
     (hv : (homogeneousIncidence F).incident v l)
     (hw : ¬ (homogeneousIncidence F).incident w l) :
     ∃ s x : F, s ≠ 0 ∧ x ≠ 0 ∧ scalePoint v.val s = addPoints u.val (scalePoint o.val x) := by
-  rcases ray_difference_of_collinear hou hov huv ho hu hv hw with ⟨α, β, hα, hβ, hEq⟩
+  obtain ⟨α, β, hα, hβ, hEq⟩ := ray_difference_of_collinear hou hov huv ho hu hv hw
   let invα := ComputableField.inv α
-  refine ⟨invα * β, -(invα), mul_ne_zero (inv_ne_zero hα) hβ, neg_ne_zero (inv_ne_zero hα), ?_⟩
-  have h1 := congrArg (scalePoint · invα) hEq
-  have solve : ∀ a b c : F, c = a - b → b = a + -c := fun a b c h =>
-    eq_of_sub_eq_zero (by
-      rw [h]; simp only [LawfulField.sub_eq_add_neg, neg_add, neg_neg]
-      have : b + (-a + (a + -b)) = (-a + a) + (b + -b) := by ac_rfl
-      rw [this, neg_add_cancel, LawfulField.add_neg_cancel, LawfulField.add_zero])
-  apply PointCoordinates.ext <;> dsimp only [scalePoint, addPoints]
-  · have hx := congrArg PointCoordinates.x h1; dsimp only [scalePoint, subtractPoints] at hx
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hx
-    simpa only [neg_mul] using solve _ _ _ hx
-  · have hy := congrArg PointCoordinates.y h1; dsimp only [scalePoint, subtractPoints] at hy
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hy
-    simpa only [neg_mul] using solve _ _ _ hy
-  · have hz := congrArg PointCoordinates.z h1; dsimp only [scalePoint, subtractPoints] at hz
-    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at hz
-    simpa only [neg_mul] using solve _ _ _ hz
+  refine ⟨invα * β, -invα, mul_ne_zero (inv_ne_zero hα) hβ, neg_ne_zero (inv_ne_zero hα), ?_⟩
+  have solve : ∀ a b c : F, c = α * a - β * b → invα * β * b = a + (-invα) * c := fun a b c hc => by
+    have h1 := congrArg (invα * ·) hc
+    rw [mul_sub, ← LawfulField.mul_assoc, inv_mul_cancel hα, one_mul, ← LawfulField.mul_assoc] at h1
+    refine eq_of_sub_eq_zero ?_
+    rw [neg_mul, h1]; simp only [LawfulField.sub_eq_add_neg, neg_add, neg_neg]
+    have h2 : invα * β * b + (-a + (a + -(invα * β * b))) =
+        (-a + a) + (invα * β * b + -(invα * β * b)) := by ac_rfl
+    rw [h2, neg_add_cancel, LawfulField.add_neg_cancel, LawfulField.add_zero]
+  exact PointCoordinates.ext (solve _ _ _ (congrArg PointCoordinates.x hEq))
+    (solve _ _ _ (congrArg PointCoordinates.y hEq)) (solve _ _ _ (congrArg PointCoordinates.z hEq))
 
 end Proofs.Projective

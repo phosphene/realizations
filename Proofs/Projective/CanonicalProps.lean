@@ -7,22 +7,18 @@ import Proofs.Algebra.FieldLemmas
 public section
 
 /-!
-# Proofs.Projective.CanonicalProps (Layer 3 — Canonical Homogeneous Representatives & Duality)
+# Proofs.Projective.CanonicalProps (Layer 3 — Canonical Homogeneous Representatives & Parity)
 
-Purely constructive (`0 Classical.choice`) properties of canonical homogeneous
+Sub-Layer P2 purely constructive (`0 Classical.choice`) properties of canonical homogeneous
 representatives (`HomogeneousPoint F`, `HomogeneousLine F`) over any `[LawfulField F]`:
-- `exists_canonical_of_ne_zero` & `canonical_eq_of_scale`
-- Exact duality involutions `dualHomogeneousPoint` / `dualHomogeneousLine`
-- Generic Bruhat `mem_allPoints_iff_isCanonical`
+- Declarative `Incident p l` bridged to `incidentBool`
+- Computable `canonicalPoint` / `canonicalLine` with `canonicalPoint_spec` & `eq_of_scale`
+- Universal Layer 1c ↔ Sub-Layer P2 parity (`normalize` / `normalizeLine`)
 -/
 
 namespace Proofs.Projective
 
-open Realizations
-open Realizations.ProjectivePlane
-open Proofs.Algebra
-open Proofs.Algebra.LawfulField
-open Proofs.Canonical
+open Realizations Realizations.ProjectivePlane Proofs.Algebra Proofs.Algebra.LawfulField Proofs.Canonical
 
 variable {F : Type} [ComputableField F]
 
@@ -67,16 +63,13 @@ theorem incident_dual_iff (p : HomogeneousPoint F) (l : HomogeneousLine F) :
 
 /-- Every canonical `HomogeneousPoint` is non-zero. -/
 theorem canonical_ne_zero (p : HomogeneousPoint F) : p.val ≠ ⟨0, 0, 0⟩ := fun h => by
-  have hp := p.property
-  rw [h] at hp
-  unfold isCanonicalPoint at hp
+  have hp := p.property; rw [h] at hp; unfold isCanonicalPoint at hp
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hp
   rcases hp with (h0 | ⟨_, h0⟩) | ⟨⟨_, _⟩, h0⟩ <;> exact LawfulField.one_ne_zero h0.symm
 
 /-- Specification of computable `canonicalPoint`: scales back to `v` by a non-zero scalar. -/
 theorem canonicalPoint_spec (v : PointCoordinates F) (hv : v ≠ ⟨0, 0, 0⟩) :
-    canonicalPointScale v ≠ 0 ∧
-      v = scalePoint (canonicalPoint v hv).val (canonicalPointScale v) := by
+    canonicalPointScale v ≠ 0 ∧ v = scalePoint (canonicalPoint v hv).val (canonicalPointScale v) := by
   have cancel : ∀ a b : F, a ≠ 0 → b = a * (ComputableField.inv a * b) := fun a b ha => by
     rw [← LawfulField.mul_assoc, LawfulField.mul_inv_cancel a ha, one_mul]
   unfold canonicalPoint canonicalPointScale
@@ -84,22 +77,35 @@ theorem canonicalPoint_spec (v : PointCoordinates F) (hv : v ≠ ⟨0, 0, 0⟩) 
     if hy : v.y = 0 then
       if hz : v.z = 0 then exact absurd (PointCoordinates.ext hx hy hz) hv
       else
-        refine ⟨by simp [hx, hy, hz], ?_⟩
-        simp only [hx, hy, hz, ↓reduceDIte, ↓reduceIte]
+        refine ⟨by simp [hx, hy, hz], ?_⟩; simp only [hx, hy, hz, ↓reduceDIte, ↓reduceIte]
         exact PointCoordinates.ext (by simp [scalePoint, hx]) (by simp [scalePoint, hy]) (by simp [scalePoint])
     else
-      refine ⟨by simp [hx, hy], ?_⟩
-      simp only [hx, hy, ↓reduceDIte, ↓reduceIte]
+      refine ⟨by simp [hx, hy], ?_⟩; simp only [hx, hy, ↓reduceDIte, ↓reduceIte]
       exact PointCoordinates.ext (by simp [scalePoint, hx]) (by simp [scalePoint]) (cancel _ _ hy)
   else
-    refine ⟨by simp [hx], ?_⟩
-    simp only [hx, ↓reduceDIte, ↓reduceIte]
+    refine ⟨by simp [hx], ?_⟩; simp only [hx, ↓reduceDIte, ↓reduceIte]
     exact PointCoordinates.ext (by simp [scalePoint]) (cancel _ _ hx) (cancel _ _ hx)
 
 /-- Every non-zero point coordinate triple scales uniquely from a canonical `HomogeneousPoint`. -/
 theorem exists_canonical_of_ne_zero {v : PointCoordinates F} (hv : v ≠ ⟨0, 0, 0⟩) :
     ∃ (p : HomogeneousPoint F) (s : F), s ≠ 0 ∧ v = scalePoint p.val s :=
   ⟨canonicalPoint v hv, canonicalPointScale v, canonicalPoint_spec v hv⟩
+
+/-- **Universal Layer 1c ↔ Sub-Layer P2 Point Parity** over EVERY `[LawfulField F]`. -/
+theorem normalize_eq_some_canonicalPoint {v : PointCoordinates F} (hv : v ≠ ⟨0, 0, 0⟩) :
+    normalize v = some (canonicalPoint v hv).val := by
+  unfold normalize canonicalPoint
+  if hx : v.x = 0 then
+    if hy : v.y = 0 then
+      if hz : v.z = 0 then exact absurd (PointCoordinates.ext hx hy hz) hv
+      else simp [hx, hy, hz, bne_iff_ne.mpr hz]
+    else simp [hx, hy, bne_iff_ne.mpr hy, LawfulField.mul_comm]
+  else simp [hx, bne_iff_ne.mpr hx, LawfulField.mul_comm]
+
+/-- **Universal Layer 1c ↔ Sub-Layer P2 Line Parity** over EVERY `[LawfulField F]`. -/
+theorem normalizeLine_eq_some_canonicalLine {l : LineCoordinates F} (hl : l ≠ ⟨0, 0, 0⟩) :
+    normalizeLine l = some (canonicalLine l hl).val :=
+  congrArg (Option.map dualPoint) (normalize_eq_some_canonicalPoint (dualLine_ne_zero hl))
 
 @[simp] theorem incident_canonicalLine_iff {p : HomogeneousPoint F}
     {l : LineCoordinates F} (hl : l ≠ ⟨0, 0, 0⟩) :
@@ -109,8 +115,7 @@ theorem exists_canonical_of_ne_zero {v : PointCoordinates F} (hv : v ≠ ⟨0, 0
       canonicalPointScale (dualLine l) * incidencePairing p.val (canonicalLine l hl).val :=
     (congrArg (incidencePairing p.val) (eq_dualPoint_of_dualLine_eq hEq)).trans
       (incidencePairing_scale_dual p.val _ _)
-  unfold Incident
-  rw [hPair]
+  unfold Incident; rw [hPair]
   exact ⟨fun h => by rw [h, mul_zero], fun h => (mul_eq_zero h).resolve_left hs⟩
 
 /-- Canonical representatives are unique up to non-zero scaling. -/
@@ -140,15 +145,11 @@ theorem canonical_eq_of_scale {p q : HomogeneousPoint F} {s : F}
       · exact absurd (hqx.symm.trans hx) LawfulField.one_ne_zero
       · exact absurd (hqy.symm.trans hy) LawfulField.one_ne_zero
       · exact hz.symm.trans hqz
-  subst hS1; apply Subtype.ext
-  exact PointCoordinates.ext (by simpa using hx.symm) (by simpa using hy.symm) (by simpa using hz.symm)
+  subst hS1; exact Subtype.ext (by simpa [scalePoint_one] using h.symm)
 
 theorem HomogeneousPoint.eq_of_scale {p q : HomogeneousPoint F} {c : F}
     (h : p.val = scalePoint q.val c) : p = q := by
-  have hc : c ≠ 0 := by
-    rintro rfl
-    rw [scalePoint_zero] at h
-    exact canonical_ne_zero p h
+  have hc : c ≠ 0 := by rintro rfl; rw [scalePoint_zero] at h; exact canonical_ne_zero p h
   exact (canonical_eq_of_scale hc h).symm
 
 end Laws

@@ -71,8 +71,8 @@ theorem exteriorBracket_eq_zero_of_incident {a b c : HomogeneousPoint F} {l : Ho
   else
     have hEq : l = joinLine a b hab := by
       apply eq_canonicalLine_of_meet_eq_zero
-      simp [grassmann_contraction, (incidentBool_eq_true_iff _ _).mp ha,
-            (incidentBool_eq_true_iff _ _).mp hb]
+      simp [grassmann_contraction, ((incidentBool_eq_true_iff_incident a l).mp ha).eq_zero,
+            ((incidentBool_eq_true_iff_incident b l).mp hb).eq_zero]
     have hc' : Incident c (joinLine a b hab) :=
       hEq ▸ (incidentBool_eq_true_iff_incident c l).mp hc
     exact (incident_canonicalLine_iff (join_ne_zero_of_ne hab)).mp hc'
