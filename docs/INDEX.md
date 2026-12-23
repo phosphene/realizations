@@ -41,6 +41,8 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Phosphene literate design document for breaking the finite-field barrier into infinite characteristic-zero $\mathbb{P}^2(\mathbb{Q})$: Wedderburn/Moulton/Avigad/Semple–Kneebone genealogy, `ComputableField` vs. `FiniteComputableField` split, plain-data `Rational` + extrinsic `ReducedRational`, two-lemma cross-multiplication proof architecture, `Collineation` contract transfer, and bounded-rational DRT strategy.
 - **[Rational Moulton Plane Design (`ℳ(ℚ)`): Formalisms, Genealogies & Design Thinking](MOULTON_PLANE_DESIGN.md):**  
   Phosphene literate design document for complete two-sided syntactic independence of `DesarguesAxiom` via the Rational Moulton Plane $\mathcal{M}(\mathbb{Q})$: Hilbert–Moulton genealogy, monotone warps $\psi(x)$ & $\chi(m)$, plain-data zero-quotient projective completion, 7-point integer translation-breakdown witness ($q = (-4, 4) \notin H_\infty$), constructive `ReducedRational` order, `COORD-002` Ledger promotion, and Contract 18.
+- **[Linear-Algebraic Primitives Design (`Mat3`, `PGL₃`, Frame Transitivity & `SymGL₃` Polarities)](LINEAR_ALGEBRA_PRIMITIVES_DESIGN.md):**  
+  Phosphene literate design document for Path 1 of the Dual-Path Semple–Kneebone architecture: plain-data $3\times 3$ matrix calculus (`Realizations/Mat3.lean`), duality adjointness & exterior-proved Cramer/determinant laws, $\mathrm{PGL}_3(F)$ as synthetic `Collineation`s, sharp 4-point frame transitivity, general non-singular symmetric-matrix polarities & ovals, plus ticketed Path 2 (Synthetic Geometry Spine).
 
 ---
 
