@@ -105,26 +105,48 @@ theorem ratLt_of_le_of_lt {a b c : ReducedRational} (h1 : ratLe a b) (h2 : ratLt
   · exact ratLt_trans hlt h2
   · exact h2
 
-theorem psiQ_strictMono {a b : ReducedRational} (hab : ratLt a b) : ratLt (psiQ a) (psiQ b) := by
+private theorem psiQ_strictMono_of_nonpos {a b : ReducedRational}
+    (ha : ¬ ratLt 0 a) (hab : ratLt a b) : ratLt (psiQ a) (psiQ b) := by
   unfold psiQ
+  simp only [ha, ↓reduceIte]
+  if hb : ratLt 0 b then
+    simp only [hb, ↓reduceIte]
+    exact ratLt_of_le_of_lt ((ratNot_lt_iff_le 0 a).mp ha) (ratMul_pos_of_pos_of_pos twoQ_pos hb)
+  else
+    simp only [hb, ↓reduceIte]
+    exact hab
+
+theorem psiQ_strictMono {a b : ReducedRational} (hab : ratLt a b) : ratLt (psiQ a) (psiQ b) := by
   if ha : ratLt 0 a then
     have hb : ratLt 0 b := ratLt_trans ha hab
-    simp only [ha, hb, ↓reduceIte]; exact ratLt_mul_pos twoQ_pos hab
-  else if hb : ratLt 0 b then
+    unfold psiQ
     simp only [ha, hb, ↓reduceIte]
-    exact ratLt_of_le_of_lt ((ratNot_lt_iff_le 0 a).mp ha) (ratMul_pos_of_pos_of_pos twoQ_pos hb)
-  else simp only [ha, hb, ↓reduceIte]; exact hab
+    exact ratLt_mul_pos twoQ_pos hab
+  else
+    exact psiQ_strictMono_of_nonpos ha hab
+
+private theorem chiQ_strictMono_of_nonneg {a b : ReducedRational}
+    (hb : ¬ ratLt b 0) (hab : ratLt a b) : ratLt (chiQ a) (chiQ b) := by
+  unfold chiQ
+  simp only [hb, ↓reduceIte]
+  if ha : ratLt a 0 then
+    simp only [ha, ↓reduceIte]
+    have h2a : ratLt (twoQ * a) 0 := by
+      rw [LawfulField.mul_comm]
+      exact ratMul_neg_of_neg_of_pos ha twoQ_pos
+    exact ratLt_of_lt_of_le h2a ((ratNot_lt_iff_le b 0).mp hb)
+  else
+    simp only [ha, ↓reduceIte]
+    exact hab
 
 theorem chiQ_strictMono {a b : ReducedRational} (hab : ratLt a b) : ratLt (chiQ a) (chiQ b) := by
-  unfold chiQ
   if hb : ratLt b 0 then
     have ha : ratLt a 0 := ratLt_trans hab hb
-    simp only [ha, hb, ↓reduceIte]; exact ratLt_mul_pos twoQ_pos hab
-  else if ha : ratLt a 0 then
+    unfold chiQ
     simp only [ha, hb, ↓reduceIte]
-    have h2a : ratLt (twoQ * a) 0 := by rw [LawfulField.mul_comm]; exact ratMul_neg_of_neg_of_pos ha twoQ_pos
-    exact ratLt_of_lt_of_le h2a ((ratNot_lt_iff_le b 0).mp hb)
-  else simp only [ha, hb, ↓reduceIte]; exact hab
+    exact ratLt_mul_pos twoQ_pos hab
+  else
+    exact chiQ_strictMono_of_nonneg hb hab
 
 theorem ratDiv_pos_iff_same_sign {d s₁ s₂ : ReducedRational}
     (hSame : (ratLt 0 s₁ ∧ ratLt 0 s₂) ∨ (ratLt s₁ 0 ∧ ratLt s₂ 0)) :

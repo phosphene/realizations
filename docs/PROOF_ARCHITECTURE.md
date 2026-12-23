@@ -42,7 +42,7 @@ To avoid confusion with `docs/ARCHITECTURE.md`'s **Repo Layers 0–4** (where `P
 Every proof architecture pattern in `phosphene/realizations` must satisfy five mechanical invariants enforced by `lake test`:
 
 1. **Strict Constructivity (`Verify/AxiomAudit.lean`):** Whitelist is `[propext, Quot.sound]` (**zero `Classical.choice`**, **zero `noncomputable`**). Never use `Classical.choose` for Sub-Layer P2 constructors; construct canonical witnesses computably via `DecidableEq` (`ComputableField`).
-2. **Horizontal Placement Within 2D Modularity (`Verify/ModuleGraph.lean`, `Verify/Hygiene.lean`):** Every core module is `≤ 160` lines and `Proofs` obeys DAG ceilings (`total ≤ 10`, `intra ≤ 9`, `public ≤ 5`). Place P1/P2 helpers inside existing modules rather than adding vertical wrapper files onto critical import chains.
+2. **Horizontal Placement & Generous Guardrail (`Verify/ModuleGraph.lean`, `Verify/Hygiene.lean`):** Core modules carry a generous `≤ 350`-line anti-monolith refactor signal (never pack tactics horizontally to shave lines) and `Proofs` obeys DAG ceilings (`total ≤ 10`, `intra ≤ 9`, `public ≤ 5`). Place P1/P2 helpers horizontally rather than adding vertical wrapper files onto critical import chains.
 3. **Pure `Init` & Zero-Magic Law (`docs/STANDARDS.md`):** Keep `Theory.Incidence.ExistsUnique` directly (no `∃!` macro dependency). Use explicit `Incident p l` rather than a global `Membership` instance so projective duality stays visually symmetric and future geometries (e.g., Moulton on $\mathbb{Q}^2$) remain cleanly modifiable.
 4. **Zero Namespace Shadowing:** Prefix certified subtype constructors (`canonicalPoint`, `canonicalLine`, `joinLine`, `meetPoint`) so they never shadow Layer 1c `Realizations.ProjectivePlane.normalize` / `normalizeLine`.
 5. **Batteries `simpNF` & `simpComm` Verification (`Verify/Lint.lean`):** Every `@[simp]` lemma is mechanically checked for termination and normal-form confluence under `warningAsError = true`.
@@ -163,10 +163,13 @@ theorem eq_canonicalLine_of_meet_eq_zero {m : HomogeneousLine F}
 
 ---
 
-## 5. Rule 4: Keep Control Flow Flat & Reference Sub-Layer P3 Output
+## 5. Rule 4: Small Lemmas, Shallow Nesting & Flat Control Flow
 
+- **Decompose long chains into small named lemmas:** Keep individual proofs and helpers short (~5–25 lines), each stating one clear mathematical fact.
+- **No `if ... else if ... else` ladders:** Multi-branch `else if` chains hide control-flow assumptions and accumulate negated hypotheses in context. Prefer pattern matching (`match` / `cases`), explicit trichotomy, or a dedicated small helper lemma with early discharge (`by_cases` / `if h then exact ...`).
 - **Favor `obtain` over `rcases`:** `obtain ⟨t, ht⟩ := ...` reads left-to-right like mathematical prose.
-- **Discharge degenerate cases inline:** Use `have hc : c ≠ 0 := by rintro rfl; ...` instead of nested `if hc : c = 0 then ... else ...` so the main path stays flush-left.
+- **Discharge degenerate cases inline:** Use `have hc : c ≠ 0 := by rintro rfl; ...` instead of nested `if` blocks so the main path stays flush-left.
+- **Give proofs vertical breathing room:** Avoid cramming multiple tactics with `;` or `<;> first | ...` onto a single line when separate lines or a small helper lemma read more clearly.
 - **Pass explicit hypotheses to `simp`:** Pass `hpm.eq_zero, hqm.eq_zero` explicitly rather than relying on local-context unfolding.
 - **Comment mathematical intent, not tactic mechanics.**
 
@@ -219,6 +222,6 @@ Separate proof discovery from API curation:
    - Zero `unfold`, `ext`, or `congrArg` calls remain inside Sub-Layer P3 theorem bodies.
    - Every Sub-Layer P2 constructor is computable (`0 Classical.choice`, `0 noncomputable`), proved equal to its Layer 1c counterpart over every `[LawfulField F]` (`CanonicalProps` / `Syzygy`), and cross-checked by compile-time `#guard` VM-reduction oracles in `Verify/Lint.lean`.
    - Every new `@[simp]` lemma passes `Verify/Lint.lean` (`simpNF`, `simpComm`, `unusedArguments`, `warningAsError = true`).
-   - All edited files remain `≤ 160` lines and preserve `Proofs` DAG depth ceilings (`total ≤ 10`, `intra ≤ 9`, `public ≤ 5`).
+   - All edited files remain well under the generous `≤ 350`-line anti-monolith guardrail with small, flat lemmas (zero `if ... else if ... else` ladders) and preserve `Proofs` DAG depth ceilings (`total ≤ 10`, `intra ≤ 9`, `public ≤ 5`).
    - Full 5-tier Phosphene DFT Pyramid passes (`lake test`).
    - All 6 independent kernels accept `Verify.Solution` (`lake exe RealizationsMultiKernel`, `Uses axioms: propext, Quot.sound`).

@@ -30,7 +30,7 @@ Through `ADR-012`, `FanoAxiom` and `Polarity.IsOvalConic` achieved complete two-
 * Kept `import Proofs.Algebra.Rational` private inside the `module` header so `Proofs.Algebra.RationalOrder` stays at public DAG depth `3`, preserving the global `Proofs` public depth ceiling (`5/5`).
 
 ### 3. Two-Warp Constructive Plane Proof & 7-Point Desargues Refutation (`Proofs/Moulton/`)
-* Stratified into cohesive `module` files (`≤ 160` lines each):
+* Stratified into cohesive `module` files with small, flat helpers (zero `if ... else if ... else` ladders):
   * `Proofs/Moulton/Warp.lean` (Sub-Layer P1): `MoultonPointQ`, `MoultonLineQ`, `moultonIncidenceQ`, strictly increasing warps $\psi(x)$ & $\chi(m)$, and sign-matching division lemma.
   * `Proofs/Moulton/JoinMeet.lean` (Sub-Layer P2): `unique_join_affine_lt` and `unique_meet_sloped_ne` with zero straddling-axis case explosion.
   * `Proofs/Moulton/Plane.lean` (Sub-Layer P3): constructive `moultonIncidenceQ_isProjectivePlane : IsProjectivePlane moultonIncidenceQ`.
@@ -43,5 +43,5 @@ Through `ADR-012`, `FanoAxiom` and `Polarity.IsOvalConic` achieved complete two-
 
 ## Verification
 
-* `lake test` (all 5 Phosphene DFT tiers): **PASSED** (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` across `Theory` [163], `Spec` [106], `Realizations` [486], `Proofs` [412], `Verify.Solution` [18]; all 67 core leaf modules `≤ 160` lines; `Realizations` `3/3`, `Proofs` total `10/10` / intra `9/9` / public `5/5`; 6 kernel-checked Ledger cards; 16 comparator bindings; 18 contracts).
+* `lake test` (all 5 Phosphene DFT tiers): **PASSED** (`0 Classical.choice`, `0 sorryAx`, `0 noncomputable` across `Theory`, `Spec`, `Realizations`, `Proofs`, `Verify.Solution`; all 67 core leaf modules cleanly under the generous `≤ 350`-line anti-monolith guardrail; `Realizations` `3/3`, `Proofs` total `10/10` / intra `9/9` / public `5/5`; 6 kernel-checked Ledger cards; 16 comparator bindings; 18 contracts).
 * `lake exe RealizationsMultiKernel --no-sandbox`: auto-discovered all **18** contracts (`254,175` NDJSON lines, `2,540` declarations); all **6 independent kernels** accepted cleanly (`Uses axioms: propext, Quot.sound`).
