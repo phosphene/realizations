@@ -5,11 +5,12 @@ import Realizations
 # UnitTests.GeometryCases
 
 Concrete computational touchstones exercising finite algebraic realizations.
-Implements the verification touchstone targets for all 5 Ledger fact cards:
+Implements the verification touchstone targets for all 6 Ledger fact cards:
 - `fano_diagonal_collinearity`: Verifies CHAR-001 in P²(𝔽₂)
 - `f3_diagonal_non_collinearity`: Verifies CHAR-002 in P²(𝔽₃)
 - `affine_descent_parallelism_fano`: Verifies DESCENT-001 in A²(𝔽₂)
 - `pappus_f3_witness`: Verifies COORD-001 in P²(𝔽₃)
+- `moulton_desargues_counterexample`: Verifies COORD-002 in ℳ(ℚ)
 - `conic_ideal_trichotomy_f5`: Verifies IDEAL-001 in P²(𝔽₅)
 -/
 
@@ -160,5 +161,28 @@ def conic_ideal_trichotomy_f5 : IO Unit := do
   if !sec || !tan || !ext || ideal.length != 2 then
     throw <| IO.userError "IDEAL-001 verification failed: F5 unit conic circular points / trichotomy mismatch!"
   IO.println "  ✔ IDEAL-001: Unit conic x²+y²=z² in P²(𝔽₅) meets H_∞ at circular points [1:2:0],[1:3:0]; 6/15/10 trichotomy verified"
+
+/--
+Touchstone for COORD-002:
+In the Rational Moulton Plane ℳ(ℚ), triangle T₁ = {(-2,0), (-1,1), (-2,2)} and its +2
+horizontal translate T₂ = {(0,0), (1,1), (0,2)} are perspective from o = idealSlope 0,
+with parallel pairs meeting on H_∞ at idealSlope 1 and idealVertical, while refracted
+b₂c₂ meets b₁c₁ at affine point q = (-4, 4) ∉ H_∞ (refuting Desargues's axiom).
+-/
+def moulton_desargues_counterexample : IO Unit := do
+  let a₁ : MoultonPoint := .affine (Rational.ofInt (-2)) 0
+  let b₁ : MoultonPoint := .affine (Rational.ofInt (-1)) 1
+  let c₁ : MoultonPoint := .affine (Rational.ofInt (-2)) 2
+  let a₂ : MoultonPoint := .affine 0 0
+  let b₂ : MoultonPoint := .affine 1 1
+  let c₂ : MoultonPoint := .affine 0 2
+  let p := Moulton.moultonJoin a₁ b₁ |>.bind fun l1 => Moulton.moultonJoin a₂ b₂ |>.bind fun l2 => Moulton.moultonMeet l1 l2
+  let q := Moulton.moultonJoin b₁ c₁ |>.bind fun l1 => Moulton.moultonJoin b₂ c₂ |>.bind fun l2 => Moulton.moultonMeet l1 l2
+  let r := Moulton.moultonJoin c₁ a₁ |>.bind fun l1 => Moulton.moultonJoin c₂ a₂ |>.bind fun l2 => Moulton.moultonMeet l1 l2
+  if p != some (.idealSlope 1) || r != some .idealVertical || q != some (.affine (Rational.ofInt (-4)) 4) then
+    throw <| IO.userError s!"COORD-002 verification failed: unexpected Moulton Desargues meets ({repr p}, {repr q}, {repr r})!"
+  if Moulton.moultonIncidentBool (.affine (Rational.ofInt (-4)) 4) .lineAtInfinity then
+    throw <| IO.userError "COORD-002 verification failed: q=(-4,4) should not lie on H_∞!"
+  IO.println "  ✔ COORD-002: Moulton plane ℳ(ℚ) refracted Desargues witness meets at p=idealSlope 1, r=idealVertical ∈ H_∞, q=(-4,4) ∉ H_∞"
 
 end UnitTests.GeometryCases

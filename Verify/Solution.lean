@@ -12,6 +12,7 @@ import Proofs.Characteristics
 import Proofs.Coordinatization
 import Proofs.IdealConic
 import Proofs.RationalPlane
+import Proofs.Moulton.NonDesargues
 
 public section
 
@@ -84,6 +85,12 @@ theorem rationalPlaneUniversalSolution : RationalPlaneUniversalContract :=
    Proofs.RationalPlane.rationalIncidence_desargues,
    Proofs.RationalPlane.rationalIncidence_pappus,
    Proofs.RationalPlane.rationalIncidence_unitConicOval⟩
+
+theorem desarguesIndependenceSolution : DesarguesIndependenceContract :=
+  ⟨Proofs.RationalPlane.rationalIncidence_isProjectivePlane,
+   Proofs.Moulton.moultonIncidence_isProjectivePlane,
+   Proofs.RationalPlane.rationalIncidence_desargues,
+   Proofs.Moulton.moultonIncidence_not_desargues⟩
 
 theorem fanoCardinalitySolution : fanoCardinalityChallenge = true := by
   decide

@@ -39,6 +39,8 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Chunked implementation roadmap for `Theory/Incidence.lean` (minimal synthetic interface), `Theory/Duality.lean` (syntactic duality), and `Theory/Hierarchy.lean` (hierarchy descent skeleton).
 - **[Rational Plane Design (`ℙ²(ℚ)`): Formalisms, Genealogies & Design Thinking](RATIONAL_PLANE_DESIGN.md):**  
   Phosphene literate design document for breaking the finite-field barrier into infinite characteristic-zero $\mathbb{P}^2(\mathbb{Q})$: Wedderburn/Moulton/Avigad/Semple–Kneebone genealogy, `ComputableField` vs. `FiniteComputableField` split, plain-data `Rational` + extrinsic `ReducedRational`, two-lemma cross-multiplication proof architecture, `Collineation` contract transfer, and bounded-rational DRT strategy.
+- **[Rational Moulton Plane Design (`ℳ(ℚ)`): Formalisms, Genealogies & Design Thinking](MOULTON_PLANE_DESIGN.md):**  
+  Phosphene literate design document for complete two-sided syntactic independence of `DesarguesAxiom` via the Rational Moulton Plane $\mathcal{M}(\mathbb{Q})$: Hilbert–Moulton genealogy, monotone warps $\psi(x)$ & $\chi(m)$, plain-data zero-quotient projective completion, 7-point integer translation-breakdown witness ($q = (-4, 4) \notin H_\infty$), constructive `ReducedRational` order, `COORD-002` Ledger promotion, and Contract 18.
 
 ---
 
@@ -68,3 +70,5 @@ This directory establishes hermetic self-sufficiency of documentation, standards
   Coordinate-free `Collineation`, `Correlation`, `Polarity`, and von Staudt conics in `Theory/Polarity.lean`, purely synthetic tangent uniqueness (`Proofs/Polarity.lean`), parametric `unitPolarity F` bridging `IDEAL-001` (`unitConicBool`), and two-sided characteristic bifurcation of `IsOvalConic` (`char = 2` vs `char ≠ 2`).
 - **[ADR-012: ComputableField Split, Plain-Data Rational & Infinite Projective Plane `ℙ²(ℚ)`](records/ADR-012-computable-field-split-and-rational-plane.md):**  
   Separating `ComputableField` from `FiniteComputableField`, plain-data `Realizations/Rational.lean` + constructive extrinsic `ReducedRational` (`0 Classical.choice`), synthetic `CollineationTransfer`, harvesting all 5 universal theorems on infinite $\mathbb{P}^2(\mathbb{Q})$, bounded-rational `Plausible` DRT, and Contract 15 (`RationalPlaneUniversalContract`) across all 6 kernels.
+- **[ADR-013: Rational Moulton Plane `ℳ(ℚ)` & Complete Two-Sided Syntactic Independence of Desargues's Axiom](records/ADR-013-rational-moulton-plane-and-desargues-independence.md):**  
+  Plain-data zero-quotient `Realizations/Moulton.lean`, constructive `ReducedRational` order (`Proofs/Algebra/RationalOrder.lean`), two-warp `IsProjectivePlane` proof & 7-point affine-translate Desargues refutation (`Proofs/Moulton/`), `COORD-002` Ledger promotion, bounded-rational `Plausible` DRT, and Contract 16 (`DesarguesIndependenceContract`, 18 total contracts across all 6 kernels).

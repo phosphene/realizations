@@ -34,17 +34,18 @@ tags:
 * Avoid quotient types (`Quot` / `Quotient`) in Layer 1 operational code—quotients obstruct runtime execution and native `DecidableEq`.
 * Prefer simple unindexed records (`PointCoordinates F`, `LineCoordinates F`) for raw coordinate arithmetic, paired with a **computable canonical subtype** (e.g., `{ p : PointCoordinates F // normalize p = some p }`) when bridging to synthetic `Theory/` classes (`ProjectivePlane`) where equality must coincide with projective equivalence.
 
-### 1.4 The 2D Modularity Law & Lean 4 `module` Separation
-Constraining file length alone invites vertical daisy-chaining, while an overly rigid line guillotine forces mid-proof slicing and cramped single-line tactics. Core libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) therefore obey a **2D Modularity Invariant** paired with Lean 4's `module` system, mechanically enforced on every `lake test` run:
-* **Cohesive Module Sizing (`Verify/Hygiene.lean`):** Target `~100` lines per conceptual unit with a hard ceiling of **`≤ 160` lines** so tight proofs breathe cleanly without monolithic sprawl. Every file must be reachable from its library root barrel (zero orphan modules).
-* **Zero Internal Barrel Imports (`Verify/ModuleGraph.lean`):** No leaf core module may import a root barrel (`Theory`, `Spec`, `Realizations`, `Proofs`) or a subdirectory barrel (e.g., `Realizations.FiniteFields`, `Proofs.Algebra`, `Proofs.Projective`). Only root barrels aggregate subdirectory barrels.
-* **Lean 4 `module` Public/Private Separation:** Core libraries use Lean 4's `module` keyword (`public import` strictly for exported signature types; private `import` for proof helpers so proof bodies stay in `.olean.private` without polluting downstream `simp` sets or triggering rebuild cascades).
+### 1.4 Modularity Ethos, Decomposition & Lean 4 `module` Separation
+Modularity is a design ethos rather than an arbitrary line-count target: overly tight mechanical line caps induce horizontal tactic packing (`;`, `<;> first | ...`) that harms legibility. Core libraries (`Theory/`, `Spec/`, `Realizations/`, `Proofs/`) therefore combine **structural mechanical gates** with a **decomposition ethos**:
+* **Decomposition & Legibility Ethos:** Prefer small, single-purpose lemmas and definitions (~5–25 lines), shallow nesting, **no `if ... else if ... else` ladders** (use pattern matching, early inline discharge, or small helper lemmas instead), and named intermediate steps rather than long chains of reasoning. Give proofs vertical breathing room—never compress horizontally to beat a line counter.
+* **Generous Anti-Monolith Guardrail (`Verify/Hygiene.lean`):** Core files have a generous **`≤ 350`-line** guardrail acting purely as a refactor signal against monolithic sprawl, never as a tight guillotine. Every file must remain reachable from its library root barrel (zero orphan modules).
+* **Zero Internal Barrel Imports (`Verify/ModuleGraph.lean`):** No leaf core module may import a root barrel (`Theory`, `Spec`, `Realizations`, `Proofs`) or a subdirectory barrel (e.g., `Realizations.FiniteFields`, `Proofs.Algebra`, `Proofs.Projective`, `Proofs.Moulton`). Only root barrels aggregate subdirectory barrels.
+* **Lean 4 `module` Public/Private Separation:** Core libraries declare `module` from day one (`public import` strictly for exported signature types; private `import` for proof helpers so proof bodies stay in `.olean.private` without polluting downstream `simp` sets or triggering rebuild cascades).
 * **Per-Library Import DAG Depth Ceilings (`Verify/ModuleGraph.lean`):** Longest directed core import chains are bounded in **both** total and public interface graphs:
   * `Theory`: total `≤ 1`, public `≤ 1`
   * `Spec`: total `≤ 1`, public `≤ 1`
   * `Realizations`: total `≤ 3`, public `≤ 3`
   * `Proofs`: total `≤ 10` (intra `≤ 9`), **public interface `≤ 5`**
-* **Naming Discipline:** Never compress domain names to fit a line cap—preserve full natural-language / Semple & Kneebone terminology (`PointCoordinates`, `HomogeneousPoint`, `incidencePairing`, `exteriorBracket`).
+* **Naming Discipline:** Never compress domain names—preserve full natural-language / Semple & Kneebone terminology (`PointCoordinates`, `HomogeneousPoint`, `incidencePairing`, `exteriorBracket`).
 
 ### 1.5 Four Legibility Laws (Pre-Flight Audit Compass)
 Every module and design proposal is audited against four laws before coding begins:

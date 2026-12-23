@@ -5,6 +5,7 @@ public import Proofs.Algebra.FieldLemmas
 public import Proofs.Algebra.FiniteFields
 public import Proofs.Algebra.RationalCore
 public import Proofs.Algebra.Rational
+public import Proofs.Algebra.RationalOrder
 
 /-!
 # Proofs.Algebra
